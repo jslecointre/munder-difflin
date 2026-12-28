@@ -638,8 +638,9 @@ export function useHive(config: HarnessConfig | null): void {
 
   // 2) Drive avatars from real hook events emitted by each agent's shim.
   useEffect(() => {
+    /** Agents whose turn ended while an approval prompt was up. */
+    const endedAtPrompt = new Set<string>();
     const turnEnded = (id: string): void => {
-      breakerLevel.current[id] = 'healthy';
       // 0.5.6: the turn ended. An agent at or over its token bar gets its
       // compact queued now (effect 6).
       compactAtTurnEnd.current?.(id);
@@ -666,9 +667,11 @@ export function useHive(config: HarnessConfig | null): void {
       const menu = menuStatus(openQuestions, e.agentId, self.isGod);
       // The prompt was answered: back to work, or to the question still up. Any
       // other event that ends the hold is followed by its own status below.
-      if (neededApproval && !needsApproval && !breakerArmed) {
-        const running = e.event === 'PermissionResolved';
-        updateAgent(e.agentId, menu ?? { status: running ? 'working' : 'idle', action: running ? 'thinking' : 'idle' });
+      if (neededApproval && !needsApproval) {
+        const ended = endedAtPrompt.delete(e.agentId);
+        const running = e.event === 'PermissionResolved' && !ended;
+        if (!breakerArmed) updateAgent(e.agentId, menu ?? { status: running ? 'working' : 'idle', action: running ? 'thinking' : 'idle' });
+        if (ended) turnEnded(e.agentId);
       }
       // The compact typed into it ended, or a new session began: its need is met.
       if (e.event === 'PostCompact' || e.event === 'SessionStart') delete compactTypedAt.current[e.agentId];
@@ -676,9 +679,13 @@ export function useHive(config: HarnessConfig | null): void {
       // pty-stream parser only refines the on-floor action/station).
       if (needsApproval) {
         // First, so an event of a sub agent working beside the prompt cannot
-        // take its status away. A turn that ends beside it still ends.
+        // take its status away. A turn that ends beside it clears the breaker now;
+        // what types at a turn's end waits for the answer.
         const ended = e.event === 'Stop' && !e.blocked;
-        if (ended) turnEnded(e.agentId);
+        if (ended) {
+          breakerLevel.current[e.agentId] = 'healthy';
+          endedAtPrompt.add(e.agentId);
+        }
         if ((ended || !breakerArmed) && menu) updateAgent(e.agentId, menu);
       } else if (question === 'open') {
         // A menu is on screen and waiting for a person. Not `working`: the

@@ -450,7 +450,9 @@ export class PtySubmitter {
     // A PROMPT THAT ASKS THE PERSON (trigger-prompt-058, god, 9 Nov 2026): the screen says it when it can be read
     // (promptOnScreen); a screen that cannot be read (no window, not drawn at the process grid) leaves it to the
     // agent's hooks (HookProofRecord.askOpen: a permission or a question opened and not answered).
+    // The hooks are asked again: a prompt may have opened while the screen was being read.
     const asking = (p: TerminalProbe | null | undefined): boolean => {
+      if (this.deps.inputHeld?.(agentId)) return true;
       const lines = p?.lines ?? null;
       return lines ? promptOnScreen(lines) : proof.askOpen(agentId);
     };

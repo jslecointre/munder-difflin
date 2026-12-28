@@ -120,3 +120,29 @@ for (const over of ['PermissionResolved', 'SessionEnd']) test(`after ${over}, th
   assert.equal(wake.holdsInput('bob', at + 9001), false);
   assert.equal(proof.askOpen('bob'), false);
 });
+
+for (const readable of [true, false]) test(`a prompt that opens while the screen is read gets no Enter (${readable ? 'readable' : 'unreadable'} screen)`, async () => {
+  const { PtySubmitter } = loadTs('src/main/ptySubmit.ts');
+  const wake = new WorkerWakeWatchdog();
+  const writes = [];
+  let t = 1_000_000;
+  const now = () => t;
+  const submitter = new PtySubmitter({
+    write: (_id, data) => { writes.push(data); return { ok: true }; },
+    info: () => ({ pid: 42, cols: 100, rows: 30, hasOutput: true, startedAt: 0 }),
+    probe: async () => {
+      // The text is in the box, and the request arrives before the screen shows the prompt.
+      if (writes.length) wake.noteHook('bob', 'PermissionRequest', undefined, t, 'write_file');
+      return { lines: readable ? ['─'.repeat(80), '> do the next task', '─'.repeat(80)] : null, safe: true, pooled: true };
+    },
+    inputHeld: (id) => wake.holdsInput(id, t),
+    proof: new HookProofRecord(now),
+    claudeVersion: async () => null,
+    log: () => {},
+    now,
+    sleep: async (ms) => { t += ms; }
+  });
+  await submitter.submit({ ptyId: 'p1', agentId: 'bob', provider: 'custom', source: 'queue', text: 'do the next task' });
+  assert.ok(writes.join('').includes('do the next task'));
+  assert.equal(writes.some((w) => w.endsWith('\r')), false);
+});
