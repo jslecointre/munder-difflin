@@ -119,6 +119,8 @@ export interface HiveRegistry {
     lastSeen: number;
     archived?: boolean;
     sessionId?: string;
+    sessionHistory?: string[];
+    refusedSessions?: string[];
   }>;
 }
 

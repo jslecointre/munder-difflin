@@ -9,6 +9,7 @@ const loadTs = require('./load-ts.cjs');
 const { promptOnScreen } = loadTs('src/shared/providerAutomation.ts');
 const { buildWorkerLaunch } = loadTs('src/main/workerLaunch.ts');
 const { sessionIdFits } = loadTs('src/shared/resumeStore.ts');
+const { recordedSessionFor } = loadTs('src/shared/resumeKey.ts');
 const { isResumeRefusalTail } = loadTs('src/shared/resumeRetry.ts');
 
 const RULE = ` ${'─'.repeat(126)}`;
@@ -26,6 +27,7 @@ test('the approval dialog is seen although Bob draws a rule under it', () => {
   assert.equal(promptOnScreen(APPROVAL), true);
   const moved = APPROVAL.map((l) => l.replace(' → Approve Once', '   Approve Once').replace('   Reject', ' → Reject'));
   assert.equal(promptOnScreen(moved), true, 'another choice is highlighted');
+  assert.equal(promptOnScreen([...APPROVAL, '', '  ~/project  1.95 Bobcoins']), true, 'a status row below');
 });
 
 test('an answered or quoted dialog, or prose about one, is no prompt', () => {
@@ -46,6 +48,16 @@ test("only Bob's own session ids are handed to --resume", () => {
   assert.equal(sessionIdFits('bob', '68e0e89d6977ecf7c4676eb2cd7a111e'), true);
   assert.equal(sessionIdFits('bob', '1b4e28ba-2fa1-41d2-883f-0016d3cca427'), false, "Claude's form");
   assert.equal(sessionIdFits('bob', 'ses_abc'), false);
+});
+
+test('after a change of engine and back, the newest session of the engine itself is continued', () => {
+  const bob = '68e0e89d6977ecf7c4676eb2cd7a111e';
+  const claude = '1b4e28ba-2fa1-41d2-883f-0016d3cca427';
+  const fits = (s) => sessionIdFits('bob', s);
+  assert.equal(recordedSessionFor({ sessionId: claude, sessionHistory: [bob] }, fits), bob);
+  assert.equal(recordedSessionFor({ sessionId: claude, sessionHistory: [bob], refusedSessions: [bob] }, fits), undefined);
+  assert.equal(recordedSessionFor({ sessionId: claude }, fits), undefined);
+  assert.equal(recordedSessionFor(undefined, fits), undefined);
 });
 
 test('a session Bob refuses to open is recognised, so the agent starts fresh', () => {

@@ -26,6 +26,19 @@ export function pushSessionHistory(history: readonly string[] | undefined, sessi
   return [sessionId, ...prior.filter((s) => s !== sessionId)].slice(0, SESSION_HISTORY_CAP);
 }
 
+/** What the registry records of an agent's sessions. */
+export interface RecordedSessions {
+  sessionId?: string;
+  sessionHistory?: readonly string[];
+  refusedSessions?: readonly string[];
+}
+
+/** The newest recorded session the engine can reopen. After a change of engine the
+ *  current id is the other engine's, and this engine's own is further back. */
+export function recordedSessionFor(recorded: RecordedSessions | undefined, fits: (sessionId: string) => boolean): string | undefined {
+  return resumableCandidates(pushSessionHistory(recorded?.sessionHistory, recorded?.sessionId), recorded?.refusedSessions).find(fits);
+}
+
 /** The first candidate whose transcript exists. Undefined when none does:
  *  the caller starts fresh and SAYS so, it never guesses. */
 export function pickResumableSession(

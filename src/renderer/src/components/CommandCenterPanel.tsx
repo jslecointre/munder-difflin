@@ -30,6 +30,7 @@ import { useRtl } from '@/i18n/useDirection';
 import { CommandField } from './CommandField';
 import { planAgentRestart } from '@shared/agentRestart';
 import { sessionIdFits } from '@shared/resumeStore';
+import { recordedSessionFor } from '@shared/resumeKey';
 import { applyFloorDelivery } from './floorDelivery';
 
 /** Michael's control surface. Shown instead of the plain terminal/files panel
@@ -441,12 +442,9 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
           resumeSessionId = undefined;
         };
         const registry = await window.cth.hiveRegistry();
-        resumeSessionId = registry.agents[a.id]?.sessionId;
+        resumeSessionId = recordedSessionFor(registry.agents[a.id], (s) => sessionIdFits(provider, s));
         if (!resumeSessionId) {
-          giveUpOnResume('No recorded session ID; current process was left running.');
-        } else if (!sessionIdFits(provider, resumeSessionId)) {
-          // Recorded by the engine this agent ran on before a switch.
-          giveUpOnResume('The recorded session belongs to another engine; current process was left running.');
+          giveUpOnResume('No recorded session this engine can reopen; current process was left running.');
         } else if (provider === 'claude' && !(await window.cth.resolveSessionCwd(resumeSessionId))) {
           giveUpOnResume('Session transcript not found; current process was left running.');
         }

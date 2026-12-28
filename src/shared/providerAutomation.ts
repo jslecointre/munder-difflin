@@ -607,12 +607,14 @@ const ASK_ON_SCREEN: readonly RegExp[] = [
 ];
 /**
  * IBM Bob 2.2.0's approval dialog, whose first choice is "Approve Once". Bob draws a rule UNDER it, so the search
- * below the last rule never sees it. Its key hint is the last text on the screen while it waits; once an input box or
- * a reply is drawn below, it is transcript.
+ * below the last rule never sees it. A status row may follow. An input box below, which has rules of its own, means that
+ * the dialog is transcript.
  */
 function bobApprovalOnScreen(lines: readonly string[]): boolean {
-  const rows = lines.filter((l) => l.trim() !== '' && !isBoxRule(l)).slice(-ASK_ROWS).map((l) => l.trim());
-  return rows.at(-1) === 'Press Enter to confirm' && rows.some((l) => /^(?:\u2192 )?Approve Once$/.test(l));
+  const rows = lines.map((l) => l.trim()).filter(Boolean);
+  const hint = rows.lastIndexOf('Press Enter to confirm');
+  if (hint < 0 || rows.slice(hint + 1).filter(isBoxRule).length > 1) return false;
+  return rows.slice(Math.max(0, hint - ASK_ROWS), hint).some((l) => /^(?:\u2192 )?Approve Once$/.test(l));
 }
 
 export function promptOnScreen(lines: readonly string[]): boolean {
