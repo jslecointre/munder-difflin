@@ -1,0 +1,62 @@
+/**
+ * The tokens that open an agent's hive folder to it through the hive tools
+ * (hive-mcp.cjs). One per start: it opens that agent's folder only, and stops
+ * working when the agent stops.
+ *
+ * A grant is a file named after the token's hash, in a folder outside every
+ * hive: no token is ever on disk, and none can reach the hive's git history.
+ */
+import { createHash, randomBytes } from 'node:crypto';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+interface Grant {
+  root: string;
+  agentId: string;
+  /** The app's process: a grant that outlived it (a crash) opens nothing. */
+  pid: number;
+}
+
+const running = (pid: number): boolean => {
+  try { process.kill(pid, 0); return true; } catch (e) { return (e as NodeJS.ErrnoException).code === 'EPERM'; }
+};
+
+export class HiveGrants {
+  /** agentId to its grant's file. */
+  private files = new Map<string, string>();
+
+  constructor(readonly dir: string, private pid: number = process.pid) {}
+
+  /** A token for this start of the agent. The one before it stops working. */
+  issue(root: string, agentId: string): string {
+    this.revoke(agentId);
+    this.sweep();
+    const token = randomBytes(32).toString('base64url');
+    const file = join(this.dir, `${createHash('sha256').update(token).digest('hex')}.json`);
+    const grant: Grant = { root, agentId, pid: this.pid };
+    mkdirSync(this.dir, { recursive: true, mode: 0o700 });
+    writeFileSync(file, JSON.stringify(grant), { encoding: 'utf8', mode: 0o600 });
+    this.files.set(agentId, file);
+    return token;
+  }
+
+  /** The agent stopped. */
+  revoke(agentId: string): void {
+    const file = this.files.get(agentId);
+    if (!file) return;
+    rmSync(file, { force: true });
+    this.files.delete(agentId);
+  }
+
+  /** Drop what an app that is no longer running left behind. */
+  private sweep(): void {
+    let names: string[] = [];
+    try { names = readdirSync(this.dir); } catch { return; }
+    for (const name of names) {
+      const file = join(this.dir, name);
+      try {
+        if (!running((JSON.parse(readFileSync(file, 'utf8')) as Grant).pid)) rmSync(file, { force: true });
+      } catch { /* gone, or not ours */ }
+    }
+  }
+}
