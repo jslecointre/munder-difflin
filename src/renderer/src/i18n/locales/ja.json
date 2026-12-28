@@ -1111,6 +1111,7 @@
         "waitingOnYou": "あなたの対応待ち",
         "waitingOnOrchestrator": "オーケストレーター待ち",
         "asking": "質問中",
+        "needsApproval": "あなたの承認待ち",
         "using": "{{tool}} を使用中",
         "restarting": "再起動中",
         "continuing": "続行中",

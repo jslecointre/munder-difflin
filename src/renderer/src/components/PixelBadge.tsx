@@ -32,9 +32,10 @@ const colorByStatus: Record<StatusKind, string> = {
   typing:     'var(--cth-status-typing)'
 };
 
-// i18n key per status. "blocked" is reserved for the god agent waiting on YOU,
-// so it reads as "needs you"; sub-agents waiting on god/another agent are
-// "waiting", which is honest about who they're actually stalled on.
+// i18n key per status. "blocked" is reserved for an agent waiting on YOU (the god
+// agent, or any agent at an approval prompt), so it reads as "needs you";
+// sub-agents waiting on god/another agent are "waiting", which is honest about
+// who they're actually stalled on.
 export const labelKeyByStatus: Record<StatusKind, string> = {
   sleeping: 'Sleeping',
   idle:     'badge.idle',

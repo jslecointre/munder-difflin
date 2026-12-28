@@ -1111,6 +1111,7 @@
         "waitingOnYou": "在等你",
         "waitingOnOrchestrator": "在等协调者",
         "asking": "正在提问",
+        "needsApproval": "需要你的批准",
         "using": "正在使用 {{tool}}",
         "restarting": "正在重启",
         "continuing": "正在继续",

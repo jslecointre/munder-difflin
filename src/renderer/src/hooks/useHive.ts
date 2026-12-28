@@ -652,12 +652,21 @@ export function useHive(config: HarnessConfig | null): void {
       // 0.5.3 bug 19. Fed BEFORE the status chain and outside the breaker guard:
       // the drains ask this tracker directly, so a breaker pinned agent, whose
       // status never leaves 'looping', is held too.
+      const neededApproval = openQuestions.needsApproval(e.agentId);
       const question = openQuestions.note(e.agentId, e.event, e.tool);
+      const needsApproval = openQuestions.needsApproval(e.agentId);
+      // The prompt was answered: back to work, before the event's own status below.
+      if (neededApproval && !needsApproval && !breakerArmed) updateAgent(e.agentId, { status: 'working', action: 'thinking' });
       // The compact typed into it ended, or a new session began: its need is met.
       if (e.event === 'PostCompact' || e.event === 'SessionStart') delete compactTypedAt.current[e.agentId];
       // Hook events are the authoritative status source for real agents (the
       // pty-stream parser only refines the on-floor action/station).
-      if (question === 'open') {
+      if (needsApproval) {
+        // First, so an event of a sub agent working beside the prompt cannot
+        // take its status away. `blocked` for every agent, not only the
+        // orchestrator: no agent can answer it, only the person.
+        if (!breakerArmed) updateAgent(e.agentId, { status: 'blocked', action: 'needs your approval', carrying: undefined });
+      } else if (question === 'open') {
         // A menu is on screen and waiting for a person. Not `working`: the
         // quiescence fallback would turn the menu's silence into `idle`, and
         // `idle` is what lets the drain type. Same split as a permission prompt:

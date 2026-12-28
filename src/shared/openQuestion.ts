@@ -16,6 +16,11 @@
  * Shared by the two writers that type into a terminal, the renderer's queue
  * drain (useHive.ts) and the main process wake watchdog (workerWake.ts), so
  * they cannot disagree about it. No electron import and no store import.
+ *
+ * An approval prompt is the same kind of menu, and worse to answer by accident:
+ * IBM Bob's opens on "Approve Once", so one Return runs the action. An engine
+ * that reports its prompt (PermissionRequest, PermissionResolved) is held from
+ * the first event, seconds before its Notification and for as long as it stays.
  */
 
 /** Tools that put a menu in front of a person and block until it is answered.
@@ -26,6 +31,10 @@ export function isHumanQuestionTool(tool: string | undefined): boolean {
   return !!tool && HUMAN_QUESTION_TOOLS.includes(tool);
 }
 
+/** Each is proof that no menu is left: the turn ended, a person typed a new
+ *  prompt, or the process is a new one. */
+const MENU_GONE_EVENTS: readonly string[] = ['Stop', 'UserPromptSubmit', 'SessionStart'];
+
 export type QuestionEffect = 'open' | 'close' | null;
 
 /** What one hook event means for the agent's open question.
@@ -34,19 +43,22 @@ export type QuestionEffect = 'open' | 'close' | null;
  *  its parent and reports under the parent's id, so another tool finishing, or
  *  a SubagentStop, says nothing about the parent's menu.
  *
- *  Stop, UserPromptSubmit and SessionStart close it because each is proof the
- *  menu is gone: the turn ended, a person typed a new prompt, or the process is
- *  a new one. They cover the dismissed menu, where no PostToolUse is sent. */
+ *  MENU_GONE_EVENTS close it too. They cover the dismissed menu, where no
+ *  PostToolUse is sent. */
 export function questionEffect(event: string | undefined, tool: string | undefined): QuestionEffect {
   if (event === 'PreToolUse') return isHumanQuestionTool(tool) ? 'open' : null;
   if (event === 'PostToolUse') return isHumanQuestionTool(tool) ? 'close' : null;
-  if (event === 'Stop' || event === 'UserPromptSubmit' || event === 'SessionStart') return 'close';
+  if (event && MENU_GONE_EVENTS.includes(event)) return 'close';
   return null;
 }
 
 export class OpenQuestionTracker {
   /** agentId to the question tool that is open. */
   private open = new Map<string, string>();
+  /** agentId to how many approval prompts are unresolved. A count, because a sub
+   *  agent's prompt reports under its parent's id: resolving one says nothing
+   *  about the other. */
+  private approvals = new Map<string, number>();
   /** Told on every open and close, so a screen can say what a queue waits on. */
   private heard = new Set<() => void>();
 
@@ -61,20 +73,37 @@ export class OpenQuestionTracker {
   note(agentId: string | undefined, event: string | undefined, tool: string | undefined): QuestionEffect {
     if (!agentId) return null;
     const effect = questionEffect(event, tool);
-    const was = this.open.has(agentId);
+    const was = this.isOpen(agentId);
     if (effect === 'open') this.open.set(agentId, tool as string);
     else if (effect === 'close') this.open.delete(agentId);
-    if (this.open.has(agentId) !== was) this.told();
+    this.noteApproval(agentId, event);
+    if (this.isOpen(agentId) !== was) this.told();
     return effect;
   }
 
+  private noteApproval(agentId: string, event: string | undefined): void {
+    const count = this.approvals.get(agentId) ?? 0;
+    if (event === 'PermissionRequest') this.approvals.set(agentId, count + 1);
+    else if (event === 'PermissionResolved' && count > 1) this.approvals.set(agentId, count - 1);
+    else if (event === 'PermissionResolved' || (event && MENU_GONE_EVENTS.includes(event))) this.approvals.delete(agentId);
+  }
+
+  /** A menu owns this agent's input: a question or an approval prompt. */
   isOpen(agentId: string | undefined): boolean {
-    return !!agentId && this.open.has(agentId);
+    return !!agentId && (this.open.has(agentId) || this.approvals.has(agentId));
+  }
+
+  /** The menu is an approval prompt, which only the person can answer. */
+  needsApproval(agentId: string | undefined): boolean {
+    return !!agentId && this.approvals.has(agentId);
   }
 
   /** The agent's terminal is gone, and its menu with it. */
   forget(agentId: string): void {
-    if (this.open.delete(agentId)) this.told();
+    const was = this.isOpen(agentId);
+    this.open.delete(agentId);
+    this.approvals.delete(agentId);
+    if (was) this.told();
   }
 }
 

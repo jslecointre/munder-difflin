@@ -51,6 +51,7 @@ The front of an agent's MD queue is delivered only when **all** of these hold:
 | Condition | Why |
 |---|---|
 | agent status is `idle` | don't interrupt a running turn |
+| no question or approval prompt is open (`shared/openQuestion.ts`) | the Enter that ends a delivery would answer it. Held from the hook event that opens the prompt until one proves it is gone, however long the terminal is silent |
 | auto-delivery not paused — **or the message was manually released** | floor-wide switch (Command Center); see below |
 | past the boot grace window | the CLI is still painting its banner |
 | `isTerminalAutomationSafe(ptyId)` | the user owns the prompt — see below |
