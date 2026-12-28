@@ -34,6 +34,7 @@ export type AgentProvider =
   | 'pi'
   | 'copilot'
   | 'cursor'
+  | 'bob'
   | 'custom';
 
 /** Structured descriptor for how a NON-hiveAware provider gets hive lifecycle
@@ -628,6 +629,30 @@ export const AGENT_PROVIDER_PRESETS: AgentProviderPreset[] = [
     docsUrl: 'https://cursor.com/docs/cli/install'
   },
   {
+    // IBM Bob Shell (`bob`, npm @ibm/bob). Checked on 2.2.0: `bob "<prompt>"` opens
+    // the interactive screen and runs the brief there. The design and the measured
+    // results are in docs/research/ibm-bob-harness.md.
+    id: 'bob',
+    label: 'IBM Bob',
+    defaultCommand: 'bob',
+    commandGroups: [],
+    // --auto-approve: no prompt for tools inside the workspace. --trust: skip the
+    // folder trust screen, which an unattended start could not answer.
+    autoModeFlag: '--auto-approve --trust',
+    autoFlag: '--auto-approve --trust',
+    // Bob has no model option, so there is no modelFlag and nothing is added to the
+    // command. This stays true because the model pickers list only engines that
+    // support a model; the catalog's one entry says that Bob chooses.
+    supportsModel: true,
+    hiveAware: false,
+    // No hook bridge yet, so there is no safe idle moment to deliver mail at.
+    canReceiveInbox: false,
+    positionalInitialPrompt: true,
+    resumeFlag: '--resume',
+    installCommand: 'npm install -g @ibm/bob',
+    docsUrl: 'https://bob.ibm.com/docs/shell'
+  },
+  {
     id: 'custom',
     label: 'Custom',
     defaultCommand: '',
@@ -654,6 +679,7 @@ export function isAgentProvider(value: unknown): value is AgentProvider {
     value === 'pi' ||
     value === 'copilot' ||
     value === 'cursor' ||
+    value === 'bob' ||
     value === 'custom'
   );
 }
@@ -708,6 +734,7 @@ export function inferAgentProvider(command: string | undefined, explicit?: unkno
   // Cursor ships as `cursor-agent`; `agent` is a shorter alias (generic name — check last).
   if (bin === 'cursor-agent') return 'cursor';
   if (bin === 'agent') return 'cursor';
+  if (bin === 'bob') return 'bob';
   if (bin === 'claude' || !bin) return 'claude';
   return 'custom';
 }

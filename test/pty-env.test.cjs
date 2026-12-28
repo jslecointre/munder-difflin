@@ -109,3 +109,9 @@ test('locale: UTF-8 defaults on darwin, the user\'s exported locale wins, win32 
   assert.ok(!('LANG' in win));
   assert.ok(!('LC_CTYPE' in win));
 });
+
+test('a parent Bob session does not reach an agent, which Bob would refuse as nested', () => {
+  const env = buildPtyEnv({ BOB_SESSION: 'true', BOB_API_KEY: 'k' }, '/bin', undefined, 'linux');
+  assert.ok(!('BOB_SESSION' in env));
+  assert.equal(env.BOB_API_KEY, 'k', "the person's own Bob settings stay");
+});

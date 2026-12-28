@@ -93,6 +93,30 @@ test('cursor preset is interactive (no -p), uses force+trust auto flags, types s
   assert.strictEqual(ap.bridgeOf('cursor'), undefined, 'no hook/proxy bridge yet');
 });
 
+test('bob is hired as a worker: positional brief, resume by id, no inbox and so no orchestrator', () => {
+  const p = ap.providerPreset('bob');
+  assert.ok(ap.isAgentProvider('bob'), 'isAgentProvider("bob")');
+  assert.strictEqual(p.defaultCommand, 'bob');
+  assert.strictEqual(p.positionalInitialPrompt, true);
+  assert.strictEqual(p.resumeFlag, '--resume');
+  assert.strictEqual(ap.canReceiveInbox('bob'), false);
+  assert.strictEqual(ap.bridgeOf('bob'), undefined);
+  assert.strictEqual(ap.installInfoForProvider('bob', 'win32').command, 'npm install -g @ibm/bob');
+});
+
+test('inferAgentProvider maps the bob binary (with path/flags) to bob', () => {
+  assert.strictEqual(ap.inferAgentProvider('bob'), 'bob');
+  assert.strictEqual(ap.inferAgentProvider('/opt/homebrew/bin/bob --auto-approve'), 'bob');
+  assert.strictEqual(ap.inferAgentProvider('C:\\npm\\bob.cmd'), 'bob');
+  assert.strictEqual(ap.inferAgentProvider('bobby'), 'custom');
+});
+
+test('bob gets its auto flags only in auto mode, and never twice', () => {
+  assert.deepStrictEqual(ap.argsWithAutoModeFlag([], true, 'bob'), ['--auto-approve', '--trust']);
+  assert.deepStrictEqual(ap.argsWithAutoModeFlag([], false, 'bob'), []);
+  assert.deepStrictEqual(ap.argsWithAutoModeFlag(['--auto-approve'], true, 'bob'), ['--auto-approve']);
+});
+
 test('codex preset still resolves (no regression)', () => {
   assert.strictEqual(ap.inferAgentProvider('codex'), 'codex');
   assert.strictEqual(ap.providerPreset('codex').defaultCommand, 'codex');
