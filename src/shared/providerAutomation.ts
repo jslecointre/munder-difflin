@@ -1,4 +1,5 @@
 import type { AgentProvider } from './agentProvider';
+import { BOB_COMMAND_NAMES } from './bobCommands';
 import { bridgeOf, providerPreset } from './agentProvider';
 import { DEFAULT_COMPACTION_FOCUS } from './triggers';
 
@@ -372,12 +373,22 @@ export function isSlashCommand(text: string): boolean {
 }
 
 /**
+ * Does Bob run this as a command? One of its own, whatever follows, or a single
+ * `/word`, which can be a project's command. Anything else, such as "/tmp is
+ * full", is a message: Bob would answer "Unknown command" and keep it in its box.
+ */
+function isBobCommand(text: string): boolean {
+  const word = /^\s*\/([\w:.-]+)(\s+\S)?/.exec(text);
+  return !!word && (BOB_COMMAND_NAMES.has(word[1].toLowerCase()) || (!word[2] && isSlashCommand(text)));
+}
+
+/**
  * May the app put context (the goal, the response style) in front of this text?
  * Not for a Custom engine, which may be a shell where each typed line runs as a
  * command, and not for a command to Bob, which only runs at the start of its box.
  */
 export function takesContextPrefix(provider: AgentProvider, text: string): boolean {
-  return provider !== 'custom' && !(provider === 'bob' && isSlashCommand(text));
+  return provider !== 'custom' && !(provider === 'bob' && isBobCommand(text));
 }
 
 /**
@@ -409,7 +420,9 @@ export function submitEncodingFor(
     // Typed as any plain TUI, and Enter only once the text shows in its box: an
     // Enter alone can answer whatever Bob shows instead. No leading spaces, so
     // the text never looks like the hint of an empty box.
-    return { ...submitEncodingFor('custom', closeBobMenu(text.trimStart())), firstPressGate: 'ingest' };
+    // A command goes as one line, its instructions included.
+    const typed = isBobCommand(text) ? text.replace(/\s*\n\s*/g, ' ') : text;
+    return { ...submitEncodingFor('custom', closeBobMenu(typed.trimStart())), firstPressGate: 'ingest' };
   }
   if (provider === 'claude') {
     const key = claudeVersion && !versionAtLeast(claudeVersion, CLAUDE_CSI_U_FLOOR) ? '\r' : CLAUDE_SUBMIT_KEY;
@@ -984,10 +997,13 @@ export function inputBoxEmpty(raw: string, provider?: AgentProvider): boolean {
   return raw.replace(INPUT_CHROME, '') === '' || (provider === 'bob' && BOB_EMPTY_BOX.test(raw));
 }
 
-/** Bob's status row while a turn runs: a spinner, then words in the user's language. */
-const BOB_TURN_ROW = /^\s*[\u2801-\u28FF]\s+\S/;
-/** How many rows with text above Bob's box may hold that status row. */
-const BOB_STATUS_ROWS = 6;
+/** Bob's status row while a turn or a compact runs: a spinner at the left edge, then words in the user's language
+ *  with an ellipsis. Replies and command output are set further in. */
+const BOB_TURN_ROW = /^[\u2801-\u28FF] \S.*(?:\u2026|\.\.\.)/;
+/** How many rows with text above Bob's box may hold that status row: queued messages can stand between. */
+const BOB_STATUS_ROWS = 12;
+/** The row above Bob's box in Vim's NORMAL mode, in each of its languages: Bob drops what is typed there. */
+const BOB_VIM_NORMAL = /-- (?:NORMAL(?:E|NY)?|\u0639\u0627\u062F\u064A|\u666E\u901A|\u4E00\u822C) --\s*$/;
 
 /**
  * May the app type `text` into Bob now, or press Enter on it? Only while Bob's
@@ -1002,9 +1018,11 @@ export function bobScreenTakes(lines: readonly string[], text: string, mode: 'ty
   const box = inputBoxText(lines);
   if (box === null || !/^\s*\u276F/.test(box)) return false;
   if (mode === 'press' && submitStillPending(lines, text) !== true) return false;
-  if (!isSlashCommand(text)) return true;
   const rules = lines.flatMap((l, i) => (isBoxRule(l) ? [i] : []));
-  const above = lines.slice(0, rules[rules.length - 2]).filter((l) => l.trim()).slice(-BOB_STATUS_ROWS);
+  const top = rules[rules.length - 2];
+  if (top > 0 && BOB_VIM_NORMAL.test(lines[top - 1])) return false;
+  if (!isBobCommand(text)) return true;
+  const above = lines.slice(0, top).filter((l) => l.trim()).slice(-BOB_STATUS_ROWS);
   return !above.some((l) => BOB_TURN_ROW.test(l));
 }
 

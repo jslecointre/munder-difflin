@@ -441,7 +441,8 @@ export class PtySubmitter {
     }
     this.launchLogged.delete(req.ptyId);
     if (req.provider === 'claude' && !req.pressOnly && req.source !== 'remote-control') await this.leaveLateMenu(req, grid);
-    const noBox = needsBox(req) && !req.pressOnly ? await this.boxBeforeTyping(req, grid) : null;
+    // Bob draws its box a moment after its first output.
+    const noBox = (needsBox(req) || req.provider === 'bob') && !req.pressOnly ? await this.boxBeforeTyping(req, grid) : null;
     if (noBox) {
       if (!this.heldRepeat(req.ptyId, noBox)) this.deps.log({ kind: 'pty-submit', agentId: agentId ?? null, ptyId: req.ptyId, provider: req.provider, source: req.source, chars: req.text.length, readiness, presses: 0, proof: 'none', outcome: 'held', reason: noBox, ms: 0 });
       return { outcome: 'held', proof: 'none', presses: 0, ms: 0, ...(noBox === 'prompt-pending' ? { reason: noBox } : {}) };
@@ -486,7 +487,7 @@ export class PtySubmitter {
         heldWhy = this.deps.holdReason?.(agentId) ?? 'input-held';
         if (this.deps.inputHeld?.(agentId)) return false;
         const p = await probe();
-        if (!this.bobScreenOk(req, p, 'type')) { heldWhy = 'bob-screen'; return false; }
+        if (!this.bobScreenOk(req, p, 'type')) { heldWhy = p?.lines ? 'bob-screen' : 'screen-unread'; return false; }
         // No window (Claude in the office): the agent's hooks are the only word on a prompt that asks the person.
         if (p === undefined) { if (!asking(p)) return true; heldWhy = 'prompt-pending'; return false; }
         heldWhy = p === null ? 'screen-unread' : !p.safe ? 'draft-or-menu' : 'codex-screen';

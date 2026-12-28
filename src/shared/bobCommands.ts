@@ -6,6 +6,14 @@
  */
 import type { CmdGroup } from './claudeCommands';
 
+/** Every command and alias built into 2.2.0, whether or not the reference lists it. */
+export const BOB_COMMAND_NAMES: ReadonlySet<string> = new Set([
+  'bug', 'clear', 'close', 'compact', 'compress', 'condense', 'copy', 'docs', 'editor', 'exit', 'export', 'help', 'history',
+  'hooks', 'info', 'init', 'login', 'logout', 'logs', 'manage-secrets', 'mcp', 'mode', 'model', 'new', 'permissions',
+  'plugins', 'processes', 'quit', 'resume', 'rewind', 'rollback', 'sandbox', 'settings', 'signin', 'skills', 'status',
+  'summarize', 'task', 'team', 'terminal-setup', 'tier', 'trust', 'undo', 'usage', 'vim'
+]);
+
 export const BOB_COMMAND_GROUPS: CmdGroup[] = [
   {
     title: 'SESSION',

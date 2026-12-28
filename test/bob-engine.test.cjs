@@ -79,7 +79,7 @@ const MENU = [
 test("Bob's input box is read in each state", () => {
   const states = {
     empty: [screenWith(HINT), false],
-    'turn running': [screenWith(HINT, ['  Searching for the files.', '', ' ⠹ Processing… (Enter to steer, Tab to queue)', '']), false],
+    'turn running': [screenWith(HINT, ['  Searching for the files.', '', '⠹ Processing… (Enter to steer, Tab to queue)', '']), false],
     waiting: [screenWith('/compact '), true],
     'waiting, menu open': [screenWith('/compact ', MENU), true],
     'waiting, menu closed': [screenWith('/compact  [Optional instructions for what to preserve]'), true]
@@ -163,7 +163,7 @@ function office(bob) {
   });
   return { writes, send: (text) => sub.submit({ ptyId: 'p1', agentId: 'b1', provider: 'bob', source: 'queue', text }) };
 }
-const RUNNING = ['  Searching.', '', ' ⠹ Traitement… (Entrée pour orienter, Tab pour mettre en file)', ''];
+const RUNNING = ['  Searching.', '', '⠹ Traitement… (Entrée pour orienter, Tab pour mettre en file)', ''];
 const GERMAN_APPROVAL = [RULE, '  npm test', '→ Einmalig genehmigen', '  Ablehnen', 'Enter drücken zum Bestätigen', RULE];
 
 test('nothing is typed while Bob shows anything but its message box', async () => {
@@ -171,6 +171,7 @@ test('nothing is typed while Bob shows anything but its message box', async () =
     'approval, in English': APPROVAL,
     'approval, in German': GERMAN_APPROVAL,
     'a picker': ['  Select a mode', '❯ Agent', '  Plan', RULE],
+    'Vim in NORMAL mode': ['• ok', 'Modo Vim: -- NORMAL --', RULE, `❯ ${HINT}`, RULE],
     'shell mode': ['• ok', RULE, '!   Build Anything, @ for context', RULE],
     'a screen that cannot be read': null
   };
@@ -199,11 +200,25 @@ test('a command waits for the end of the turn, a message steers it', async () =>
   }
   const { bobScreenTakes } = loadTs('src/shared/providerAutomation.ts');
   assert.equal(bobScreenTakes(screenWith(HINT, RUNNING), 'a plain message', 'type'), true);
+  assert.equal(bobScreenTakes(screenWith(HINT, ['⠋ Compacting Context…', '']), '/clear', 'type'), false);
+  assert.equal(bobScreenTakes(screenWith(HINT, [...RUNNING, '  1. a queued message', '  2. another', '']), '/clear', 'type'), false);
+  const old = ['  ⠹ Installing dependencies…', '', ' Done · 1s', ''];
+  assert.equal(bobScreenTakes(screenWith(HINT, old), '/clear', 'type'), true, 'a spinner in old output');
+  assert.equal(bobScreenTakes(['Vim Mode: -- INSERT --', ...screenWith(HINT, [])], '/clear', 'type'), true, 'Vim takes text in INSERT');
   const bob = fakeBob();
   const o = office(bob);
   assert.equal((await o.send('/compact')).outcome, 'submitted');
   assert.equal((await o.send('a plain message')).outcome, 'submitted');
   assert.deepEqual(bob.sent, ['/compact', 'a plain message']);
+});
+
+test("the first message waits for Bob's box to be drawn", async () => {
+  const bob = Object.assign(fakeBob(), { screen: ['', ''] });
+  let naps = 0;
+  const { sleep } = bob.io;
+  bob.io.sleep = async (ms) => { if (++naps === 3) bob.screen = undefined; return sleep(ms); };
+  assert.equal((await office(bob).send('a plain message')).outcome, 'submitted');
+  assert.deepEqual(bob.sent, ['a plain message']);
 });
 
 test('a compact that was asked for goes again when Bob has no token count', () => {
@@ -220,6 +235,10 @@ test('a compact that was asked for goes again when Bob has no token count', () =
 
 test('a command to Bob goes without context in front, a message with it', () => {
   assert.equal(takesContextPrefix('bob', '/compact keep the plan'), false);
+  assert.equal(takesContextPrefix('bob', '/compact keep\nthe plan'), false, 'instructions on two lines');
+  assert.equal(submitEncodingFor('bob', '/compact keep\nthe plan').payload, '/compact keep the plan');
+  assert.equal(takesContextPrefix('bob', '/my-command'), false, "a project's command");
+  assert.equal(takesContextPrefix('bob', '/tmp is full, free some space'), true, 'a path is a message');
   assert.equal(takesContextPrefix('bob', 'a plain message'), true);
   assert.equal(takesContextPrefix('cursor', '/help'), true, 'other engines as before');
   assert.equal(takesContextPrefix('custom', 'ls'), false);
