@@ -447,9 +447,10 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
         resumeSessionId = recorded?.sessionId;
         if (!resumeSessionId) {
           giveUpOnResume('No recorded session ID; current process was left running.');
-        } else if (!fits(resumeSessionId)) {
-          // Recorded by the engine it ran on before a switch. Main walks the
-          // older ones when no id is named; without one, nothing is stopped.
+        } else if (!fits(resumeSessionId) || recorded?.refusedSessions?.includes(resumeSessionId)) {
+          // Recorded by the engine it ran on before a switch, or refused by this
+          // one. Main walks the others when no id is named; without one, nothing
+          // is stopped.
           if (recordedSessionFor(recorded, fits)) resumeSessionId = undefined;
           else giveUpOnResume('No recorded session this engine can reopen; current process was left running.');
         } else if (provider === 'claude' && !(await window.cth.resolveSessionCwd(resumeSessionId))) {
