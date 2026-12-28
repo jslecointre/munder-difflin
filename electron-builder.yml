@@ -40,6 +40,10 @@ extraResources:
   # after it started, through the integration broker, no restart.
   - from: resources/md-secret.cjs
     to: md-secret.cjs
+  # The hive tools server: a process of its own that an agent's engine starts,
+  # often on the system Node, which can't read inside the asar.
+  - from: resources/hive-mcp.cjs
+    to: hive-mcp.cjs
   # Knowledge Graph agent CLI + its pure-JS core. Agents invoke `node
   # <resources>/kg.cjs` out-of-process; kg-core.cjs ships beside it so the CLI's
   # `require('./kg-core.cjs')` resolves outside the asar.

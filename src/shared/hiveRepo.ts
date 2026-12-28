@@ -129,6 +129,8 @@ export const HIVE_IGNORE_LINES: string[] = [
   '/agents/*/memory-archive-cloud.md',
   // An old sync's temp file, left while it wrote a file by rename.
   '/agents/*/**/.sync-*.tmp',
+  // The hive tools' temp file (resources/hive-mcp.cjs), for the same reason.
+  '/agents/*/**/.hive-tools-*.tmp',
   // The sync repo, if a host keeps it inside the hive: its objects must never ride in a hive commit (DESIGN.md 6.1).
   '/sync.git/',
   // 0.5.6: the handoff file is rewritten at every switch of work, so it stays
