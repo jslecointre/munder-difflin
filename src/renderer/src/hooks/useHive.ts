@@ -39,7 +39,7 @@ import { RESPONSE_STYLE_TAG, renderResponseStyle } from '../../../shared/respons
 import { acquireTerminal, resetTerminal, isTerminalAutomationSafe, terminalAutomationBlockFor } from '@/components/terminalPool';
 import { TURN_END_READING_MS, compactAwaited, decideContextTrigger } from '../../../shared/contextTriggerDecide';
 import { canDeliverToAgent, canSendNowMidTurn, deliverWithAcknowledgement, promptSeenSince, STUCK_MAX_AUTO_PRESSES, checkPrecondition, FORCE_COMPACT_CARRY_ON, forceCompactDue, statusAfterDelivery, statusWhenBreakerClears, stuckHeadAction, stuckHeadsReleasedBy } from './queueDelivery';
-import { forgetExitedTerminals } from '../../../shared/openQuestion';
+import { forgetExitedTerminals, menuStatus } from '../../../shared/openQuestion';
 import { openQuestions } from '@/store/openQuestions';
 import { OFFICE_CAST, DEFAULT_CHARACTER } from '@/scene/office/castRoster';
 import { terminalWorkOrderPrompt } from '../../../shared/terminalWorkOrder';
@@ -653,25 +653,29 @@ export function useHive(config: HarnessConfig | null): void {
       // the drains ask this tracker directly, so a breaker pinned agent, whose
       // status never leaves 'looping', is held too.
       const neededApproval = openQuestions.needsApproval(e.agentId);
-      const question = openQuestions.note(e.agentId, e.event, e.tool);
+      const question = openQuestions.note(e.agentId, e.event, e.tool, e.source);
       const needsApproval = openQuestions.needsApproval(e.agentId);
-      // The prompt was answered: back to work, before the event's own status below.
-      if (neededApproval && !needsApproval && !breakerArmed) updateAgent(e.agentId, { status: 'working', action: 'thinking' });
+      const menu = menuStatus(openQuestions, e.agentId, self.isGod);
+      // The prompt was answered: back to work, or to the question still up. Any
+      // other event that ends the hold is followed by its own status below.
+      if (neededApproval && !needsApproval && !breakerArmed) {
+        const running = e.event === 'PermissionResolved';
+        updateAgent(e.agentId, menu ?? { status: running ? 'working' : 'idle', action: running ? 'thinking' : 'idle' });
+      }
       // The compact typed into it ended, or a new session began: its need is met.
       if (e.event === 'PostCompact' || e.event === 'SessionStart') delete compactTypedAt.current[e.agentId];
       // Hook events are the authoritative status source for real agents (the
       // pty-stream parser only refines the on-floor action/station).
       if (needsApproval) {
         // First, so an event of a sub agent working beside the prompt cannot
-        // take its status away. `blocked` for every agent, not only the
-        // orchestrator: no agent can answer it, only the person.
-        if (!breakerArmed) updateAgent(e.agentId, { status: 'blocked', action: 'needs your approval', carrying: undefined });
+        // take its status away.
+        if (!breakerArmed && menu) updateAgent(e.agentId, menu);
       } else if (question === 'open') {
         // A menu is on screen and waiting for a person. Not `working`: the
         // quiescence fallback would turn the menu's silence into `idle`, and
         // `idle` is what lets the drain type. Same split as a permission prompt:
         // only the orchestrator escalates to the human.
-        if (!breakerArmed) updateAgent(e.agentId, { status: self.isGod ? 'blocked' : 'waiting', action: 'asking a question', carrying: undefined });
+        if (!breakerArmed) updateAgent(e.agentId, menu ?? {});
       } else if (e.event === 'PreCompact') {
         // #5C — agent entered /compact; show it's boxing up context, not frozen.
         if (!breakerArmed) updateAgent(e.agentId, { status: 'compacting', action: 'compacting context', carrying: undefined });
@@ -928,11 +932,18 @@ export function useHive(config: HarnessConfig | null): void {
       const now = Date.now();
       const { agents, updateAgent } = useStore.getState();
       for (const a of agents) {
-        if (!a.ptyId || a.status !== 'working') continue;
         // Never fight the breaker pin (a constrained/stopped agent stays 'looping')
         // or a still-booting agent (its boot sequence is mid-type).
         const bl = breakerLevel.current[a.id];
-        if (bl === 'constrained' || bl === 'stopped') continue;
+        if (!a.ptyId || bl === 'constrained' || bl === 'stopped') continue;
+        // A waiting approval prompt sends no more events, so whatever took its
+        // status away (a breaker that cleared, a delivery that ended) is undone here.
+        if (openQuestions.needsApproval(a.id)) {
+          const menu = menuStatus(openQuestions, a.id, a.isGod);
+          if (menu && a.status !== menu.status) updateAgent(a.id, menu);
+          continue;
+        }
+        if (a.status !== 'working') continue;
         if ((bootGraceUntil.current[a.id] ?? 0) > now) continue;
         const last = lastOut[a.ptyId];
         if (typeof last === 'number' && last > 0 && now - last > QUIESCE_IDLE_MS) {
@@ -1642,6 +1653,7 @@ export function useHive(config: HarnessConfig | null): void {
         // about to start it again in the same folder. Without this main removed
         // that folder, uncommitted work and all, a line before the respawn.
         await window.cth.killPty(deadId, 'revive');
+        openQuestions.forget(a.id);
         // Soft-reset the pooled xterm in place (no-op if none): re-arm input and
         // clear the stale frame so the revived TUI paints clean — like the button.
         resetTerminal(deadId);

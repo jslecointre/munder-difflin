@@ -29,6 +29,7 @@ import { isComposingKey } from '@shared/imeGuard';
 import { useRtl } from '@/i18n/useDirection';
 import { CommandField } from './CommandField';
 import { planAgentRestart } from '@shared/agentRestart';
+import { openQuestions } from '@/store/openQuestions';
 import { applyFloorDelivery } from './floorDelivery';
 
 /** Michael's control surface. Shown instead of the plain terminal/files panel
@@ -471,6 +472,9 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
       if (!killed.ok && !/^no pty:/.test(killed.error ?? '')) {
         throw new Error(killed.error ?? 'Could not stop the current process.');
       }
+      // Its menu went with it. The new process has the same pty id, so the exit
+      // poll sees no gap, and an engine without hooks would never clear it.
+      openQuestions.forget(a.id);
       // 0.5.3 bug 22, the agent restart half. The resume path used to throw
       // this agent's terminal away HERE, before the spawn below that can still
       // fail (a refused resume throws after it too). Every one of those throws

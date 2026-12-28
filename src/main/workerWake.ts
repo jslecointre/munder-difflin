@@ -220,9 +220,11 @@ export class WorkerWakeWatchdog {
   }
 
   /** Feed hook events (from HookServer) so a HITL prompt blocks nudges. */
-  noteHook(agentId: string | undefined, event: string | undefined, message: string | undefined, at = Date.now(), tool?: string, notificationType?: unknown): void {
+  noteHook(agentId: string | undefined, event: string | undefined, message: string | undefined, at = Date.now(), tool?: string, notificationType?: unknown, source?: string): void {
     if (!agentId) return;
-    this.questions.note(agentId, event, tool);
+    this.questions.note(agentId, event, tool, source);
+    // Answered. Another prompt still up is held by `questions`.
+    if (event === 'PermissionResolved') this.lastHumanNeedsAt.delete(agentId);
     this.hookSeenAt.set(agentId, at);
     if (isTurnHook(event) && at > (this.lastTurnHookAt.get(agentId) ?? 0)) {
       this.lastTurnHookAt.set(agentId, at);

@@ -31,9 +31,19 @@ export function isHumanQuestionTool(tool: string | undefined): boolean {
   return !!tool && HUMAN_QUESTION_TOOLS.includes(tool);
 }
 
-/** Each is proof that no menu is left: the turn ended, a person typed a new
- *  prompt, or the process is a new one. */
-const MENU_GONE_EVENTS: readonly string[] = ['Stop', 'UserPromptSubmit', 'SessionStart'];
+/** Each is proof that no approval prompt is left: a person typed a new prompt, or
+ *  the session is over or a new one. Not Stop: a background sub agent's prompt
+ *  stays open after its parent's turn ends. */
+const APPROVALS_GONE: readonly string[] = ['UserPromptSubmit', 'SessionStart', 'SessionEnd'];
+
+/** How an agent with a menu up reads. `blocked` for an approval on any agent: only
+ *  the person can answer it. A question escalates only on the orchestrator. */
+export function menuStatus(menus: Pick<OpenQuestionTracker, 'isOpen' | 'needsApproval'>, agentId: string, isGod: boolean | undefined):
+  { status: 'blocked' | 'waiting'; action: string; carrying: undefined } | null {
+  if (menus.needsApproval(agentId)) return { status: 'blocked', action: 'needs your approval', carrying: undefined };
+  if (menus.isOpen(agentId)) return { status: isGod ? 'blocked' : 'waiting', action: 'asking a question', carrying: undefined };
+  return null;
+}
 
 export type QuestionEffect = 'open' | 'close' | null;
 
@@ -43,12 +53,13 @@ export type QuestionEffect = 'open' | 'close' | null;
  *  its parent and reports under the parent's id, so another tool finishing, or
  *  a SubagentStop, says nothing about the parent's menu.
  *
- *  MENU_GONE_EVENTS close it too. They cover the dismissed menu, where no
- *  PostToolUse is sent. */
+ *  Stop, UserPromptSubmit and SessionStart close it because each is proof the
+ *  menu is gone: the turn ended, a person typed a new prompt, or the process is
+ *  a new one. They cover the dismissed menu, where no PostToolUse is sent. */
 export function questionEffect(event: string | undefined, tool: string | undefined): QuestionEffect {
   if (event === 'PreToolUse') return isHumanQuestionTool(tool) ? 'open' : null;
   if (event === 'PostToolUse') return isHumanQuestionTool(tool) ? 'close' : null;
-  if (event && MENU_GONE_EVENTS.includes(event)) return 'close';
+  if (event === 'Stop' || event === 'UserPromptSubmit' || event === 'SessionStart') return 'close';
   return null;
 }
 
@@ -70,22 +81,24 @@ export class OpenQuestionTracker {
   private told(): void { for (const fn of [...this.heard]) { try { fn(); } catch { /* a screen's fault is its own */ } } }
 
   /** Feed every hook event. Returns the effect so a caller can react to the edge. */
-  note(agentId: string | undefined, event: string | undefined, tool: string | undefined): QuestionEffect {
+  note(agentId: string | undefined, event: string | undefined, tool: string | undefined, source?: string): QuestionEffect {
     if (!agentId) return null;
     const effect = questionEffect(event, tool);
     const was = this.isOpen(agentId);
     if (effect === 'open') this.open.set(agentId, tool as string);
     else if (effect === 'close') this.open.delete(agentId);
-    this.noteApproval(agentId, event);
+    this.noteApproval(agentId, event, source);
     if (this.isOpen(agentId) !== was) this.told();
     return effect;
   }
 
-  private noteApproval(agentId: string, event: string | undefined): void {
+  private noteApproval(agentId: string, event: string | undefined, source: string | undefined): void {
+    // A compaction starts a session too, in the same process: its prompts are still up.
+    if (event === 'SessionStart' && source === 'compact') return;
     const count = this.approvals.get(agentId) ?? 0;
     if (event === 'PermissionRequest') this.approvals.set(agentId, count + 1);
     else if (event === 'PermissionResolved' && count > 1) this.approvals.set(agentId, count - 1);
-    else if (event === 'PermissionResolved' || (event && MENU_GONE_EVENTS.includes(event))) this.approvals.delete(agentId);
+    else if (event === 'PermissionResolved' || (event && APPROVALS_GONE.includes(event))) this.approvals.delete(agentId);
   }
 
   /** A menu owns this agent's input: a question or an approval prompt. */
