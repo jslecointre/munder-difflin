@@ -20,6 +20,7 @@ import { useFleetTelemetry } from '@/hooks/useTelemetry';
 import { COMMAND_GROUPS } from '@shared/claudeCommands';
 import { roleForHiveSpawn } from '@shared/agentRole';
 import { useStore, triggerHistoryVisible, type Agent } from '@/store/store';
+import { openQuestions } from '@/store/openQuestions';
 import { usePtyParser } from '@/hooks/usePtyParser';
 import { useReopenAgent } from '@/hooks/useReopenAgent';
 import { AGENT_PROVIDER_PRESETS, type AgentProvider, buildSpawnCommand, type HarnessConfig, decodeProviderModel, encodeProviderModel, inferAgentProvider, isClaudeProvider, modelProvidersForAgent, modelsForProvider, modelWord, providerPreset, tokenizeCommand } from '@/store/config';
@@ -29,7 +30,6 @@ import { isComposingKey } from '@shared/imeGuard';
 import { useRtl } from '@/i18n/useDirection';
 import { CommandField } from './CommandField';
 import { planAgentRestart } from '@shared/agentRestart';
-import { openQuestions } from '@/store/openQuestions';
 import { applyFloorDelivery } from './floorDelivery';
 
 /** Michael's control surface. Shown instead of the plain terminal/files panel
