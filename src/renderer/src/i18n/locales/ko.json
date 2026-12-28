@@ -1111,6 +1111,7 @@
         "waitingOnYou": "사용자 응답 대기 중",
         "waitingOnOrchestrator": "오케스트레이터 대기 중",
         "asking": "질문하는 중",
+        "needsApproval": "승인이 필요함",
         "using": "{{tool}} 사용 중",
         "restarting": "재시작 중",
         "continuing": "계속하는 중",

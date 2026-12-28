@@ -694,10 +694,11 @@ export async function typeAndSubmit(io: SubmitIo, plan: SubmitPlan): Promise<Sub
   // a retry already (its text sat in the box unsent), so it starts on the retry key.
   const keyForPress = (): string => ((presses === 0 && !plan.pressOnly) || enc.retryKey === undefined ? enc.key : enc.retryKey);
   const press = async (): Promise<void> => {
-    if (!(await io.safeToPress())) { io.log?.('a person is typing or a menu is open, press skipped'); return; }
     let key = keyForPress();
     // A press only pass has not read the box yet: read it before its first retry key press.
     if (key !== enc.key && !boxRead) await readBox();
+    // Last, so nothing can open between this answer and the press.
+    if (!(await io.safeToPress())) { io.log?.('a person is typing or a menu is open, press skipped'); return; }
     // The retry key only on a box that ends with our text: text after it (a dropped key turned into `[13u`) would be
     // sent with the message. Not pressed, the send ends stuck, as it did before the retry key.
     if (key !== enc.key && lastPending === true && lastEnds === false) {

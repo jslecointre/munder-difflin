@@ -1111,6 +1111,7 @@
         "waitingOnYou": "wartet auf dich",
         "waitingOnOrchestrator": "wartet auf den Orchestrator",
         "asking": "stellt eine Frage",
+        "needsApproval": "braucht deine Freigabe",
         "using": "nutzt {{tool}}",
         "restarting": "startet neu",
         "continuing": "macht weiter",

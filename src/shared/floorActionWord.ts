@@ -21,6 +21,7 @@ const WORDS: ReadonlyMap<string, string> = new Map(Object.entries({
   'waiting on you': 'live.waitingOnYou',
   'waiting on god': 'live.waitingOnOrchestrator',
   'asking a question': 'live.asking',
+  'needs your approval': 'live.needsApproval',
   'restarting…': 'live.restarting',
   'continuing…': 'live.continuing',
   'recreating terminal…': 'live.recreatingTerminal'

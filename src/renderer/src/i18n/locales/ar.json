@@ -1111,6 +1111,7 @@
         "waitingOnYou": "ينتظرك",
         "waitingOnOrchestrator": "ينتظر المنسّق",
         "asking": "يطرح سؤالًا",
+        "needsApproval": "يحتاج إلى موافقتك",
         "using": "يستخدم {{tool}}",
         "restarting": "يعيد التشغيل",
         "continuing": "يتابع العمل",

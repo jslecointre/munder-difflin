@@ -1111,6 +1111,7 @@
         "waitingOnYou": "sizi bekliyor",
         "waitingOnOrchestrator": "orkestratörü bekliyor",
         "asking": "soru soruyor",
+        "needsApproval": "onayını bekliyor",
         "using": "{{tool}} kullanıyor",
         "restarting": "yeniden başlatılıyor",
         "continuing": "devam ediyor",

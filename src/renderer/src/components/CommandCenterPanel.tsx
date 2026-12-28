@@ -20,6 +20,7 @@ import { useFleetTelemetry } from '@/hooks/useTelemetry';
 import { COMMAND_GROUPS } from '@shared/claudeCommands';
 import { roleForHiveSpawn } from '@shared/agentRole';
 import { useStore, triggerHistoryVisible, type Agent } from '@/store/store';
+import { openQuestions } from '@/store/openQuestions';
 import { usePtyParser } from '@/hooks/usePtyParser';
 import { useReopenAgent } from '@/hooks/useReopenAgent';
 import { AGENT_PROVIDER_PRESETS, type AgentProvider, buildSpawnCommand, type HarnessConfig, decodeProviderModel, encodeProviderModel, inferAgentProvider, isClaudeProvider, modelProvidersForAgent, modelsForProvider, modelWord, providerPreset, tokenizeCommand } from '@/store/config';
@@ -481,6 +482,9 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
       if (!killed.ok && !/^no pty:/.test(killed.error ?? '')) {
         throw new Error(killed.error ?? 'Could not stop the current process.');
       }
+      // Its menu went with it. The new process has the same pty id, so the exit
+      // poll sees no gap, and an engine without hooks would never clear it.
+      openQuestions.forget(a.id);
       // 0.5.3 bug 22, the agent restart half. The resume path used to throw
       // this agent's terminal away HERE, before the spawn below that can still
       // fail (a refused resume throws after it too). Every one of those throws

@@ -39,7 +39,7 @@ import { RESPONSE_STYLE_TAG, renderResponseStyle } from '../../../shared/respons
 import { acquireTerminal, resetTerminal, isTerminalAutomationSafe, terminalAutomationBlockFor } from '@/components/terminalPool';
 import { TURN_END_READING_MS, compactAwaited, decideContextTrigger } from '../../../shared/contextTriggerDecide';
 import { canDeliverToAgent, canSendNowMidTurn, deliverWithAcknowledgement, promptSeenSince, STUCK_MAX_AUTO_PRESSES, checkPrecondition, FORCE_COMPACT_CARRY_ON, forceCompactDue, statusAfterDelivery, statusWhenBreakerClears, stuckHeadAction, stuckHeadsReleasedBy } from './queueDelivery';
-import { forgetExitedTerminals } from '../../../shared/openQuestion';
+import { forgetExitedTerminals, menuStatus } from '../../../shared/openQuestion';
 import { openQuestions } from '@/store/openQuestions';
 import { OFFICE_CAST, DEFAULT_CHARACTER } from '@/scene/office/castRoster';
 import { terminalWorkOrderPrompt } from '../../../shared/terminalWorkOrder';
@@ -638,6 +638,15 @@ export function useHive(config: HarnessConfig | null): void {
 
   // 2) Drive avatars from real hook events emitted by each agent's shim.
   useEffect(() => {
+    /** Agents whose turn ended while an approval prompt was up. */
+    const endedAtPrompt = new Set<string>();
+    const turnEnded = (id: string): void => {
+      // 0.5.6: the turn ended. An agent at or over its token bar gets its
+      // compact queued now (effect 6).
+      compactAtTurnEnd.current?.(id);
+      // A Codex file main said is too large: this turn end may be the moment.
+      if (codexSizeDue.current.has(id)) void queueCodexSizeClear(id);
+    };
     return window.cth.onHiveHookEvent((e) => {
       if (!e.agentId) return;
       const { updateAgent, agents } = useStore.getState();
@@ -652,17 +661,42 @@ export function useHive(config: HarnessConfig | null): void {
       // 0.5.3 bug 19. Fed BEFORE the status chain and outside the breaker guard:
       // the drains ask this tracker directly, so a breaker pinned agent, whose
       // status never leaves 'looping', is held too.
-      const question = openQuestions.note(e.agentId, e.event, e.tool);
+      const neededApproval = openQuestions.needsApproval(e.agentId);
+      const question = openQuestions.note(e.agentId, e.event, e.tool, e.source);
+      const needsApproval = openQuestions.needsApproval(e.agentId);
+      const menu = menuStatus(openQuestions, e.agentId, self.isGod);
+      // The prompt was answered: back to work, or to the question still up. Any
+      // other event that ends the hold is followed by its own status below.
+      if (neededApproval && !needsApproval) {
+        const answered = e.event === 'PermissionResolved';
+        const ended = answered && endedAtPrompt.has(e.agentId);
+        const running = answered && !ended;
+        if (!breakerArmed) updateAgent(e.agentId, menu ?? { status: running ? 'working' : 'idle', action: running ? 'thinking' : 'idle' });
+        if (ended) turnEnded(e.agentId);
+      }
+      // The mark is for this prompt and this turn only: gone with the hold, and
+      // when a tool or a model call shows that the agent went on.
+      if (!needsApproval || !neededApproval || e.blocked || e.event === 'PreToolUse' || e.event === 'PreInvocation') endedAtPrompt.delete(e.agentId);
       // The compact typed into it ended, or a new session began: its need is met.
       if (e.event === 'PostCompact' || e.event === 'SessionStart') delete compactTypedAt.current[e.agentId];
       // Hook events are the authoritative status source for real agents (the
       // pty-stream parser only refines the on-floor action/station).
-      if (question === 'open') {
+      if (needsApproval) {
+        // First, so an event of a sub agent working beside the prompt cannot
+        // take its status away. A turn that ends beside it clears the breaker now;
+        // what types at a turn's end waits for the answer.
+        const ended = e.event === 'Stop' && !e.blocked;
+        if (ended) {
+          breakerLevel.current[e.agentId] = 'healthy';
+          endedAtPrompt.add(e.agentId);
+        }
+        if ((ended || !breakerArmed) && menu) updateAgent(e.agentId, menu);
+      } else if (question === 'open') {
         // A menu is on screen and waiting for a person. Not `working`: the
         // quiescence fallback would turn the menu's silence into `idle`, and
         // `idle` is what lets the drain type. Same split as a permission prompt:
         // only the orchestrator escalates to the human.
-        if (!breakerArmed) updateAgent(e.agentId, { status: self.isGod ? 'blocked' : 'waiting', action: 'asking a question', carrying: undefined });
+        if (!breakerArmed) updateAgent(e.agentId, menu ?? {});
       } else if (e.event === 'PreCompact') {
         // #5C — agent entered /compact; show it's boxing up context, not frozen.
         if (!breakerArmed) updateAgent(e.agentId, { status: 'compacting', action: 'compacting context', carrying: undefined });
@@ -705,12 +739,8 @@ export function useHive(config: HarnessConfig | null): void {
           // A genuine stop clears any breaker override — the run is over.
           breakerLevel.current[e.agentId] = 'healthy';
           updateAgent(e.agentId, { status: 'idle', action: 'idle', carrying: undefined });
-          // 0.5.6: the turn ended. An agent at or over its token bar gets its
-          // compact queued now (effect 6). Stop only: a subagent finishing is
-          // not the end of the agent's own turn.
-          if (e.event === 'Stop') compactAtTurnEnd.current?.(e.agentId);
-          // A Codex file main said is too large: this turn end may be the moment.
-          if (e.event === 'Stop' && codexSizeDue.current.has(e.agentId)) void queueCodexSizeClear(e.agentId);
+          // Stop only: a subagent finishing is not the end of the agent's own turn.
+          if (e.event === 'Stop') turnEnded(e.agentId);
         }
       } else if (e.event === 'Notification' && !breakerArmed) {
         // Known Claude notification types are authoritative. Legacy/unknown
@@ -919,11 +949,18 @@ export function useHive(config: HarnessConfig | null): void {
       const now = Date.now();
       const { agents, updateAgent } = useStore.getState();
       for (const a of agents) {
-        if (!a.ptyId || a.status !== 'working') continue;
         // Never fight the breaker pin (a constrained/stopped agent stays 'looping')
         // or a still-booting agent (its boot sequence is mid-type).
         const bl = breakerLevel.current[a.id];
-        if (bl === 'constrained' || bl === 'stopped') continue;
+        if (!a.ptyId || bl === 'constrained' || bl === 'stopped') continue;
+        // A waiting approval prompt sends no more events, so whatever took its
+        // status away (a breaker that cleared, a delivery that ended) is undone here.
+        if (openQuestions.needsApproval(a.id)) {
+          const menu = menuStatus(openQuestions, a.id, a.isGod);
+          if (menu && a.status !== menu.status) updateAgent(a.id, menu);
+          continue;
+        }
+        if (a.status !== 'working') continue;
         if ((bootGraceUntil.current[a.id] ?? 0) > now) continue;
         const last = lastOut[a.ptyId];
         if (typeof last === 'number' && last > 0 && now - last > QUIESCE_IDLE_MS) {
@@ -1633,6 +1670,7 @@ export function useHive(config: HarnessConfig | null): void {
         // about to start it again in the same folder. Without this main removed
         // that folder, uncommitted work and all, a line before the respawn.
         await window.cth.killPty(deadId, 'revive');
+        openQuestions.forget(a.id);
         // Soft-reset the pooled xterm in place (no-op if none): re-arm input and
         // clear the stale frame so the revived TUI paints clean — like the button.
         resetTerminal(deadId);

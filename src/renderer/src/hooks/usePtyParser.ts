@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useStore, type ToolKind, type StationKind } from '@/store/store';
 import { createAnsiStripper } from '@/components/ansiText';
+import { openQuestions } from '@/store/openQuestions';
 
 // Tool call lines look like: `● Read SPEC.md`, `● Bash npm test`, `● Edit src/foo.ts`
 const TOOL_RE = /●\s+([A-Za-z][A-Za-z_]*)(?:\s+(.+))?/g;
@@ -59,6 +60,7 @@ export function usePtyParser(agentId: string) {
       window.clearTimeout(idleTimerRef.current);
     }
     idleTimerRef.current = window.setTimeout(() => {
+      if (openQuestions.needsApproval(agentId)) return; // silent because it waits for the person
       // No new tool calls for ~4 s → assume the model went idle
       updateAgent(agentId, {
         status: 'idle',
@@ -101,6 +103,10 @@ export function usePtyParser(agentId: string) {
         }
       }
     }
+
+    // The engine said that an approval prompt is up. Its hooks own the status
+    // until they say it is answered; the screen can only guess.
+    if (openQuestions.needsApproval(agentId)) return;
 
     // The "esc to interrupt" footer is only shown while a turn is in progress.
     const running = /esc to interrupt/i.test(text);

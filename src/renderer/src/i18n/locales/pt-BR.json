@@ -1111,6 +1111,7 @@
         "waitingOnYou": "esperando você",
         "waitingOnOrchestrator": "esperando o orquestrador",
         "asking": "fazendo uma pergunta",
+        "needsApproval": "precisa da sua aprovação",
         "using": "usando {{tool}}",
         "restarting": "reiniciando",
         "continuing": "continuando",
