@@ -12,6 +12,7 @@ import {
 } from '@/store/config';
 import {
   clearCommandForProvider,
+  takesContextPrefix,
   compactionCommandForProvider,
   isCompactionCommand,
   remoteControlCommandForProvider,
@@ -103,8 +104,7 @@ function withResponseStyle(agent: Agent, text: string, style: string | undefined
  *  do, then the message itself. One helper so neither submit site can pick up
  *  one of the two and forget the other. */
 function withStandingContext(agent: Agent, text: string, style: string | undefined): string {
-  // A Custom engine may be a shell, where each typed line runs as a command. This stays on the engines we know.
-  if (inferAgentProvider(agent.command, agent.provider) === 'custom') return text;
+  if (!takesContextPrefix(inferAgentProvider(agent.command, agent.provider), text)) return text;
   return withResponseStyle(agent, withStandingGoal(agent, text), style);
 }
 

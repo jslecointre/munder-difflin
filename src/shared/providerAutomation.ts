@@ -372,6 +372,15 @@ export function isSlashCommand(text: string): boolean {
 }
 
 /**
+ * May the app put context (the goal, the response style) in front of this text?
+ * Not for a Custom engine, which may be a shell where each typed line runs as a
+ * command, and not for a command to Bob, which only runs at the start of its box.
+ */
+export function takesContextPrefix(provider: AgentProvider, text: string): boolean {
+  return provider !== 'custom' && !(provider === 'bob' && isSlashCommand(text));
+}
+
+/**
  * Bob opens a menu while the last word of its input is a command (`/x`, alone in
  * the box), a file (`@x`) or a skill (`$x`). Enter then picks the menu's row and
  * the text stays in the box, or becomes another one. A space after it closes the
@@ -398,8 +407,9 @@ export function submitEncodingFor(
 ): SubmitEncoding {
   if (provider === 'bob') {
     // Typed as any plain TUI, and Enter only once the text shows in its box: an
-    // Enter alone can answer whatever Bob shows instead.
-    return { ...submitEncodingFor('custom', closeBobMenu(text)), firstPressGate: 'ingest' };
+    // Enter alone can answer whatever Bob shows instead. No leading spaces, so
+    // the text never looks like the hint of an empty box.
+    return { ...submitEncodingFor('custom', closeBobMenu(text.trimStart())), firstPressGate: 'ingest' };
   }
   if (provider === 'claude') {
     const key = claudeVersion && !versionAtLeast(claudeVersion, CLAUDE_CSI_U_FLOOR) ? '\r' : CLAUDE_SUBMIT_KEY;
@@ -965,13 +975,37 @@ export function boxHoldsTail(raw: string, text: string, at: 'in' | 'end'): boole
   return at === 'in' ? box.includes(needle.slice(-24)) : box.endsWith(needle.slice(-24));
 }
 
-/** What Bob 2.2.0 shows in its empty box, chrome removed. */
-const BOB_EMPTY_BOX = 'Build Anything, @ for context, / for commands, $ for skills'.replace(INPUT_CHROME, '');
+/** Bob's empty box shows a hint, in the user's language and cut to the width: one
+ *  row, set two cells further in than typed text (2.2.0). */
+const BOB_EMPTY_BOX = /^\s*\u276F {3}\S.*$/;
 
 /** An input box with nothing in it but chrome. */
-export function inputBoxEmpty(raw: string): boolean {
-  const box = raw.replace(INPUT_CHROME, '');
-  return box === '' || box === BOB_EMPTY_BOX;
+export function inputBoxEmpty(raw: string, provider?: AgentProvider): boolean {
+  return raw.replace(INPUT_CHROME, '') === '' || (provider === 'bob' && BOB_EMPTY_BOX.test(raw));
+}
+
+/** Bob's status row while a turn runs: a spinner, then words in the user's language. */
+const BOB_TURN_ROW = /^\s*[\u2801-\u28FF]\s+\S/;
+/** How many rows with text above Bob's box may hold that status row. */
+const BOB_STATUS_ROWS = 6;
+
+/**
+ * May the app type `text` into Bob now, or press Enter on it? Only while Bob's
+ * own message box shows. An approval, a picker or the sign-in screen has none,
+ * and in shell mode ("! ") the text would run as a shell command. Read by shape,
+ * since Bob's words are translated. Enter also needs our text in the box. A
+ * command waits for the end of the turn: Bob refuses /compact during one, and
+ * /clear would drop the work.
+ */
+export function bobScreenTakes(lines: readonly string[], text: string, mode: 'type' | 'press'): boolean {
+  if (promptOnScreen(lines)) return false;
+  const box = inputBoxText(lines);
+  if (box === null || !/^\s*\u276F/.test(box)) return false;
+  if (mode === 'press' && submitStillPending(lines, text) !== true) return false;
+  if (!isSlashCommand(text)) return true;
+  const rules = lines.flatMap((l, i) => (isBoxRule(l) ? [i] : []));
+  const above = lines.slice(0, rules[rules.length - 2]).filter((l) => l.trim()).slice(-BOB_STATUS_ROWS);
+  return !above.some((l) => BOB_TURN_ROW.test(l));
 }
 
 /** Initial TUI output needs a short provider-specific settle before typing. */

@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const loadTs = require('./load-ts.cjs');
 
 const {
-  compactionCommandForProvider, inputBoxEmpty, inputBoxText, promptOnScreen, submitEncodingFor, submitStillPending, submitTextEndsBox, typeAndSubmit
+  compactionCommandForProvider, inputBoxEmpty, inputBoxText, promptOnScreen, submitEncodingFor, submitStillPending, submitTextEndsBox, takesContextPrefix, typeAndSubmit
 } = loadTs('src/shared/providerAutomation.ts');
 const { buildWorkerLaunch } = loadTs('src/main/workerLaunch.ts');
 const { sessionIdFits } = loadTs('src/shared/resumeStore.ts');
@@ -86,9 +86,14 @@ test("Bob's input box is read in each state", () => {
   };
   for (const [name, [screen, waiting]] of Object.entries(states)) {
     assert.equal(submitStillPending(screen, '/compact'), waiting, name);
-    assert.equal(inputBoxEmpty(inputBoxText(screen)), !waiting, `${name}: empty`);
+    assert.equal(inputBoxEmpty(inputBoxText(screen), 'bob'), !waiting, `${name}: empty`);
     assert.equal(promptOnScreen(screen), false, `${name}: no approval prompt`);
   }
+  for (const hint of ['  Build Anything, @ for context, / for comm…', "  Créez n'importe quoi, @ pour le contexte, / pour les commandes"]) {
+    assert.equal(inputBoxEmpty(inputBoxText(screenWith(hint)), 'bob'), true, hint);
+    assert.equal(inputBoxEmpty(inputBoxText(screenWith(hint)), 'claude'), false, 'other engines read their box as before');
+  }
+  assert.equal(submitEncodingFor('bob', '  /clear').payload, '/clear ', 'typed text never looks like the hint');
   const paste = screenWith('[Pasted text #1 - 16 lines]\n   ');
   assert.equal(submitStillPending(paste, 'line\n'.repeat(16)), true, 'a long paste is folded');
   assert.equal(submitTextEndsBox(paste, 'line\n'.repeat(16)), true);
@@ -139,4 +144,83 @@ test('only Bob gets the space that closes the menu', () => {
   for (const p of ['codex', 'grok', 'gemini', 'kimi', 'opencode', 'copilot', 'custom']) {
     assert.doesNotMatch(submitEncodingFor(p, 'read @file').payload, /@file /, p);
   }
+});
+
+/** Main's submitter in front of the fake Bob. `screen` replaces what Bob shows. */
+function office(bob) {
+  const { PtySubmitter } = loadTs('src/main/ptySubmit.ts');
+  const { HookProofRecord } = loadTs('src/main/hookProof.ts');
+  const writes = [];
+  const sub = new PtySubmitter({
+    write: (_id, data) => { writes.push(data); void bob.io.write(data); bob.onWrite?.(data); return { ok: true }; },
+    info: () => ({ pid: 42, cols: 130, rows: 30, hasOutput: true, startedAt: 0 }),
+    probe: async () => ({ lines: bob.screen === undefined ? await bob.io.screen() : bob.screen, safe: true, pooled: true }),
+    proof: new HookProofRecord(bob.io.now),
+    claudeVersion: async () => null,
+    log: () => {},
+    now: bob.io.now,
+    sleep: bob.io.sleep
+  });
+  return { writes, send: (text) => sub.submit({ ptyId: 'p1', agentId: 'b1', provider: 'bob', source: 'queue', text }) };
+}
+const RUNNING = ['  Searching.', '', ' ⠹ Traitement… (Entrée pour orienter, Tab pour mettre en file)', ''];
+const GERMAN_APPROVAL = [RULE, '  npm test', '→ Einmalig genehmigen', '  Ablehnen', 'Enter drücken zum Bestätigen', RULE];
+
+test('nothing is typed while Bob shows anything but its message box', async () => {
+  const screens = {
+    'approval, in English': APPROVAL,
+    'approval, in German': GERMAN_APPROVAL,
+    'a picker': ['  Select a mode', '❯ Agent', '  Plan', RULE],
+    'shell mode': ['• ok', RULE, '!   Build Anything, @ for context', RULE],
+    'a screen that cannot be read': null
+  };
+  for (const [name, screen] of Object.entries(screens)) {
+    const o = office(Object.assign(fakeBob(), { screen }));
+    assert.equal((await o.send('a plain message')).outcome, 'held', name);
+    assert.deepEqual(o.writes, [], name);
+  }
+});
+
+test('Enter is not pressed when an approval opens after the text was typed', async () => {
+  const bob = fakeBob();
+  bob.onWrite = () => { bob.screen = GERMAN_APPROVAL; };
+  const o = office(bob);
+  const res = await o.send('a plain message');
+  assert.notEqual(res.outcome, 'submitted');
+  assert.equal(o.writes.includes('\r'), false);
+});
+
+test('a command waits for the end of the turn, a message steers it', async () => {
+  const running = Object.assign(fakeBob(), { screen: screenWith(HINT, RUNNING) });
+  for (const command of ['/compact', '/clear']) {
+    const o = office(running);
+    assert.equal((await o.send(command)).outcome, 'held', command);
+    assert.deepEqual(o.writes, [], command);
+  }
+  const { bobScreenTakes } = loadTs('src/shared/providerAutomation.ts');
+  assert.equal(bobScreenTakes(screenWith(HINT, RUNNING), 'a plain message', 'type'), true);
+  const bob = fakeBob();
+  const o = office(bob);
+  assert.equal((await o.send('/compact')).outcome, 'submitted');
+  assert.equal((await o.send('a plain message')).outcome, 'submitted');
+  assert.deepEqual(bob.sent, ['/compact', 'a plain message']);
+});
+
+test('a compact that was asked for goes again when Bob has no token count', () => {
+  const { decideContextTrigger } = loadTs('src/shared/contextTriggerDecide.ts');
+  const decide = (asked, contextTokens, last) => decideContextTrigger({
+    action: 'compact', asked, rule: { enabled: true, message: '' },
+    agents: [{ id: 'b1', ptyId: 'p1', status: 'idle', command: 'bob', provider: 'bob', contextTokens }],
+    quietMs: () => 60_000, quiesceMs: 30_000, questionOpen: () => false, queued: () => [], lastCompactUsed: { b1: last }
+  }).length;
+  assert.equal(decide(true, undefined, 0), 1);
+  assert.equal(decide(false, undefined, 0), 0, 'the timer does not repeat it');
+  assert.equal(decide(true, 90_000, 90_000), 0, 'a count that did not move still stops it');
+});
+
+test('a command to Bob goes without context in front, a message with it', () => {
+  assert.equal(takesContextPrefix('bob', '/compact keep the plan'), false);
+  assert.equal(takesContextPrefix('bob', 'a plain message'), true);
+  assert.equal(takesContextPrefix('cursor', '/help'), true, 'other engines as before');
+  assert.equal(takesContextPrefix('custom', 'ls'), false);
 });
