@@ -605,7 +605,17 @@ const ASK_ON_SCREEN: readonly RegExp[] = [
   // Codex: an approval.
   /\bWould you like to (?:run|make|apply|allow)\b|\bAllow command\?|\bpress enter to confirm or esc to cancel\b|\bYes, proceed\b/i
 ];
+/**
+ * IBM Bob 2.2.0's approval dialog, whose first choice is "Approve Once". Bob draws a rule UNDER it, so the search
+ * below the last rule never sees it: it is looked for in the last rows with text, whatever rules are around them.
+ */
+function bobApprovalOnScreen(lines: readonly string[]): boolean {
+  const rows = lines.filter((l) => l.trim() !== '' && !isBoxRule(l)).slice(-ASK_ROWS).map((l) => l.trim());
+  return rows.slice(-3).includes('Press Enter to confirm') && rows.some((l) => /^(?:\u2192 )?Approve Once$/.test(l));
+}
+
 export function promptOnScreen(lines: readonly string[]): boolean {
+  if (bobApprovalOnScreen(lines)) return true;
   let lastRule = -1;
   lines.forEach((l, i) => { if (isBoxRule(l)) lastRule = i; });
   const tail = (lastRule >= 0 ? lines.slice(lastRule + 1) : lines).filter((l) => l.trim() !== '').slice(-ASK_ROWS);
