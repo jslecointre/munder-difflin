@@ -669,7 +669,8 @@ export class PtySubmitter {
     // Crossed out: never pressed; the next send waits until the person clears it or the CLI takes it.
     if (left.pressed || left.withdrawn || this.deps.inputHeld?.(req.agentId)) return false;
     const p = await this.deps.probe(req.ptyId, grid).catch(() => null);
-    if (p && !p.safe) return false;
+    // Asked again: a prompt may have opened while the screen was being read.
+    if ((p && !p.safe) || this.deps.inputHeld?.(req.agentId)) return false;
     const res = this.deps.write(req.ptyId, left.key);
     if (!res.ok) return false;
     left.pressed = true;

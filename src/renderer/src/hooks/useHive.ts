@@ -668,11 +668,15 @@ export function useHive(config: HarnessConfig | null): void {
       // The prompt was answered: back to work, or to the question still up. Any
       // other event that ends the hold is followed by its own status below.
       if (neededApproval && !needsApproval) {
-        const ended = endedAtPrompt.delete(e.agentId);
-        const running = e.event === 'PermissionResolved' && !ended;
+        const answered = e.event === 'PermissionResolved';
+        const ended = answered && endedAtPrompt.has(e.agentId);
+        const running = answered && !ended;
         if (!breakerArmed) updateAgent(e.agentId, menu ?? { status: running ? 'working' : 'idle', action: running ? 'thinking' : 'idle' });
         if (ended) turnEnded(e.agentId);
       }
+      // The mark is for this prompt and this turn only: gone with the hold, and
+      // when a tool or a model call shows that the agent went on.
+      if (!needsApproval || !neededApproval || e.blocked || e.event === 'PreToolUse' || e.event === 'PreInvocation') endedAtPrompt.delete(e.agentId);
       // The compact typed into it ended, or a new session began: its need is met.
       if (e.event === 'PostCompact' || e.event === 'SessionStart') delete compactTypedAt.current[e.agentId];
       // Hook events are the authoritative status source for real agents (the
