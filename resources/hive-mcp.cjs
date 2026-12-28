@@ -118,9 +118,9 @@ function textOf(args) {
 
 const relTo = (agent, file) => path.relative(agent.dir, file).split(path.sep).join('/');
 
-/** A new file may be created here: not where the app expects a folder. */
-function checkFileName(agent, file) {
-  if (FOLDERS.includes(relTo(agent, file).toLowerCase())) throw new Refused('That is a folder. Give a file name in it.');
+/** A new file may be created here: not where a folder is meant. */
+function checkFileName(agent, file, given) {
+  if (/[\\/]\s*$/.test(given) || FOLDERS.includes(relTo(agent, file).toLowerCase())) throw new Refused('That is a folder. Give a file name in it.');
 }
 
 /** Whole or not at all: the router reads the outbox at any moment. The temp
@@ -182,7 +182,7 @@ const TOOLS = {
     run(agent, args) {
       const text = textOf(args);
       const file = locate(agent, args.path, 'write');
-      checkFileName(agent, file);
+      checkFileName(agent, file, args.path);
       if (REQUEST_FOLDERS.some((d) => under(relTo(agent, file).toLowerCase(), d)) && fs.existsSync(file)) {
         throw new Refused('A file with that name is still waiting there. Use another name.');
       }
@@ -197,7 +197,7 @@ const TOOLS = {
     run(agent, args) {
       const text = textOf(args);
       const file = locate(agent, args.path, 'write');
-      checkFileName(agent, file);
+      checkFileName(agent, file, args.path);
       if (REQUEST_FOLDERS.some((d) => under(relTo(agent, file).toLowerCase(), d))) throw new Refused('The app may read that file at any moment. Write it whole with write_file.');
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.appendFileSync(file, text, 'utf8');

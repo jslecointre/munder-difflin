@@ -97,6 +97,7 @@ test('what the app picks up is never lost, half written or in place of a folder'
     assert.equal((await call(token, 'write_file', { path: file, content: '{"n":2}' })).refused, true, 'still waiting');
     assert.equal(fs.readFileSync(dir('bob-1', ...folder.split('/'), 'm.json'), 'utf8'), '{"n":1}');
   }
+  assert.equal((await call(token, 'write_file', { path: 'notes/', content: 'x' })).refused, true);
   await call(token, 'write_file', { path: 'draft.json', content: '{}' });
   fs.rmSync(dir('bob-1', 'connections'), { recursive: true });
   assert.equal((await call(token, 'move_file', { from: 'draft.json', to: 'connections/requests' })).refused, false);
