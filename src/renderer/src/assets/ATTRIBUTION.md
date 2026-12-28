@@ -30,6 +30,12 @@ This was not always true. The cast was once recoloured from LimeZu's `Adam/Alex/
 sheets; those sheets were deleted on 2026-08-20 once nothing referenced them any more. If you are
 reading old commits or an old copy of this file, that is the change you are looking at.
 
+## The IBM Bob engine glyph
+
+The mark drawn for the IBM Bob engine in
+[`components/ProviderLogo.tsx`](../components/ProviderLogo.tsx) is an original drawing (a bob
+haircut) made for this app. It is not IBM's logo and is not derived from it.
+
 ## Tiled map
 
 `maps/office.tmj` and `maps/brooklyn99.tmj` are Tiled JSON maps built on the LimeZu tilesets

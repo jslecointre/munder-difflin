@@ -142,6 +142,8 @@ export function storeHasSession(spec: SessionStoreSpec, sid: string, list: DirLi
  */
 export function sessionIdFits(provider: AgentProvider | undefined, sid: string): boolean {
   if (provider === 'opencode') return /^ses_[0-9A-Za-z]+$/.test(sid);
+  // Bob 2.2.0: 32 hex digits, no dashes. Another engine's id makes it exit at launch.
+  if (provider === 'bob') return /^[0-9a-f]{32}$/.test(sid);
   // The proxy bridge stamps its hooks with an id of its own (proxy-<agent>-<hash>, hive.ts). It is never a Qwen
   // session: `qwen --resume` cannot open it, and recorded it flipped the key against Qwen's own id from the usage
   // reader (qwenUsage.ts) on every response, rewriting registry.json each time (Dwight, PR #985 F1).

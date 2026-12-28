@@ -138,6 +138,10 @@ const CONTEXT_COMMANDS: Record<AgentProvider, ProviderContextCommands> = {
   // auto-compact. Revisit when a shipped command table is transcribed.
   cursor: NO_CONTEXT_COMMANDS,
 
+  // Bob 2.2.0 has /compact, but the first Enter only accepts its autocomplete, so
+  // the usual single Enter would leave it in the box and block what is queued behind it.
+  bob: NO_CONTEXT_COMMANDS,
+
   // An arbitrary user binary. We cannot know its command surface, and guessing
   // means typing slashes into someone's unknown REPL.
   custom: NO_CONTEXT_COMMANDS
@@ -601,7 +605,23 @@ const ASK_ON_SCREEN: readonly RegExp[] = [
   // Codex: an approval.
   /\bWould you like to (?:run|make|apply|allow)\b|\bAllow command\?|\bpress enter to confirm or esc to cancel\b|\bYes, proceed\b/i
 ];
+/**
+ * IBM Bob 2.2.0's approval dialog, whose first choice is "Approve Once". Bob draws a rule UNDER it, so the search
+ * below the last rule never sees it. One status row may follow. More text, or an input box, which has rules of its own,
+ * means that the dialog is transcript.
+ */
+function bobApprovalOnScreen(lines: readonly string[]): boolean {
+  const rows = lines.map((l) => l.trim()).filter(Boolean);
+  const hint = rows.lastIndexOf('Press Enter to confirm');
+  if (hint < 0) return false;
+  const below = rows.slice(hint + 1);
+  const rules = below.filter(isBoxRule).length;
+  if (rules > 1 || below.length - rules > 1) return false;
+  return rows.slice(Math.max(0, hint - ASK_ROWS), hint).some((l) => /^(?:\u2192 )?Approve Once$/.test(l));
+}
+
 export function promptOnScreen(lines: readonly string[]): boolean {
+  if (bobApprovalOnScreen(lines)) return true;
   let lastRule = -1;
   lines.forEach((l, i) => { if (isBoxRule(l)) lastRule = i; });
   const tail = (lastRule >= 0 ? lines.slice(lastRule + 1) : lines).filter((l) => l.trim() !== '').slice(-ASK_ROWS);

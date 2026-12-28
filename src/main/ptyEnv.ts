@@ -4,7 +4,7 @@
  * `platform` parameter).
  *
  * The layering rule, bottom to top:
- *   1. the inherited environment, minus the parent Claude session's identity
+ *   1. the inherited environment, minus the identity of a parent Claude or Bob session
  *   2. the app's own defaults (PATH, terminal identity, locale)
  *   3. per-agent values (`opts.env`) — always win, even over the strip below
  */
@@ -28,6 +28,10 @@
  * Claude identity.
  */
 const CLAUDE_MARKER_RE = /^CLAUDE(CODE|_)/;
+
+/** Set by IBM Bob in every shell it opens. Bob refuses to start where it finds
+ *  one ("nested"), so an app launched from a Bob terminal could start no Bob agent. */
+const BOB_MARKER = 'BOB_SESSION';
 
 /**
  * Configuration, not identity: these share the prefix but are the OPERATOR's
@@ -63,6 +67,7 @@ export function buildPtyEnv(
   for (const [k, v] of Object.entries(parentEnv)) {
     if (v === undefined) continue;
     if (CLAUDE_MARKER_RE.test(k) && !CLAUDE_CONFIG_KEEP.has(k)) continue;
+    if (k === BOB_MARKER) continue;
     if (fromNpmRun && (/^npm_/.test(k) || k === 'INIT_CWD')) continue;
     // Windows keeps the search path as `Path`, and its environment ignores case,
     // so an inherited `Path` beside the `PATH` below is two copies of one

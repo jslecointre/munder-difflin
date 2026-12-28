@@ -87,6 +87,7 @@ export const LOGIN_HOSTS: Record<AgentProvider, readonly string[]> = {
   pi: ['claude.ai', 'auth.openai.com', 'github.com', 'accounts.google.com'],
   copilot: ['github.com'],
   cursor: ['cursor.com', 'authenticator.cursor.sh'],
+  bob: [], // its sign in addresses are not read from a signed out run yet, so none is vouched for
   custom: []
 };
 /** Hosts matched as THEMSELVES ONLY, never a subdomain, and only under ONE

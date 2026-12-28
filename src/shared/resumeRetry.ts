@@ -55,6 +55,8 @@ export const RESUME_REFUSAL_SIGNS: readonly string[] = [
   'no conversation found with session id',
   // Gemini CLI 0.46 (exit 42): "Error resuming session: Invalid session identifier \"<id>\"."
   'error resuming session',
+  // IBM Bob 2.2.0, an id its database lacks.
+  'no task found with id',
   // Qwen Code 0.18, by title (by id it says Codex's words above).
   'no saved session found with title',
   // Kimi Code: 'error: failed to start shell: Session "<id>" not found.', or the id is another folder's.

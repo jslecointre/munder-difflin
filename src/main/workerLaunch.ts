@@ -8,7 +8,8 @@ import {
   commandForExplicitProvider,
   hasAutoModeStance,
   inferAgentProvider,
-  normalizeAgentProvider
+  normalizeAgentProvider,
+  providerPreset
 } from '../shared/agentProvider';
 import { joinCommandLine, tokenizeCommand } from '../shared/commandLine';
 
@@ -169,6 +170,9 @@ export function buildWorkerLaunch(opts: {
       : '';
   const model =
     typeof opts.requestModel === 'string' && opts.requestModel.trim() ? opts.requestModel.trim() : fallback;
-  const args = [...flags, ...(model && !flags.includes('--model') ? ['--model', model] : [])];
+  // Bob lists a model choice but has no option for it, and exits on an unknown one.
+  const preset = providerPreset(provider);
+  const noModelOption = preset.supportsModel && !preset.modelFlag;
+  const args = [...flags, ...(model && !noModelOption && !flags.includes('--model') ? ['--model', model] : [])];
   return { bin, args, command };
 }
