@@ -14,7 +14,7 @@ const { removeHive } = require('./hive-cleanup.cjs');
 
 const { HiveManager } = loadTs('src/main/hive.ts');
 const { HiveGrants } = loadTs('src/main/hiveGrants.ts');
-const SERVER = path.join(__dirname, '..', 'src', 'main', 'hive-mcp.cjs');
+const SERVER = path.join(__dirname, '..', 'resources', 'hive-mcp.cjs');
 
 function connect(t, grantsDir) {
   const child = spawn(process.execPath, [SERVER, grantsDir], { stdio: ['pipe', 'pipe', 'inherit'] });
@@ -86,6 +86,38 @@ test('an agent lists, reads, writes, appends and moves its own files', async (t)
   assert.equal((await call(token, 'read_file', { path: 'nope.md' })).text, 'There is no such file.');
 });
 
+test('what the app picks up is never lost, half written or in place of a folder', async (t) => {
+  const { grants, root, dir, call } = await office(t);
+  const token = grants.issue(root, 'bob-1');
+  for (const folder of ['outbox', 'spawn-requests', 'connections/requests']) {
+    const file = `${folder}/m.json`;
+    assert.equal((await call(token, 'write_file', { path: folder, content: 'x' })).refused, true, `${folder} is a folder`);
+    assert.equal((await call(token, 'append_file', { path: file, content: '{' })).refused, true, 'never in halves');
+    assert.equal((await call(token, 'write_file', { path: file, content: '{"n":1}' })).refused, false);
+    assert.equal((await call(token, 'write_file', { path: file, content: '{"n":2}' })).refused, true, 'still waiting');
+    assert.equal(fs.readFileSync(dir('bob-1', ...folder.split('/'), 'm.json'), 'utf8'), '{"n":1}');
+  }
+  await call(token, 'write_file', { path: 'draft.json', content: '{}' });
+  fs.rmSync(dir('bob-1', 'connections'), { recursive: true });
+  assert.equal((await call(token, 'move_file', { from: 'draft.json', to: 'connections/requests' })).refused, false);
+  assert.equal(fs.existsSync(dir('bob-1', 'connections', 'requests', 'draft.json')), true);
+  await call(token, 'move_file', { from: 'connections/requests/draft.json', to: 'notes/' });
+  assert.equal(fs.existsSync(dir('bob-1', 'notes', 'draft.json')), true);
+});
+
+test('its skills can be read, not changed, and any text gets an answer', async (t) => {
+  const { grants, root, dir, call } = await office(t);
+  const token = grants.issue(root, 'bob-1');
+  fs.mkdirSync(dir('bob-1', '.claude', 'skills', 'capabilities'), { recursive: true });
+  fs.writeFileSync(dir('bob-1', '.claude', 'skills', 'capabilities', 'SKILL.md'), 'skills');
+  const skill = '.claude/skills/capabilities/SKILL.md';
+  assert.equal((await call(token, 'read_file', { path: skill })).text, 'skills');
+  assert.equal((await call(token, 'write_file', { path: skill, content: 'x' })).refused, true);
+  const text = 'a\u2028b\u2029c\r\nd';
+  await call(token, 'write_file', { path: 'notes.md', content: text });
+  assert.equal(fs.readFileSync(dir('bob-1', 'notes.md'), 'utf8'), text);
+});
+
 test('a long file is read in parts', async (t) => {
   const { grants, root, dir, call } = await office(t);
   const token = grants.issue(root, 'bob-1');
@@ -109,7 +141,9 @@ test('a call without a valid token opens nothing', async (t) => {
 
   const next = grants.issue(root, 'bob-1');
   assert.equal((await read(token)).refused, true, 'the start before');
-  grants.revoke('bob-1');
+  grants.revoke(token);
+  assert.equal((await read(next)).text, "Bob's", 'the old terminal closing late ends only its own token');
+  grants.revoke(next);
   assert.equal((await read(next)).refused, true, 'the agent stopped');
 
   const { pid } = spawnSync(process.execPath, ['-e', '']);
@@ -131,7 +165,7 @@ test('there is no way out of the folder, and the files of the app stay its own',
   fs.writeFileSync(outside, 'secret');
   fs.writeFileSync(dir('bob-1', '.broker'), 'key');
   fs.writeFileSync(dir('bob-1', 'settings.json'), 'key');
-  const paths = ['../pam-1/memory.md', 'inbox/../../pam-1/memory.md', dir('pam-1', 'memory.md'), outside, `${dir('bob-1')}-2/x`, '.broker', 'settings.json', '.claude/x', '\0'];
+  const paths = ['../pam-1/memory.md', 'inbox/../../pam-1/memory.md', dir('pam-1', 'memory.md'), outside, `${dir('bob-1')}-2/x`, '.broker', 'settings.json', '.claude/settings.json', '\0'];
   // Windows allows links only to an administrator or in developer mode; a junction always works.
   fs.symlinkSync(home, dir('bob-1', 'way-out'), 'junction');
   fs.symlinkSync(path.join(home, 'not-there'), dir('bob-1', 'nowhere'), 'junction');
@@ -139,6 +173,8 @@ test('there is no way out of the folder, and the files of the app stay its own',
   if (process.platform !== 'win32') {
     fs.symlinkSync(outside, dir('bob-1', 'link.txt'));
     paths.push('link.txt');
+  } else {
+    paths.push('\\\\host\\share\\x', 'D:\\x', 'memory.md:stream');
   }
   const has = fs.existsSync(dir('pam-1', 'memory.md')) && fs.readFileSync(dir('pam-1', 'memory.md'), 'utf8');
   for (const p of paths) {
@@ -164,7 +200,6 @@ test('there is no way out of the folder, and the files of the app stay its own',
 test('a message written through it is delivered', async (t) => {
   const { hive, grants, root, dir, call } = await office(t);
   const token = grants.issue(root, 'bob-1');
-  assert.equal((await call(token, 'append_file', { path: 'outbox/m.json', content: '{' })).refused, true, 'never in halves');
   await call(token, 'write_file', { path: 'outbox/m.json', content: JSON.stringify({ to: 'pam-1', act: 'inform', subject: 'Hello', body: 'From Bob' }) });
   assert.equal(hive.routeOnce(), 1);
   const [file] = fs.readdirSync(dir('pam-1', 'inbox')).filter((f) => f.endsWith('.json'));

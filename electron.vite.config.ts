@@ -33,9 +33,7 @@ function copyMainSidecars() {
     // Knowledge Graph core: required by knowledge.ts at runtime (pure-JS, no
     // native deps), so it must be emitted next to the main bundle like the
     // Slack sidecar above.
-    ['src/main/kg-core.cjs', 'out/main/kg-core.cjs'],
-    // The hive tools server, run as a process of its own.
-    ['src/main/hive-mcp.cjs', 'out/main/hive-mcp.cjs']
+    ['src/main/kg-core.cjs', 'out/main/kg-core.cjs']
   ];
   return {
     name: 'copy-main-cjs-sidecars',

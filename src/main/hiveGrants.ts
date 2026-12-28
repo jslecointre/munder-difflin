@@ -1,6 +1,6 @@
 /**
  * The tokens that open an agent's hive folder to it through the hive tools
- * (hive-mcp.cjs). One per start: it opens that agent's folder only, and stops
+ * (resources/hive-mcp.cjs). One per start: it opens that agent's folder only, and stops
  * working when the agent stops.
  *
  * A grant is a file named after the token's hash, in a folder outside every
@@ -22,30 +22,31 @@ const running = (pid: number): boolean => {
 };
 
 export class HiveGrants {
-  /** agentId to its grant's file. */
-  private files = new Map<string, string>();
+  /** agentId to its newest token. */
+  private tokens = new Map<string, string>();
 
   constructor(readonly dir: string, private pid: number = process.pid) {}
 
   /** A token for this start of the agent. The one before it stops working. */
   issue(root: string, agentId: string): string {
-    this.revoke(agentId);
+    this.revoke(this.tokens.get(agentId));
     this.sweep();
     const token = randomBytes(32).toString('base64url');
-    const file = join(this.dir, `${createHash('sha256').update(token).digest('hex')}.json`);
     const grant: Grant = { root, agentId, pid: this.pid };
     mkdirSync(this.dir, { recursive: true, mode: 0o700 });
-    writeFileSync(file, JSON.stringify(grant), { encoding: 'utf8', mode: 0o600 });
-    this.files.set(agentId, file);
+    writeFileSync(this.file(token), JSON.stringify(grant), { encoding: 'utf8', mode: 0o600 });
+    this.tokens.set(agentId, token);
     return token;
   }
 
-  /** The agent stopped. */
-  revoke(agentId: string): void {
-    const file = this.files.get(agentId);
-    if (!file) return;
-    rmSync(file, { force: true });
-    this.files.delete(agentId);
+  /** The start that this token was issued for is over. By token, not by agent: an
+   *  old terminal can close after the agent's next start. */
+  revoke(token: string | undefined): void {
+    if (token) rmSync(this.file(token), { force: true });
+  }
+
+  private file(token: string): string {
+    return join(this.dir, `${createHash('sha256').update(token).digest('hex')}.json`);
   }
 
   /** Drop what an app that is no longer running left behind. */

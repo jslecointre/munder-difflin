@@ -8,7 +8,7 @@
  *   node hive-mcp.cjs <grants dir>
  *
  * One server may serve any agent, so each call carries a token (`_token`). The
- * app issues it per start (hiveGrants.ts) and the engine's hook adds it: the
+ * app issues it per start (src/main/hiveGrants.ts) and the engine's hook adds it: the
  * model never needs to know about it, so the tool descriptions don't name it.
  * A token opens one agent's folder, and nothing without one.
  *
@@ -30,8 +30,13 @@ const SHARED_FILES = ['PROTOCOL.md', 'COMMANDS.md', 'board.md', 'tasks.json', 'f
 /** The app's own files in an agent's folder. settings.json can hold keys, so it isn't read either. */
 const APP_FILES = ['identity.md', 'cursor.json', 'settings.json'];
 const UNREADABLE = ['settings.json'];
+/** Where the app picks up each `.json` file as a request, at any moment. */
+const REQUEST_FOLDERS = ['outbox', 'spawn-requests', 'connections/requests'];
 /** The dot folders the protocol names. Any other dot file is the app's (.broker holds a key). */
 const DOT_FOLDERS = ['inbox/.done', 'outbox/.sent', 'spawn-requests/.done', 'spawn-requests/.failed'];
+const SKILLS = '.claude/skills';
+/** Never a file: the app reads each as a folder. */
+const FOLDERS = ['inbox', 'connections', ...REQUEST_FOLDERS, ...DOT_FOLDERS];
 
 /** An error the model is told about, as opposed to a bug. */
 class Refused extends Error {}
@@ -53,7 +58,7 @@ function agentFor(grantsDir, token) {
   }
   const root = fs.realpathSync.native(grant.root);
   const dir = fs.realpathSync.native(path.join(grant.root, 'agents', grant.agentId));
-  return { root, dir, start: path.join(path.resolve(grant.root), 'agents', grant.agentId) };
+  return { root, dir, givenRoot: path.resolve(grant.root), start: path.join(path.resolve(grant.root), 'agents', grant.agentId) };
 }
 
 /** `p` with its links resolved, as far as it exists. The native call also gives
@@ -69,6 +74,13 @@ function realish(p) {
   return path.join(realish(path.dirname(p)), path.basename(p));
 }
 
+const outside = (use) => new Refused(use === 'read'
+  ? `Only your own hive folder is open, and these shared files: ${SHARED_FILES.join(', ')}.`
+  : 'Only your own hive folder can be changed.');
+
+/** `rel` is `folder` or in it. */
+const under = (rel, folder) => rel === folder || rel.startsWith(`${folder}/`);
+
 /**
  * The real path the agent means. Relative paths start at its own folder; the
  * protocol also names files by their full path. Checked after links are
@@ -77,18 +89,19 @@ function realish(p) {
 function locate(agent, given, use) {
   if (typeof given !== 'string' || !given.trim() || given.includes('\0')) throw new Refused('A path is needed.');
   const asked = path.resolve(agent.start, given.trim());
+  // Before the disk is touched: on Windows, looking at `\\host\share` signs in to that host.
+  if (!inside(agent.givenRoot, asked) && !inside(agent.root, asked)) throw outside(use);
   const real = realish(asked);
   if (!inside(agent.dir, real)) {
     const shared = path.relative(agent.root, real);
     if (use === 'read' && SHARED_FILES.includes(shared)) return real;
-    throw new Refused(use === 'read'
-      ? `Only your own hive folder is open, and these shared files: ${SHARED_FILES.join(', ')}.`
-      : 'Only your own hive folder can be changed.');
+    throw outside(use);
   }
   const rel = path.relative(agent.dir, real).split(path.sep).join('/');
   // Windows and macOS disks ignore case.
   const low = rel.toLowerCase();
-  const plain = DOT_FOLDERS.reduce((r, d) => (r === d || r.startsWith(`${d}/`) ? r.slice(d.length) : r), low);
+  const known = [...DOT_FOLDERS, ...(use === 'read' ? [SKILLS] : [])].find((d) => under(low, d));
+  const plain = known ? low.slice(known.length) : low;
   if (plain.split('/').some((s) => s.startsWith('.')) || (process.platform === 'win32' && rel.includes(':'))) {
     throw new Refused('That file belongs to the app.');
   }
@@ -103,10 +116,18 @@ function textOf(args) {
   return args.content;
 }
 
-/** Whole or not at all: the router reads the outbox at any moment. */
+const relTo = (agent, file) => path.relative(agent.dir, file).split(path.sep).join('/');
+
+/** A new file may be created here: not where the app expects a folder. */
+function checkFileName(agent, file) {
+  if (FOLDERS.includes(relTo(agent, file).toLowerCase())) throw new Refused('That is a folder. Give a file name in it.');
+}
+
+/** Whole or not at all: the router reads the outbox at any moment. The temp
+ *  file's name is one the hive's git ignores (hiveRepo.ts). */
 function writeWhole(file, text) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = path.join(path.dirname(file), `.${randomBytes(6).toString('hex')}.tmp`);
+  const tmp = path.join(path.dirname(file), `.hive-tools-${randomBytes(6).toString('hex')}.tmp`);
   try {
     fs.writeFileSync(tmp, text, { encoding: 'utf8', flag: 'wx' });
     fs.renameSync(tmp, file);
@@ -161,6 +182,10 @@ const TOOLS = {
     run(agent, args) {
       const text = textOf(args);
       const file = locate(agent, args.path, 'write');
+      checkFileName(agent, file);
+      if (REQUEST_FOLDERS.some((d) => under(relTo(agent, file).toLowerCase(), d)) && fs.existsSync(file)) {
+        throw new Refused('A file with that name is still waiting there. Use another name.');
+      }
       writeWhole(file, text);
       return `Written: ${path.relative(agent.dir, file)}`;
     }
@@ -172,8 +197,8 @@ const TOOLS = {
     run(agent, args) {
       const text = textOf(args);
       const file = locate(agent, args.path, 'write');
-      const top = path.relative(agent.dir, file).split(path.sep)[0].toLowerCase();
-      if (top === 'outbox' || top === 'spawn-requests') throw new Refused('The app may read that file at any moment. Write it whole with write_file.');
+      checkFileName(agent, file);
+      if (REQUEST_FOLDERS.some((d) => under(relTo(agent, file).toLowerCase(), d))) throw new Refused('The app may read that file at any moment. Write it whole with write_file.');
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.appendFileSync(file, text, 'utf8');
       return `Added to ${path.relative(agent.dir, file)}`;
@@ -187,7 +212,9 @@ const TOOLS = {
       const from = locate(agent, args.from, 'write');
       let to = locate(agent, args.to, 'write');
       if (!fs.statSync(from).isFile()) throw new Refused('Only a file can be moved.');
-      if (fs.existsSync(to) && fs.statSync(to).isDirectory()) to = locate(agent, path.join(to, path.basename(from)), 'write');
+      const folder = /[\\/]$/.test(args.to.trim()) || FOLDERS.includes(relTo(agent, to).toLowerCase())
+        || (fs.existsSync(to) && fs.statSync(to).isDirectory());
+      if (folder) to = locate(agent, path.join(to, path.basename(from)), 'write');
       if (fs.existsSync(to)) throw new Refused('There is already a file with that name.');
       fs.mkdirSync(path.dirname(to), { recursive: true });
       fs.renameSync(from, to);
@@ -244,14 +271,21 @@ function answer(grantsDir, msg) {
 }
 
 function serve(grantsDir) {
-  const lines = require('node:readline').createInterface({ input: process.stdin, crlfDelay: Infinity });
-  lines.on('line', (line) => {
+  const onLine = (line) => {
     if (!line.trim()) return;
     let msg;
     let reply;
     try { msg = JSON.parse(line); } catch { reply = { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }; }
     reply ??= answer(grantsDir, msg);
     if (reply) process.stdout.write(`${JSON.stringify(reply)}\n`);
+  };
+  // Not readline: from Node 24 it also ends a line at U+2028, which JSON text may hold.
+  let rest = '';
+  process.stdin.setEncoding('utf8');
+  process.stdin.on('data', (chunk) => {
+    const lines = (rest + chunk).split('\n');
+    rest = lines.pop();
+    lines.forEach(onLine);
   });
 }
 

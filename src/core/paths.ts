@@ -15,12 +15,12 @@ export interface OfficePaths {
   userData(): string;
   /** A file or folder the program ships beside its code: `kg.cjs`,
    *  `kg-core.cjs`, `skills`, `md-slack-reply.cjs` (the Slack reply helper an
-   *  agent runs). The app answers from its resources folder when packaged and
+   *  agent runs), `hive-mcp.cjs` (the hive tools server). The app answers from its resources folder when packaged and
    *  from the repo in a dev run. */
   bundled(name: BundledName): string;
 }
 
-export type BundledName = 'kg.cjs' | 'kg-core.cjs' | 'skills' | 'models' | 'md-slack-reply.cjs';
+export type BundledName = 'kg.cjs' | 'kg-core.cjs' | 'skills' | 'models' | 'md-slack-reply.cjs' | 'hive-mcp.cjs';
 
 let registered: OfficePaths | null = null;
 
