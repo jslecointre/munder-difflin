@@ -442,9 +442,16 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
           resumeSessionId = undefined;
         };
         const registry = await window.cth.hiveRegistry();
-        resumeSessionId = recordedSessionFor(registry.agents[a.id], (s) => sessionIdFits(provider, s));
+        const recorded = registry.agents[a.id];
+        const fits = (s: string) => sessionIdFits(provider, s);
+        resumeSessionId = recorded?.sessionId;
         if (!resumeSessionId) {
-          giveUpOnResume('No recorded session this engine can reopen; current process was left running.');
+          giveUpOnResume('No recorded session ID; current process was left running.');
+        } else if (!fits(resumeSessionId)) {
+          // Recorded by the engine it ran on before a switch. Main walks the
+          // older ones when no id is named; without one, nothing is stopped.
+          if (recordedSessionFor(recorded, fits)) resumeSessionId = undefined;
+          else giveUpOnResume('No recorded session this engine can reopen; current process was left running.');
         } else if (provider === 'claude' && !(await window.cth.resolveSessionCwd(resumeSessionId))) {
           giveUpOnResume('Session transcript not found; current process was left running.');
         }
