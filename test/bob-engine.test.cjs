@@ -238,6 +238,9 @@ test('a command to Bob goes without context in front, a message with it', () => 
   assert.equal(takesContextPrefix('bob', '/compact keep\nthe plan'), false, 'instructions on two lines');
   assert.equal(submitEncodingFor('bob', '/compact keep\nthe plan').payload, '/compact keep the plan');
   assert.equal(takesContextPrefix('bob', '/my-command'), false, "a project's command");
+  assert.equal(takesContextPrefix('bob', '/docs/index.md is outdated'), true, 'a path that starts like a command');
+  assert.equal(takesContextPrefix('bob', '/clear\nNow do the next task'), true, 'a task under a command is not lost');
+  assert.match(submitEncodingFor('bob', '/clear\nNow do the next task').payload, /\/clear\nNow/);
   assert.equal(takesContextPrefix('bob', '/tmp is full, free some space'), true, 'a path is a message');
   assert.equal(takesContextPrefix('bob', 'a plain message'), true);
   assert.equal(takesContextPrefix('cursor', '/help'), true, 'other engines as before');

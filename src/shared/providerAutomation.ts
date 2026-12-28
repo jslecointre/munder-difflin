@@ -372,14 +372,21 @@ export function isSlashCommand(text: string): boolean {
   return !t.includes('\n') && /^\/[\w:.-]+(?:\s|$)/.test(t);
 }
 
+/** /compact and its other names in Bob. */
+const BOB_COMPACT_NAMES: ReadonlySet<string> = new Set(['compact', 'compress', 'condense', 'summarize']);
+
 /**
  * Does Bob run this as a command? One of its own, whatever follows, or a single
  * `/word`, which can be a project's command. Anything else, such as "/tmp is
  * full", is a message: Bob would answer "Unknown command" and keep it in its box.
+ * Only a compact takes more lines, its instructions: a task under a /clear would be lost.
  */
 function isBobCommand(text: string): boolean {
-  const word = /^\s*\/([\w:.-]+)(\s+\S)?/.exec(text);
-  return !!word && (BOB_COMMAND_NAMES.has(word[1].toLowerCase()) || (!word[2] && isSlashCommand(text)));
+  const word = /^\/([\w:.-]+)(?=\s|$)/.exec(text.trim());
+  if (!word) return false;
+  const name = word[1].toLowerCase();
+  if (text.trim().includes('\n')) return BOB_COMPACT_NAMES.has(name);
+  return BOB_COMMAND_NAMES.has(name) || word[0] === text.trim();
 }
 
 /**
@@ -999,7 +1006,7 @@ export function inputBoxEmpty(raw: string, provider?: AgentProvider): boolean {
 
 /** Bob's status row while a turn or a compact runs: a spinner at the left edge, then words in the user's language
  *  with an ellipsis. Replies and command output are set further in. */
-const BOB_TURN_ROW = /^[\u2801-\u28FF] \S.*(?:\u2026|\.\.\.)/;
+const BOB_TURN_ROW = /^ ?[\u2801-\u28FF] \S.*(?:\u2026|\.\.\.)/;
 /** How many rows with text above Bob's box may hold that status row: queued messages can stand between. */
 const BOB_STATUS_ROWS = 12;
 /** The row above Bob's box in Vim's NORMAL mode, in each of its languages: Bob drops what is typed there. */
