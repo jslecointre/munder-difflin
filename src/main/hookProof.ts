@@ -39,10 +39,10 @@ interface AgentHooks {
  * the person or by the AskUserQuestion tool. A known Claude notification_type decides; without one, the shared
  * HITL-first message rule in hookClassify.ts decides.
  * Closed only by what answers it: the tool running or failing (PostToolUse, PostToolUseFailure), the engine saying so (PermissionResolved; a second prompt is held by openQuestion.ts), a prompt sent
- * (UserPromptSubmit) or a new session (SessionStart). Not by a Stop: a background subagent's prompt stays open after
+ * (UserPromptSubmit), or a session that ends or begins (SessionEnd, SessionStart). Not by a Stop: a background subagent's prompt stays open after
  * its parent's turn ends. Not by the quiet "waiting for your input" Notification, which also comes while it is open.
  */
-const ASK_CLOSED: ReadonlySet<string> = new Set(['PostToolUse', 'PostToolUseFailure', 'PermissionResolved', 'UserPromptSubmit', 'SessionStart']);
+const ASK_CLOSED: ReadonlySet<string> = new Set(['PostToolUse', 'PostToolUseFailure', 'PermissionResolved', 'UserPromptSubmit', 'SessionStart', 'SessionEnd']);
 
 /**
  * A COMPACTION IS RUNNING. From PreCompact until one of these comes after it: the

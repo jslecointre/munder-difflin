@@ -638,6 +638,14 @@ export function useHive(config: HarnessConfig | null): void {
 
   // 2) Drive avatars from real hook events emitted by each agent's shim.
   useEffect(() => {
+    const turnEnded = (id: string): void => {
+      breakerLevel.current[id] = 'healthy';
+      // 0.5.6: the turn ended. An agent at or over its token bar gets its
+      // compact queued now (effect 6).
+      compactAtTurnEnd.current?.(id);
+      // A Codex file main said is too large: this turn end may be the moment.
+      if (codexSizeDue.current.has(id)) void queueCodexSizeClear(id);
+    };
     return window.cth.onHiveHookEvent((e) => {
       if (!e.agentId) return;
       const { updateAgent, agents } = useStore.getState();
@@ -668,8 +676,10 @@ export function useHive(config: HarnessConfig | null): void {
       // pty-stream parser only refines the on-floor action/station).
       if (needsApproval) {
         // First, so an event of a sub agent working beside the prompt cannot
-        // take its status away.
-        if (!breakerArmed && menu) updateAgent(e.agentId, menu);
+        // take its status away. A turn that ends beside it still ends.
+        const ended = e.event === 'Stop' && !e.blocked;
+        if (ended) turnEnded(e.agentId);
+        if ((ended || !breakerArmed) && menu) updateAgent(e.agentId, menu);
       } else if (question === 'open') {
         // A menu is on screen and waiting for a person. Not `working`: the
         // quiescence fallback would turn the menu's silence into `idle`, and
@@ -718,12 +728,8 @@ export function useHive(config: HarnessConfig | null): void {
           // A genuine stop clears any breaker override — the run is over.
           breakerLevel.current[e.agentId] = 'healthy';
           updateAgent(e.agentId, { status: 'idle', action: 'idle', carrying: undefined });
-          // 0.5.6: the turn ended. An agent at or over its token bar gets its
-          // compact queued now (effect 6). Stop only: a subagent finishing is
-          // not the end of the agent's own turn.
-          if (e.event === 'Stop') compactAtTurnEnd.current?.(e.agentId);
-          // A Codex file main said is too large: this turn end may be the moment.
-          if (e.event === 'Stop' && codexSizeDue.current.has(e.agentId)) void queueCodexSizeClear(e.agentId);
+          // Stop only: a subagent finishing is not the end of the agent's own turn.
+          if (e.event === 'Stop') turnEnded(e.agentId);
         }
       } else if (e.event === 'Notification' && !breakerArmed) {
         // Known Claude notification types are authoritative. Legacy/unknown

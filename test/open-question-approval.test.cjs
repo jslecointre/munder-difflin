@@ -107,7 +107,7 @@ test('the main process holds its typing and its Enter for as long as the prompt 
   assert.equal(wake.holdsInput('bob', at + 3 * HOUR), false);
 });
 
-test('once answered, the later "needs your permission" notification holds nothing', () => {
+for (const over of ['PermissionResolved', 'SessionEnd']) test(`after ${over}, the earlier "needs your permission" notification holds nothing`, () => {
   const at = 1_000_000;
   const wake = new WorkerWakeWatchdog();
   const proof = new HookProofRecord(() => at);
@@ -115,8 +115,8 @@ test('once answered, the later "needs your permission" notification holds nothin
   wake.noteHook('bob', 'Notification', 'Bob needs your permission', at + 6000, undefined, 'permission_prompt');
   proof.note('bob', 'Notification', undefined, { message: 'Bob needs your permission', notificationType: 'permission_prompt' });
   assert.equal(proof.askOpen('bob'), true);
-  wake.noteHook('bob', 'PermissionResolved', undefined, at + 9000, 'write_file');
-  proof.note('bob', 'PermissionResolved');
+  wake.noteHook('bob', over, undefined, at + 9000);
+  proof.note('bob', over);
   assert.equal(wake.holdsInput('bob', at + 9001), false);
   assert.equal(proof.askOpen('bob'), false);
 });

@@ -223,8 +223,8 @@ export class WorkerWakeWatchdog {
   noteHook(agentId: string | undefined, event: string | undefined, message: string | undefined, at = Date.now(), tool?: string, notificationType?: unknown, source?: string): void {
     if (!agentId) return;
     this.questions.note(agentId, event, tool, source);
-    // Answered. Another prompt still up is held by `questions`.
-    if (event === 'PermissionResolved') this.lastHumanNeedsAt.delete(agentId);
+    // Answered, or gone. Another prompt still up is held by `questions`.
+    if (event === 'PermissionResolved' || event === 'SessionEnd') this.lastHumanNeedsAt.delete(agentId);
     this.hookSeenAt.set(agentId, at);
     if (isTurnHook(event) && at > (this.lastTurnHookAt.get(agentId) ?? 0)) {
       this.lastTurnHookAt.set(agentId, at);
