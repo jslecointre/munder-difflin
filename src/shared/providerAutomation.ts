@@ -138,9 +138,10 @@ const CONTEXT_COMMANDS: Record<AgentProvider, ProviderContextCommands> = {
   // auto-compact. Revisit when a shipped command table is transcribed.
   cursor: NO_CONTEXT_COMMANDS,
 
-  // Bob 2.2.0 has /compact, but the first Enter only accepts its autocomplete, so
-  // the usual single Enter would leave it in the box and block what is queued behind it.
-  bob: NO_CONTEXT_COMMANDS,
+  // Bob 2.2.0's own command table: `/compact [Optional instructions for what to
+  // preserve]` and `/clear`, "Start a new task". Both need the space that
+  // closeBobMenu adds, or Enter only picks the command in Bob's menu.
+  bob: { compact: '/compact', clear: '/clear', compactTakesFocus: true },
 
   // An arbitrary user binary. We cannot know its command surface, and guessing
   // means typing slashes into someone's unknown REPL.
@@ -370,6 +371,16 @@ export function isSlashCommand(text: string): boolean {
   return !t.includes('\n') && /^\/[\w:.-]+(?:\s|$)/.test(t);
 }
 
+/**
+ * Bob opens a menu while the last word of its input is a command (`/x`, alone in
+ * the box), a file (`@x`) or a skill (`$x`). Enter then picks the menu's row and
+ * the text stays in the box, or becomes another one. A space after it closes the
+ * menu, so one Enter sends exactly what was typed (2.2.0).
+ */
+function closeBobMenu(text: string): string {
+  return /^\/\S*$|(?:^|\s)[@$]\S*$/.test(text) ? `${text} ` : text;
+}
+
 function versionAtLeast(v: readonly number[], floor: readonly number[]): boolean {
   for (let i = 0; i < floor.length; i++) {
     const a = v[i] ?? 0;
@@ -385,6 +396,11 @@ export function submitEncodingFor(
   text: string,
   claudeVersion?: readonly number[] | null
 ): SubmitEncoding {
+  if (provider === 'bob') {
+    // Typed as any plain TUI, and Enter only once the text shows in its box: an
+    // Enter alone can answer whatever Bob shows instead.
+    return { ...submitEncodingFor('custom', closeBobMenu(text)), firstPressGate: 'ingest' };
+  }
   if (provider === 'claude') {
     const key = claudeVersion && !versionAtLeast(claudeVersion, CLAUDE_CSI_U_FLOOR) ? '\r' : CLAUDE_SUBMIT_KEY;
     // A slash command runs as a command bracketed too (2b Q1), as one paste; a
@@ -937,21 +953,25 @@ export function submitTextEndsBox(screen: readonly string[], text: string): bool
  * the last 24 characters. `end`: only when the box ENDS with it, so nothing
  * was typed after ours. A collapsed paste (Claude's "[Pasted text #1 +12
  * lines]", Codex's "[Pasted Content 1234 chars]", OpenCode's "[Pasted ~12
- * lines]") counts as the message.
+ * lines]", Bob's "[Pasted text #1 - 16 lines]") counts as the message.
  */
 export function boxHoldsTail(raw: string, text: string, at: 'in' | 'end'): boolean {
   const box = raw.replace(INPUT_CHROME, '');
   if (!box) return false;
   // "#" and the spaces are chrome, already gone.
-  if (at === 'in' ? /\[Pasted(?:text|Content|~)\d+/i.test(box) : /\[Pasted(?:text\d+\+\d+lines?|Content\d+chars|~\d+lines?)\]$/i.test(box)) return true;
+  if (at === 'in' ? /\[Pasted(?:text|Content|~)\d+/i.test(box) : /\[Pasted(?:text\d+[+-]\d+lines?|Content\d+chars|~\d+lines?)\]$/i.test(box)) return true;
   const needle = text.replace(INPUT_CHROME, '');
   if (!needle) return false;
   return at === 'in' ? box.includes(needle.slice(-24)) : box.endsWith(needle.slice(-24));
 }
 
+/** What Bob 2.2.0 shows in its empty box, chrome removed. */
+const BOB_EMPTY_BOX = 'Build Anything, @ for context, / for commands, $ for skills'.replace(INPUT_CHROME, '');
+
 /** An input box with nothing in it but chrome. */
 export function inputBoxEmpty(raw: string): boolean {
-  return raw.replace(INPUT_CHROME, '') === '';
+  const box = raw.replace(INPUT_CHROME, '');
+  return box === '' || box === BOB_EMPTY_BOX;
 }
 
 /** Initial TUI output needs a short provider-specific settle before typing. */

@@ -16,6 +16,7 @@ import type { CmdGroup } from './claudeCommands';
 import { COMMAND_GROUPS as CLAUDE_COMMAND_GROUPS } from './claudeCommands';
 import { CODEX_COMMAND_GROUPS } from './codexCommands';
 import { GROK_COMMAND_GROUPS } from './grokCommands';
+import { BOB_COMMAND_GROUPS } from './bobCommands';
 
 // NOTE: 'claw' (claw-code) was removed as a selectable provider — its upstream is
 // an unmaintained "museum exhibit" repo, not a production CLI. Re-add a supported
@@ -635,7 +636,7 @@ export const AGENT_PROVIDER_PRESETS: AgentProviderPreset[] = [
     id: 'bob',
     label: 'IBM Bob',
     defaultCommand: 'bob',
-    commandGroups: [],
+    commandGroups: BOB_COMMAND_GROUPS,
     // --auto-approve: no prompt for tools inside the workspace. --trust: skip the
     // folder trust screen, which an unattended start could not answer.
     autoModeFlag: '--auto-approve --trust',
