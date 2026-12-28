@@ -618,7 +618,7 @@ export function createSpawnAgent<O extends PtyOwner>(d: SpawnDeps<O>): (opts: Ag
       const typedOk = fits(typedSid) && hive.isRefusedSession?.(opts.hive.id, typedSid) !== true;
       const recorded = opts.resume === true ? hive.resumeCandidates(opts.hive.id) : [];
       const walked = typedOk ? [typedSid] : recorded.filter(fits);
-      if (!typedOk && !walked.length && recorded.some(Boolean)) {
+      if (!typedOk && !walked.length && (typedSid || recorded.some(Boolean))) {
         console.warn(`[resume] ${opts.hive.id}: no recorded session is in ${provider}'s own form - starting a fresh session`);
         resumeNotFound = true;
       }

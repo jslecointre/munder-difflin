@@ -26,11 +26,11 @@ test('the approval dialog is seen although Bob draws a rule under it', () => {
   assert.equal(promptOnScreen(APPROVAL), true);
   const moved = APPROVAL.map((l) => l.replace(' → Approve Once', '   Approve Once').replace('   Reject', ' → Reject'));
   assert.equal(promptOnScreen(moved), true, 'another choice is highlighted');
-  assert.equal(promptOnScreen([...APPROVAL, '', '  ~/project  1.95 Bobcoins']), true, 'a status row below');
 });
 
-test('an answered dialog, or prose about one, is no prompt', () => {
-  assert.equal(promptOnScreen([...APPROVAL, '• Done, the file is read.', '  Next step.', '  All good.', RULE, ' > ', RULE]), false);
+test('an answered or quoted dialog, or prose about one, is no prompt', () => {
+  assert.equal(promptOnScreen([...APPROVAL, '• Done.', RULE, ' > ', RULE]), false);
+  assert.equal(promptOnScreen([...APPROVAL, RULE, ' > ', RULE, '  ? for shortcuts']), false, 'quoted above an input box');
   assert.equal(promptOnScreen(['I chose Approve Once and pressed Enter to confirm.', RULE, ' > ', RULE]), false);
 });
 
