@@ -83,6 +83,9 @@ test('an agent lists, reads, writes, appends and moves its own files', async (t)
   assert.equal((await call(token, 'move_file', { from: 'memory.md', to: 'handoff.md' })).refused, true, 'nothing is overwritten');
 
   assert.equal((await call(token, 'read_file', { path: path.join(root, 'PROTOCOL.md') })).refused, false, 'a shared file');
+  fs.mkdirSync(path.join(root, 'connections'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'connections', 'README.md'), 'how to ask');
+  assert.equal((await call(token, 'read_file', { path: path.join(root, 'connections', 'README.md') })).text, 'how to ask');
   assert.equal((await call(token, 'read_file', { path: 'nope.md' })).text, 'There is no such file.');
 });
 
@@ -97,7 +100,7 @@ test('what the app picks up is never lost, half written or in place of a folder'
     assert.equal((await call(token, 'write_file', { path: file, content: '{"n":2}' })).refused, true, 'still waiting');
     assert.equal(fs.readFileSync(dir('bob-1', ...folder.split('/'), 'm.json'), 'utf8'), '{"n":1}');
   }
-  assert.equal((await call(token, 'write_file', { path: 'notes/', content: 'x' })).refused, true);
+  for (const p of ['notes/', 'connections/results']) assert.equal((await call(token, 'write_file', { path: p, content: 'x' })).refused, true, p);
   await call(token, 'write_file', { path: 'draft.json', content: '{}' });
   fs.rmSync(dir('bob-1', 'connections'), { recursive: true });
   assert.equal((await call(token, 'move_file', { from: 'draft.json', to: 'connections/requests' })).refused, false);

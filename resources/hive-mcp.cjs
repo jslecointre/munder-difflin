@@ -25,8 +25,9 @@ const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const READ_CHARS = 100_000;
 const WRITE_CHARS = 1_000_000;
 
-/** Files of the hive root that PROTOCOL.md tells every agent to read. */
-const SHARED_FILES = ['PROTOCOL.md', 'COMMANDS.md', 'board.md', 'tasks.json', 'fleet.json', 'registry.json', 'log.jsonl'];
+/** Files of the hive root that PROTOCOL.md and the brief tell every agent to read. */
+const SHARED_FILES = ['PROTOCOL.md', 'COMMANDS.md', 'board.md', 'tasks.json', 'fleet.json', 'registry.json', 'log.jsonl',
+  'memory-index.md', 'connections/README.md', 'connections/state.json'];
 /** The app's own files in an agent's folder. settings.json can hold keys, so it isn't read either. */
 const APP_FILES = ['identity.md', 'cursor.json', 'settings.json'];
 const UNREADABLE = ['settings.json'];
@@ -36,7 +37,7 @@ const REQUEST_FOLDERS = ['outbox', 'spawn-requests', 'connections/requests'];
 const DOT_FOLDERS = ['inbox/.done', 'outbox/.sent', 'spawn-requests/.done', 'spawn-requests/.failed'];
 const SKILLS = '.claude/skills';
 /** Never a file: the app reads each as a folder. */
-const FOLDERS = ['inbox', 'connections', ...REQUEST_FOLDERS, ...DOT_FOLDERS];
+const FOLDERS = ['inbox', 'connections', 'connections/results', ...REQUEST_FOLDERS, ...DOT_FOLDERS];
 
 /** An error the model is told about, as opposed to a bug. */
 class Refused extends Error {}
@@ -93,7 +94,7 @@ function locate(agent, given, use) {
   if (!inside(agent.givenRoot, asked) && !inside(agent.root, asked)) throw outside(use);
   const real = realish(asked);
   if (!inside(agent.dir, real)) {
-    const shared = path.relative(agent.root, real);
+    const shared = path.relative(agent.root, real).split(path.sep).join('/');
     if (use === 'read' && SHARED_FILES.includes(shared)) return real;
     throw outside(use);
   }
