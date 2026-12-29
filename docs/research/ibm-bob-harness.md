@@ -45,8 +45,27 @@ Throwaway project, signed in by SSO, Bob's sandbox **on**. Six runs, about 1.95 
 | Hook adds the agent id through `updatedInput` | Pass. This lets one server serve many agents |
 | Cost per session from `~/.bob/db/bob.db` | Pass, read-only |
 
-**Not tested:** hooks and MCP installed globally or as a plugin,
-signed-out and licence screens, Windows, Linux, the sandbox switched off, and two Bob agents at once.
+### Second run: the plugin
+
+Bob 2.2.0 with a temporary home folder of its own, so no personal Bob setting was involved. 1.17 Bobcoins.
+
+| Test | Result |
+|---|---|
+| Folder copied to `~/.bob/plugins/munder-difflin/` (`plugin.json`, `hooks/hooks.json`, `mcp.json`) | Pass. Listed as enabled at the next start, with no install command |
+| Hooks from the plugin | Pass. All 11 events arrive, and hooks inherit `AGENT_ID` |
+| Hive server from the plugin | Pass. It starts with each Bob session, even before sign-in |
+| Name of a plugin's server | Bob adds a prefix: tools are `mcp__uQ8_hive__read_inbox`, not `mcp__hive__read_inbox` |
+| Two agents in one project at once | Pass. Each got its own context and its own identity through `updatedInput` |
+| Bob outside the app, same plugin | No agent id, no context, no inbox. See R4 for what the person sees |
+| Folder marked as not trusted | Hooks and hive server do **not** run, and auto-approve is off. Bob itself works |
+| `/clear` | Pass. `SessionEnd` then `SessionStart`, both `clear`, with a **new** session id |
+| Approval refused | Bob then opens its own question (`ask_followup_question`) with "go ahead" selected. It sends `PreToolUse` but **no** `PermissionRequest` |
+| Signed out | Trust question first, then the browser opens `https://bob.ibm.com/login`. No licence screen appeared |
+| Plugin folder removed | Pass. No plugin, hook or server left; only an empty data folder in `plugins/.data/` |
+
+The recorded payloads are in `test/fixtures/bob-hooks/events.json`.
+
+**Not tested:** the licence screen, Windows, Linux, and the sandbox switched off.
 
 Beyond the spike, this assessment read `--help`, IBM's docs, and the installed `dist/bob.js`. Bob's internals can change
 between releases.
@@ -81,7 +100,7 @@ between releases.
 **Design: a small stdio MCP server named `hive`,** with only what an agent needs, such as `read_inbox`,
 `send_message`, `mark_done`, `read_memory` and `write_memory`.
 
-- The `PreToolUse` hook stamps the agent's identity on every `mcp__hive__*` call, overwriting any value the model sent.
+- The `PreToolUse` hook stamps the agent's identity on every hive tool call, overwriting any value the model sent.
 - The identity should be a random per-spawn token issued by the app, because an agent id alone is guessable.
 - The server resolves paths inside that agent's folder only, and refuses calls without a valid token. A Bob session
   outside the app therefore gets nothing.
@@ -107,16 +126,25 @@ commands its security check flags. Keep that behaviour, and show the agent as ne
 
 ### R4. Hooks and the hive server need a home
 
-`--config-dir` is ruled out, and writing `.bob/` into the user's project would dirty their repo. That leaves:
+**Decision: a Bob plugin**, one folder at `~/.bob/plugins/munder-difflin/` carrying the hooks and the hive server.
+It passed every test above, changes no file of the person's, and is removed by deleting the folder. Merging entries into
+`settings.json` and `mcp.json` in `~/.bob/settings/` is not needed. `--config-dir` is ruled out, and writing `.bob/`
+into the user's project would dirty their repo.
 
-1. **A Bob plugin** carrying `hooks/hooks.json` and, if supported, the MCP server. Cleanest, but untested, and it needs
-   a trusted folder.
-2. **Merging into the global files**, `settings.json` and `mcp.json` in `~/.bob/settings/`. Change only our entries,
-   write atomically, back up once, refuse to touch a file that does not parse, and offer removal in Settings. Bob
-   rewrites `settings.json` itself, so re-read just before writing.
+What the build has to respect:
 
-In both cases the hook exits at once without `AGENT_ID` and `HIVE_SOCK`. Ordinary Bob sessions would only pay a brief
-process start per event and an idle hive server.
+- Match hive tools with any prefix, for example `^mcp__(\w+_)?hive__`. The prefix is Bob's own and may change.
+- Refer to files as `${PLUGIN_ROOT}/...`. Bob fills it in for hook commands and for the server's `args`, `env` and `cwd`.
+- The folder must be trusted, or Bob runs neither hooks nor server. Auto mode passes `--trust`; otherwise the app should
+  say that live status is missing.
+- Treat `ask_followup_question` as a question for the person, like `AskUserQuestion`.
+- After a long paste, `UserPromptSubmit` carries only `[Pasted text #1 - 11 lines]`, not the text.
+- Take the session id from every `SessionStart`, because `/clear` changes it.
+
+**What ordinary Bob sessions see** while the plugin is installed: "Munder Difflin" in Bob's plugin list, a `hive` server
+in its MCP list, and that server's tools offered to the model, which can call them but gets nothing without an identity.
+Each event starts our hook, which must exit at once without `AGENT_ID` and `HIVE_SOCK`. Nothing is added to the
+conversation.
 
 ### R5. No model flag
 
@@ -135,15 +163,17 @@ for a failed tool call.
 - First run shows a licence agreement. The user must accept it; the app must not pass `--accept-license` for them.
 - `--trust` permanently marks the project folder as trusted in Bob. Say so in the UI.
 - Sessions started by the app appear in the user's Bob history.
+- A computer can have two Bobs, for example from Homebrew and from npm. The app starts the first one on the login shell's
+  `PATH`, which can be the older one, so show the version it found.
+- With `NODE_ENV=development`, as in this app's development build, Bob keeps its sessions in `~/.bob/dev-db`, not `db`.
 - Node: the package says 22.15 or later, IBM's docs say 24 or later. The app's own Node 22 guidance is borderline.
 - The IBM logo is a trademark. Use a neutral drawn glyph unless IBM's terms clearly allow the mark.
 
 ## Implementation plan
 
-### Phase 0: live spike (done, one part left)
+### Phase 0: live spike (done)
 
-Before Phase 2, settle R4: install the hook and hive server as a plugin, then through the global files if that fails.
-Close other Bob sessions first, because they share those settings. Run two Bob agents in one project at the same time.
+Both runs are above. R4 is settled: a plugin.
 
 ### Phase 1: engine definition
 
@@ -154,7 +184,7 @@ Close other Bob sessions first, because they share those settings. Run two Bob a
 | `src/shared/providerAutomation.ts` | `/compact` and `/clear` with a space that closes Bob's menu, Enter once the text shows in the input box, empty-box hint |
 | `src/shared/bobCommands.ts` (new) | Command reference shown in the UI |
 | `src/shared/modelCatalog.json` | One entry with no id: "Bob chooses the model" |
-| `src/shared/cliLogin.ts` | Allowed sign-in hosts, taken from a signed-out run |
+| `src/shared/cliLogin.ts` | Allowed sign-in host: `bob.ibm.com` |
 | `src/main/realtimeActions.ts`, `src/renderer/src/realtime/actions.ts` | Voice hiring |
 | `src/shared/hire.ts` | Allow `bob` in shared hire files, if wanted |
 | `src/core/spawnAgent.ts` | Drop `BOB_SESSION` for Bob |
@@ -192,8 +222,8 @@ on it, so `false` would hide Bob from the Command Center picker and disable it f
 In `src/main/hive.ts`:
 
 1. Add `BOB_HOOK_SHIM`, modelled on `GROK_HOOK_SHIM` but without key renaming, since Bob already sends snake_case.
-   It also stamps identity on `mcp__hive__*` calls, without losing a deny from the hook server.
-2. Add `installBobHooks()` using the R4 outcome, with `installSharedShim` and a Windows form (`cmd /c`).
+   It also stamps identity on hive tool calls (any prefix, see R4), without losing a deny from the hook server.
+2. Add `installBobHooks()`, which writes the plugin folder from R4, with `installSharedShim` and a Windows form (`cmd /c`).
 3. Add the `bob` branch to the bridge dispatch, and a Bob version of the protocol text that names the hive tools.
 4. Handle `PermissionRequest` and `PermissionResolved` as in R2. The renderer side is in `hooks/useHive.ts`.
 
@@ -229,8 +259,7 @@ Bob's `--max-cost` as a per-agent cap.
 ### Phase 5: tests, docs, release
 
 - Extend `agent-provider`, `provider-config`, `provider-automation`, `model-catalog` and `engine-availability` tests.
-- New `bob-hooks.test.cjs`: user settings preserved, repeat install makes no change, unparseable file untouched, clean
-  removal, shim inert without `AGENT_ID`, deny and context replies passed through, paths with spaces, Windows command.
+- New `bob-hooks.test.cjs`: user settings untouched, repeat install makes no change, clean removal, shim inert without `AGENT_ID`, deny and context replies passed through, paths with spaces, Windows command.
 - New `hive-mcp.test.cjs`: missing, wrong and forged identity refused, path traversal refused, message format matches
   the router.
 - New delivery test: nothing is typed between `PermissionRequest` and `PermissionResolved`.
@@ -254,8 +283,7 @@ Bob's `--max-cost` as a per-agent cap.
 
 ## Decisions needed
 
-1. If the plugin route fails, is adding inert hook and MCP entries to the user's global Bob files acceptable?
-2. Is it acceptable to ship before Bob's cost is covered by the spend breaker?
+1. Is it acceptable to ship before Bob's cost is covered by the spend breaker?
 
 ## Sources
 

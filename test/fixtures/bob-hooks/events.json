@@ -1,0 +1,186 @@
+[
+  {
+    "session_id": "00000000000000000000000000000001",
+    "cwd": "/work/my project",
+    "hook_event_name": "SessionStart",
+    "source": "startup"
+  },
+  {
+    "session_id": "00000000000000000000000000000002",
+    "cwd": "/work/my project",
+    "hook_event_name": "SessionStart",
+    "source": "compact"
+  },
+  {
+    "session_id": "00000000000000000000000000000003",
+    "cwd": "/work/my project",
+    "hook_event_name": "SessionStart",
+    "source": "clear"
+  },
+  {
+    "session_id": "00000000000000000000000000000001",
+    "cwd": "/work/my project",
+    "hook_event_name": "UserPromptSubmit",
+    "prompt": "Create the file note.txt containing hi with your file tool. Do nothing else."
+  },
+  {
+    "session_id": "00000000000000000000000000000002",
+    "cwd": "/work/my project",
+    "hook_event_name": "UserPromptSubmit",
+    "prompt": "[Pasted text #1 - 11 lines]"
+  },
+  {
+    "session_id": "00000000000000000000000000000002",
+    "cwd": "/work/my project",
+    "hook_event_name": "PreToolUse",
+    "tool_name": "execute_command",
+    "tool_input": {
+      "command": "ls"
+    },
+    "tool_use_id": "tooluse_4"
+  },
+  {
+    "session_id": "00000000000000000000000000000002",
+    "cwd": "/work/my project",
+    "hook_event_name": "PostToolUse",
+    "tool_name": "execute_command",
+    "tool_input": {
+      "command": "ls"
+    },
+    "tool_response": "README.md\nsrc",
+    "tool_use_id": "tooluse_4"
+  },
+  {
+    "session_id": "00000000000000000000000000000002",
+    "cwd": "/work/my project",
+    "hook_event_name": "PreToolUse",
+    "tool_name": "read_file",
+    "tool_input": {
+      "path": "/work/my project/src/app.ts",
+      "context_focus_query": "find the number in the file"
+    },
+    "tool_use_id": "tooluse_5"
+  },
+  {
+    "session_id": "00000000000000000000000000000002",
+    "cwd": "/work/my project",
+    "hook_event_name": "PostToolUse",
+    "tool_name": "read_file",
+    "tool_input": {
+      "path": "/work/my project/src/app.ts",
+      "context_focus_query": "find the number in the file"
+    },
+    "tool_response": "Contents of file src/app.ts:\n\n1 | export const answer = 42\n2 | ",
+    "tool_use_id": "tooluse_5"
+  },
+  {
+    "session_id": "00000000000000000000000000000006",
+    "cwd": "/work/my project",
+    "hook_event_name": "PreToolUse",
+    "tool_name": "mcp__uQ8_hive__read_inbox",
+    "tool_input": {},
+    "tool_use_id": "tooluse_7"
+  },
+  {
+    "session_id": "00000000000000000000000000000006",
+    "cwd": "/work/my project",
+    "hook_event_name": "PostToolUse",
+    "tool_name": "mcp__uQ8_hive__read_inbox",
+    "tool_input": {
+      "as": "alpha"
+    },
+    "tool_response": "Inbox of alpha: one message, \"the stapler is in the jelly\".",
+    "tool_use_id": "tooluse_7"
+  },
+  {
+    "session_id": "00000000000000000000000000000001",
+    "cwd": "/work/my project",
+    "hook_event_name": "PreToolUse",
+    "tool_name": "write_file",
+    "tool_input": {
+      "path": "/work/my project/note.txt",
+      "content": "hi",
+      "line_count": 1
+    },
+    "tool_use_id": "tooluse_8"
+  },
+  {
+    "session_id": "00000000000000000000000000000001",
+    "cwd": "/work/my project",
+    "tool_name": "write_file",
+    "tool_input": {
+      "path": "/work/my project/note.txt",
+      "content": "hi",
+      "line_count": 1
+    },
+    "tool_use_id": "tooluse_8",
+    "hook_event_name": "PermissionRequest"
+  },
+  {
+    "session_id": "00000000000000000000000000000001",
+    "cwd": "/work/my project",
+    "hook_event_name": "Notification",
+    "notification_type": "permission_prompt",
+    "message": "Bob needs your permission to use write_file",
+    "title": "Permission needed"
+  },
+  {
+    "session_id": "00000000000000000000000000000001",
+    "cwd": "/work/my project",
+    "tool_name": "write_file",
+    "tool_input": {
+      "path": "/work/my project/note.txt",
+      "content": "hi",
+      "line_count": 1
+    },
+    "tool_use_id": "tooluse_8",
+    "hook_event_name": "PermissionResolved",
+    "decision": "rejected"
+  },
+  {
+    "session_id": "00000000000000000000000000000001",
+    "cwd": "/work/my project",
+    "hook_event_name": "PreToolUse",
+    "tool_name": "ask_followup_question",
+    "tool_input": {
+      "question": "The file creation was cancelled because you wanted to say something. How would you like to proceed?",
+      "suggestion_a": "Go ahead and create note.txt containing \"hi\"",
+      "suggestion_b": "Cancel; don't create the file"
+    },
+    "tool_use_id": "tooluse_9"
+  },
+  {
+    "session_id": "00000000000000000000000000000002",
+    "cwd": "/work/my project",
+    "hook_event_name": "PreCompact",
+    "trigger": "manual",
+    "custom_instructions": null
+  },
+  {
+    "session_id": "00000000000000000000000000000002",
+    "cwd": "/work/my project",
+    "hook_event_name": "PostCompact",
+    "trigger": "manual",
+    "compact_summary": "## Goal\nA short summary of the session."
+  },
+  {
+    "session_id": "0000000000000000000000000000000a",
+    "cwd": "/work/my project",
+    "hook_event_name": "Notification",
+    "notification_type": "idle_prompt",
+    "message": "Bob is waiting for your input",
+    "title": "Waiting for input"
+  },
+  {
+    "session_id": "00000000000000000000000000000006",
+    "cwd": "/work/my project",
+    "hook_event_name": "Stop",
+    "last_assistant_message": "Done."
+  },
+  {
+    "session_id": "00000000000000000000000000000002",
+    "cwd": "/work/my project",
+    "hook_event_name": "SessionEnd",
+    "reason": "clear"
+  }
+]
