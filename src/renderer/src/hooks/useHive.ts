@@ -647,7 +647,7 @@ export function useHive(config: HarnessConfig | null): void {
       // A Codex file main said is too large: this turn end may be the moment.
       if (codexSizeDue.current.has(id)) void queueCodexSizeClear(id);
     };
-    return window.cth.onHiveHookEvent((e) => {
+    const stop = window.cth.onHiveHookEvent((e) => {
       if (!e.agentId) return;
       const { updateAgent, agents } = useStore.getState();
       const self = agents.find((a) => a.id === e.agentId);
@@ -662,7 +662,7 @@ export function useHive(config: HarnessConfig | null): void {
       // the drains ask this tracker directly, so a breaker pinned agent, whose
       // status never leaves 'looping', is held too.
       const neededApproval = openQuestions.needsApproval(e.agentId);
-      const question = openQuestions.note(e.agentId, e.event, e.tool, e.source);
+      const question = openQuestions.note(e.agentId, e.event, e.tool, e.source, e.toolUseId);
       const needsApproval = openQuestions.needsApproval(e.agentId);
       const menu = menuStatus(openQuestions, e.agentId, self.isGod);
       // The prompt was answered: back to work, or to the question still up. Any
@@ -759,6 +759,10 @@ export function useHive(config: HarnessConfig | null): void {
         }
       }
     });
+    // A reloaded window has forgotten the open menus, and an open menu sends no more
+    // events. Main's answer holds every event before it, and later ones come after it.
+    void window.cth.hiveOpenMenus?.().then((menus) => { if (menus) openQuestions.restore(menus); });
+    return stop;
   }, []);
 
   // Main has typed the first byte of the send it is submitting there: from now Home says Sent, not Queued.

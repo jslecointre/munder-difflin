@@ -24,17 +24,21 @@
  */
 
 /** Tools that put a menu in front of a person and block until it is answered.
- *  ExitPlanMode is the plan approval menu, the same shape as a question. */
-export const HUMAN_QUESTION_TOOLS: readonly string[] = ['AskUserQuestion', 'ExitPlanMode'];
+ *  ExitPlanMode is the plan approval menu, the same shape as a question.
+ *  ask_followup_question is IBM Bob's: it also asks one after an approval is
+ *  refused, with "go ahead" selected and no PermissionRequest. */
+export const HUMAN_QUESTION_TOOLS: readonly string[] = ['AskUserQuestion', 'ExitPlanMode', 'ask_followup_question'];
 
 export function isHumanQuestionTool(tool: string | undefined): boolean {
   return !!tool && HUMAN_QUESTION_TOOLS.includes(tool);
 }
 
-/** Each is proof that no approval prompt is left: a person typed a new prompt, or
- *  the session is over or a new one. Not Stop: a background sub agent's prompt
- *  stays open after its parent's turn ends. */
-const APPROVALS_GONE: readonly string[] = ['UserPromptSubmit', 'SessionStart', 'SessionEnd'];
+/** Each is proof that no approval prompt is left: the session is over, or a new one.
+ *  Not Stop: a background sub agent's prompt stays open after its parent's turn ends. */
+const APPROVALS_GONE: readonly string[] = ['SessionStart', 'SessionEnd'];
+
+/** What a reloaded window needs to know again: the menu open in each agent's terminal. */
+export interface OpenMenus { questions: Array<[string, string]>; approvals: Array<[string, string[]]> }
 
 /** How an agent with a menu up reads. `blocked` for an approval on any agent: only
  *  the person can answer it. A question escalates only on the orchestrator. */
@@ -66,10 +70,10 @@ export function questionEffect(event: string | undefined, tool: string | undefin
 export class OpenQuestionTracker {
   /** agentId to the question tool that is open. */
   private open = new Map<string, string>();
-  /** agentId to how many approval prompts are unresolved. A count, because a sub
-   *  agent's prompt reports under its parent's id: resolving one says nothing
-   *  about the other. */
-  private approvals = new Map<string, number>();
+  /** agentId to its unresolved approval prompts, by tool use id ('' when the engine
+   *  gives none). A list, because a sub agent's prompt reports under its parent's
+   *  id: resolving one says nothing about the other. */
+  private approvals = new Map<string, string[]>();
   /** Told on every open and close, so a screen can say what a queue waits on. */
   private heard = new Set<() => void>();
 
@@ -81,24 +85,43 @@ export class OpenQuestionTracker {
   private told(): void { for (const fn of [...this.heard]) { try { fn(); } catch { /* a screen's fault is its own */ } } }
 
   /** Feed every hook event. Returns the effect so a caller can react to the edge. */
-  note(agentId: string | undefined, event: string | undefined, tool: string | undefined, source?: string): QuestionEffect {
+  note(agentId: string | undefined, event: string | undefined, tool: string | undefined, source?: string, toolUseId?: string): QuestionEffect {
     if (!agentId) return null;
     const effect = questionEffect(event, tool);
     const was = this.isOpen(agentId);
     if (effect === 'open') this.open.set(agentId, tool as string);
     else if (effect === 'close') this.open.delete(agentId);
-    this.noteApproval(agentId, event, source);
+    this.noteApproval(agentId, event, source, toolUseId);
     if (this.isOpen(agentId) !== was) this.told();
     return effect;
   }
 
-  private noteApproval(agentId: string, event: string | undefined, source: string | undefined): void {
+  private noteApproval(agentId: string, event: string | undefined, source: string | undefined, id = ''): void {
     // A compaction starts a session too, in the same process: its prompts are still up.
     if (event === 'SessionStart' && source === 'compact') return;
-    const count = this.approvals.get(agentId) ?? 0;
-    if (event === 'PermissionRequest') this.approvals.set(agentId, count + 1);
-    else if (event === 'PermissionResolved' && count > 1) this.approvals.set(agentId, count - 1);
-    else if (event === 'PermissionResolved' || (event && APPROVALS_GONE.includes(event))) this.approvals.delete(agentId);
+    let left = this.approvals.get(agentId) ?? [];
+    if (event === 'PermissionRequest') left = [...left, id];
+    else if (event === 'PermissionResolved') {
+      const at = left.includes(id) ? left.indexOf(id) : id ? left.indexOf('') : 0;
+      left = left.filter((_, i) => i !== at);
+    } else if (event === 'PostToolUse' && id) left = left.filter((x) => x !== id); // it ran, so it was approved
+    // A sub agent of Bob starts with a prompt of its own under its parent's id, so a
+    // prompt ends only the approvals that have no id to be ended by.
+    else if (event === 'UserPromptSubmit') left = left.filter((x) => x !== '');
+    else if (event && APPROVALS_GONE.includes(event)) left = [];
+    if (left.length) this.approvals.set(agentId, left);
+    else this.approvals.delete(agentId);
+  }
+
+  snapshot(): OpenMenus {
+    return { questions: [...this.open], approvals: [...this.approvals] };
+  }
+
+  /** Take another tracker's state in place of this one's. */
+  restore(menus: OpenMenus): void {
+    this.open = new Map(menus.questions);
+    this.approvals = new Map(menus.approvals);
+    this.told();
   }
 
   /** A menu owns this agent's input: a question or an approval prompt. */

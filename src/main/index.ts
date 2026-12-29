@@ -914,7 +914,7 @@ const hookServer = new HookServer(
   // always true).
   // 0.5.6: the same stream tells wakeFiling when a turn ends (Stop), which is
   // when the mail that turn's wake printed is filed.
-  (agentId, event, message, tool, source, notificationType) => { loginPastOnHook(agentId, event); if (agentId && event !== 'Status') agentDemand.touch(agentId); workerWake.noteHook(agentId, event, message, undefined, tool, notificationType, source); wakeFiling.noteHook(agentId, event, source); }
+  (agentId, event, message, tool, source, notificationType, toolUseId) => { loginPastOnHook(agentId, event); if (agentId && event !== 'Status') agentDemand.touch(agentId); workerWake.noteHook(agentId, event, message, undefined, tool, notificationType, source, toolUseId); wakeFiling.noteHook(agentId, event, source); }
 );
 // The toast itself is Electron's; the hook server decides when.
 hookServer.setNotifier((title, body) => {
@@ -5174,6 +5174,7 @@ ipcMain.handle('analytics:messageSent', (_evt, surface: unknown) => {
 // 0.5.8: the needs a fix notices this computer's agents raised that no floor has shown yet (a stop while the window sat
 // at the sign in door). Taking them clears them, so each is shown once (degradedPending.ts).
 ipcMain.handle('hive:takeDegraded', () => hive.takeDegraded());
+ipcMain.handle('hive:openMenus', () => workerWake.openMenus());
 
 // Resolve a pasted Claude session id to the cwd it originally ran in, so the Add
 // Agent dialog can auto-fill the folder for a resume (#2 zero-step resume). Reads

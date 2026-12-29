@@ -40,7 +40,7 @@
  * No electron import — unit-testable (mirrors ControlRegistry).
  */
 
-import { OpenQuestionTracker } from '../shared/openQuestion';
+import { OpenQuestionTracker, type OpenMenus } from '../shared/openQuestion';
 import { TURN_EVENTS } from './hookProof';
 import { classifyHook } from '../shared/hookClassify';
 
@@ -220,9 +220,9 @@ export class WorkerWakeWatchdog {
   }
 
   /** Feed hook events (from HookServer) so a HITL prompt blocks nudges. */
-  noteHook(agentId: string | undefined, event: string | undefined, message: string | undefined, at = Date.now(), tool?: string, notificationType?: unknown, source?: string): void {
+  noteHook(agentId: string | undefined, event: string | undefined, message: string | undefined, at = Date.now(), tool?: string, notificationType?: unknown, source?: string, toolUseId?: string): void {
     if (!agentId) return;
-    this.questions.note(agentId, event, tool, source);
+    this.questions.note(agentId, event, tool, source, toolUseId);
     // Answered, or gone. Another prompt still up is held by `questions`.
     if (event === 'PermissionResolved' || event === 'SessionEnd') this.lastHumanNeedsAt.delete(agentId);
     this.hookSeenAt.set(agentId, at);
@@ -233,6 +233,9 @@ export class WorkerWakeWatchdog {
     if (classifyHook(event, message, notificationType) === 'needsHuman') this.lastHumanNeedsAt.set(agentId, at);
     else if (event && TURN_EVENTS.has(event)) this.lastTurnAt.set(agentId, at);
   }
+
+  /** The open menus, for a window that was reloaded and lost its own copy. */
+  openMenus(): OpenMenus { return this.questions.snapshot(); }
 
   /** A menu or a person's decision owns this agent's input: a question is open,
    *  or a needs-human notification is newer than the agent's last turn event

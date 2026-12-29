@@ -146,3 +146,42 @@ for (const readable of [true, false]) test(`a prompt that opens while the screen
   assert.ok(writes.join('').includes('do the next task'));
   assert.equal(writes.some((w) => w.endsWith('\r')), false);
 });
+
+test("a sub agent's events do not end another approval prompt", () => {
+  const t = new OpenQuestionTracker();
+  const note = (name, id, source) => t.note('jim', name, 'write_file', source, id);
+  note('PermissionRequest', 'a');
+  note('PermissionRequest', 'b');
+  note('UserPromptSubmit'); // a sub agent starts, under the same agent and session id
+  note('PermissionResolved', 'b');
+  note('PermissionResolved', 'b');
+  note('PostToolUse', 'c');
+  assert.equal(t.needsApproval('jim'), true);
+  note('PostToolUse', 'a');
+  assert.equal(t.needsApproval('jim'), false, 'the tool ran, so its prompt was answered');
+  note('PermissionRequest', 'd');
+  note('SessionStart', undefined, 'clear');
+  assert.equal(t.needsApproval('jim'), false);
+});
+
+test("Bob's own question holds the input until it is answered", () => {
+  const t = new OpenQuestionTracker();
+  t.note('jim', 'PreToolUse', 'ask_followup_question');
+  assert.equal(t.isOpen('jim'), true);
+  t.note('jim', 'PostToolUse', 'ask_followup_question');
+  assert.equal(t.isOpen('jim'), false);
+});
+
+test('a reloaded window takes the open prompts from the app', () => {
+  const main = new OpenQuestionTracker();
+  main.note('jim', 'PermissionRequest', 'write_file', undefined, 'a');
+  main.note('pam', 'PreToolUse', 'ask_followup_question');
+  const fresh = new OpenQuestionTracker();
+  let told = 0;
+  fresh.subscribe(() => { told++; });
+  fresh.note('old', 'PermissionRequest', 'x');
+  told = 0;
+  fresh.restore(JSON.parse(JSON.stringify(main.snapshot())));
+  assert.deepEqual(['jim', 'pam', 'old'].map((id) => [fresh.needsApproval(id), fresh.isOpen(id)]), [[true, true], [false, true], [false, false]]);
+  assert.equal(told, 1);
+});
