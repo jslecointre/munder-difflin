@@ -31,7 +31,7 @@ import { readConfig, writeConfig, setAgentMcp, setAgentSkillOff, setAgentCodexMe
 import { asAttachWant, attachDialogOptions, attachName } from '../shared/attachDialog';
 import { listDir, readFileText, readFileBinary, writeFileText, statAbs, expandTilde, folderState, searchInRoot, makeDirIn, createFileIn, renameIn, safeResolve, type SearchOptions } from './fs';
 import { readToolsStatus } from './toolsStatus';
-import { bobPluginState, bobVersion, removeBobPlugin } from './bobPlugin';
+import { bobPluginState, bobVersion, disconnectBob } from './bobPlugin';
 import type { BobStatus } from '../shared/bobStatus';
 import type { UsageLimitsReadOptions } from '../shared/usageLimits';
 import { createContextTriggerTimer } from '../core/contextTriggerTimer';
@@ -4972,14 +4972,20 @@ ipcMain.handle('bob:status', async (): Promise<BobStatus> => {
   };
 });
 ipcMain.handle('bob:connect', (): { ok: boolean; error?: string } => {
-  try { hive.connectBob(); } catch (e) { return { ok: false, error: (e as Error).message }; }
-  writeConfig({ bobDisconnected: false });
-  return { ok: true };
+  try {
+    hive.connectBob();
+    writeConfig({ bobDisconnected: false });
+    return { ok: true };
+  } catch (e) { return { ok: false, error: (e as Error).message }; }
 });
 ipcMain.handle('bob:disconnect', async (): Promise<{ ok: boolean; error?: string }> => {
   const running = runningBobs();
-  try { removeBobPlugin(); } catch (e) { return { ok: false, error: (e as Error).message }; }
-  writeConfig({ bobDisconnected: true });
+  // A damaged config.json is not written, and says nothing: read the choice back.
+  const error = disconnectBob((off) => {
+    writeConfig({ bobDisconnected: off });
+    return (readConfig().bobDisconnected === true) === off;
+  });
+  if (error) return { ok: false, error };
   if (running.length) {
     await new Promise((done) => setTimeout(done, BOB_HOOKS_SETTLE_MS));
     hive.bobDisconnected(running);

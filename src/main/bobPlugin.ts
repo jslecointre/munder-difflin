@@ -86,7 +86,8 @@ export function bobHiveToolsOff(): boolean {
 /** Take the plugin away, with the data folder Bob made for it. */
 export function removeBobPlugin(): void {
   rmSync(pluginDir(), { recursive: true, force: true });
-  rmSync(join(bobDir(), 'plugins', '.data', PLUGIN), { recursive: true, force: true });
+  // Empty, and of no effect without the plugin: a running Bob that holds it is no failure.
+  try { rmSync(join(bobDir(), 'plugins', '.data', PLUGIN), { recursive: true, force: true }); } catch { /* left behind */ }
 }
 
 const settings = (): Record<string, unknown> | null => readJson(join(bobDir(), 'settings', 'settings.json'));
@@ -103,6 +104,21 @@ export function bobPluginState(): BobPluginState {
   if (manifest.disabled === true) return 'plugin-off';
   if (bobGlobalHooksOff()) return 'hooks-off';
   return bobHiveToolsOff() ? 'tools-off' : 'connected';
+}
+
+/** Disconnect for good. `save` keeps the choice and says whether it was kept: first, or
+ *  the next agent start would put the plugin back. Returns what went wrong, or null. */
+export function disconnectBob(save: (disconnected: boolean) => boolean): string | null {
+  try {
+    if (!save(true)) return 'the settings could not be saved';
+    removeBobPlugin();
+  } catch (e) {
+    // Gone in part is gone for Bob, and has to be treated so.
+    if (bobPluginState() === 'missing') return null;
+    try { save(false); } catch { /* the plugin in place counts, not the saved choice */ }
+    return (e as Error).message;
+  }
+  return null;
 }
 
 /** The version of the Bob at `bin`, from its package.json: running it would cost a

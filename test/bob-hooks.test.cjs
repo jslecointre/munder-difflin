@@ -17,7 +17,7 @@ const useOfficePaths = require('./office-paths.cjs');
 const { HiveManager } = loadTs('src/main/hive.ts');
 const { HookServer } = loadTs('src/core/hookServer.ts');
 const { ControlRegistry } = loadTs('src/main/control.ts');
-const { bobHookCommand, bobPluginState, bobTrustsFolder, bobVersion, removeBobPlugin } = loadTs('src/main/bobPlugin.ts');
+const { bobHookCommand, bobPluginState, bobTrustsFolder, bobVersion, disconnectBob, removeBobPlugin } = loadTs('src/main/bobPlugin.ts');
 
 const EVENTS = require('./fixtures/bob-hooks/events.json');
 const event = (name, tool) => EVENTS.find((e) => e.hook_event_name === name && (!tool || e.tool_name === tool));
@@ -242,7 +242,7 @@ test('Settings: connect, disconnect while an agent runs, and a start that keeps 
   await spawnBob();
   hive.recordSession('jim', '0123456789abcdef0123456789abcdef');
   assert.deepEqual([hive.agentsWithoutHooks(), hive.canUseHiveFiles('jim')], [[], true]);
-  removeBobPlugin();
+  assert.equal(disconnectBob(() => true), null);
   hive.bobDisconnected(['jim']);
   assert.deepEqual([bobPluginState(), hive.agentsWithoutHooks(), hive.canUseHiveFiles('jim')], ['missing', ['jim'], false]);
   const [notice] = hive.takeDegraded();
@@ -251,6 +251,24 @@ test('Settings: connect, disconnect while an agent runs, and a start that keeps 
   const start = await hive.ensureAgent({ id: 'jim', name: 'Jim', provider: 'bob', cwd }, { launchArgs: ['--trust'], bobDisconnected: true });
   assert.match(start.degraded, /disconnected in Settings/);
   assert.equal(fs.existsSync(plugin), false);
+
+  hive.connectBob(); // by another copy of the app, whose settings are its own
+  const works = await hive.ensureAgent({ id: 'jim', name: 'Jim', provider: 'bob', cwd }, { launchArgs: ['--trust'], bobDisconnected: true });
+  assert.equal(works.degraded, undefined);
+});
+
+test('Settings: a disconnect that could not be done, or not be kept, says so and changes nothing', (t) => {
+  const { hive, plugin } = setUp(t);
+  hive.connectBob();
+  assert.match(disconnectBob(() => false), /could not be saved/);
+  assert.match(disconnectBob(() => { throw new Error('locked'); }), /locked/);
+  assert.equal(bobPluginState(), 'connected');
+  if (!POSIX || process.getuid() === 0) return;
+  const locked = [path.join(plugin, 'hooks'), plugin];
+  const saved = [];
+  for (const dir of locked) fs.chmodSync(dir, 0o500);
+  try { assert.match(disconnectBob((off) => { saved.push(off); return true; }), /EACCES|EPERM/); } finally { for (const dir of locked) fs.chmodSync(dir, 0o700); }
+  assert.deepEqual([bobPluginState(), saved], ['connected', [true, false]]);
 });
 
 test('Settings: what the person switched off in Bob is named', (t) => {

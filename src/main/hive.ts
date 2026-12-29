@@ -22,7 +22,7 @@ import { officePaths } from '../core/paths';
 import { agentIdentity, HIVE_IDENTITY_FILE, writeCursorIdentity } from '../core/agentIdentity';
 import { hookSockTooLong, shortHookSockPath } from '../core/hookSockPlace';
 import { PendingNotices, type DegradedNotice } from './degradedPending';
-import { bobGlobalHooksOff, bobHiveToolsOff, bobHookCommand, bobTrustsFolder, installBobPlugin, writeIfChanged } from './bobPlugin';
+import { bobGlobalHooksOff, bobHiveToolsOff, bobHookCommand, bobPluginState, bobTrustsFolder, installBobPlugin, writeIfChanged } from './bobPlugin';
 import { HiveGrants } from './hiveGrants';
 import {
   existsSync, mkdirSync, readFileSync, writeFileSync, renameSync,
@@ -1844,7 +1844,8 @@ export class HiveManager {
               this.installGrokHooks();
             }
             else if (desc.shim === 'bob') {
-              const problem = opts.bobDisconnected
+              // In place all the same: another copy of the app connected it, so it works.
+              const problem = opts.bobDisconnected && bobPluginState() === 'missing'
                 ? 'Bob is disconnected in Settings, Agents & Models. Connect it there, then restart the agent.'
                 : this.installBobHooks(meta, opts.launchArgs ?? []);
               env.HIVE_BOB = '1';

@@ -94,7 +94,8 @@ export const LOGIN_HOSTS: Record<AgentProvider, readonly string[]> = {
  *  path. Claude Code (2.1.285, read on 8 Oct 2026) sends a
  *  subscription sign in to https://claude.com/cai/oauth/authorize. claude.com
  *  is a whole site, not a sign in host, so nothing of it is vouched for but
- *  its sign in pages: the host itself, and a path that begins with `path`. */
+ *  its sign in pages: the host itself, and a path that begins with `path`, or,
+ *  when `path` has no slash at its end, that page and what is under it. */
 export interface ExactLoginHost { host: string; path: string }
 export const LOGIN_HOSTS_EXACT: Partial<Record<AgentProvider, readonly ExactLoginHost[]>> = {
   claude: [{ host: 'claude.com', path: '/cai/oauth/' }],
@@ -149,7 +150,7 @@ export function loginLinkToOpen(provider: AgentProvider | string, url: string | 
   // The host itself, under its one path. The path asked is the parsed one: the plain `..` is
   // already taken out of it, and the written forms it keeps are refused (PATH_WAY_OUT).
   const exact = listOf(LOGIN_HOSTS_EXACT, provider).filter((e) => e.host === host);
-  if (exact.length > 0) return !PATH_WAY_OUT.test(u.pathname) && exact.some((e) => u.pathname.startsWith(e.path)) ? u.href : null;
+  if (exact.length > 0) return !PATH_WAY_OUT.test(u.pathname) && exact.some((e) => u.pathname === e.path || u.pathname.startsWith(e.path.replace(/\/?$/, '/'))) ? u.href : null;
   return listOf(LOGIN_HOSTS, provider).some((h) => host === h || host.endsWith('.' + h)) ? u.href : null;
 }
 
@@ -296,6 +297,10 @@ const RECIPES: Partial<Record<AgentProvider, Recipe>> = {
   }
 };
 
+/** CLIs whose sign in is read by their own recipe or not at all: Bob's link arrives in rows, and the generic
+ *  reading would take the first one for the whole link. */
+const RECIPE_ONLY: ReadonlySet<string> = new Set(['bob']);
+
 /** The generic reading, for a CLI without a recipe or whose recipe found
  *  nothing: only inside a sign in context, never on a bare link. */
 function generic(t: string): Omit<LoginPrompt, 'provider' | 'recipe' | 'trusted'> | null {
@@ -318,6 +323,7 @@ export function detectLoginPrompt(provider: AgentProvider, text: string, opts: L
   // Trusted only when the provider's own recipe read it and the host is that
   // provider's; a recipe that matched on words with a link elsewhere is not.
   if (own) return { provider, recipe: 'provider', trusted: loginHostAllowed(provider, own.url, opts), ...own };
+  if (RECIPE_ONLY.has(provider)) return null;
   const g = generic(t);
   return g ? { provider, recipe: 'generic', trusted: false, ...g } : null;
 }
