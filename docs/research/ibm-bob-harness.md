@@ -80,6 +80,16 @@ Bob 2.2.0, again with a home folder of its own, started by the app.
 
 Bob's sandbox is **off** unless `sandbox.enabled` is set in its settings.
 
+### Fifth run: usage, and disconnecting a running Bob
+
+Bob 2.2.0, set up as before. 0.61 Bobcoins.
+
+| Test | Result |
+|---|---|
+| Bobcoins and context size against Bob's footer: first turn, a subagent, `/compact`, a resumed session | Pass. The same figures each time |
+| Disconnect in Settings while Bob runs | Pass. Its next turn sent no hook and had no hive tool, without a restart |
+| Mail after that | Pass. Typed into the terminal and answered |
+
 **Not tested:** the licence screen, Windows and Linux.
 
 Beyond the spike, this assessment read `--help`, IBM's docs, and the installed `dist/bob.js`. Bob's internals can change
@@ -168,8 +178,8 @@ undocumented and depends on the account. Version 1 should show one choice, "Bob 
 
 ### R6. Usage is in Bobcoins
 
-The app's ledger is in dollars, so Bobcoins must **never** be added to it. Until Phase 4, token caps and the spend
-breaker do not cover Bob agents. Loop detection does, because it uses `PostToolUse`, though Bob sends no `PostToolUse`
+The app's ledger is in dollars, so Bobcoins must **never** be added to it. Token caps and the spend breaker do not
+cover Bob agents: Bob saves no token totals. Loop detection does, because it uses `PostToolUse`, though Bob sends no `PostToolUse`
 for a failed tool call.
 
 ### Smaller points
@@ -177,8 +187,9 @@ for a failed tool call.
 - Bob refuses to start inside another Bob session. Remove `BOB_SESSION` from the spawn environment.
 - First run shows a licence agreement. The user must accept it; the app must not pass `--accept-license` for them.
 - `--trust` permanently marks the project folder as trusted in Bob. The hire form and Settings say so.
-- A running Bob watches `~/.bob/plugins/` and reloads its hooks and servers when a plugin folder appears or goes (read in
-  the 2.2.0 code). So removing our plugin reaches running agents at once, and the app then types their mail.
+- A running Bob watches `~/.bob/plugins/` and reloads its hooks and servers when a plugin folder appears or goes (going
+  was run live, appearing only read in the 2.2.0 code). So removing our plugin reaches running agents at once: the app
+  then types their mail and shows their usage as not available.
 - Bob opens the browser itself to sign in, and prints the link only when that fails (read in the 2.2.0 code).
 - Sessions started by the app appear in the user's Bob history.
 - A computer can have two Bobs, for example from Homebrew and from npm. The app starts the first one on the login shell's
@@ -269,10 +280,12 @@ Add new strings to every locale with an `en.json` key tree, use the `DESIGN.md` 
 
 ### Phase 4: usage (follow-up)
 
-Add `src/main/bobUsage.ts`, modelled on `qwenUsage.ts`. Read `tasks.costs` for the agent's own task id, read-only,
-through the existing `better-sqlite3` dependency. The spike confirmed `cost` and `contextTokens`; `contextWindow` was
-empty. Show context size and a separately labelled Bobcoin figure. Treat an unknown schema as "not available". Consider
-Bob's `--max-cost` as a per-agent cap.
+`src/main/bobUsage.ts` reads `tasks.costs` for the agent's own session, read-only, after its hooks. Bob saves it after
+every request and adds a subagent's cost to it, so it is the figure of Bob's footer. The monitor shows the Bobcoins and
+the context size, or "not available" when the format is unknown. The window size is saved only sometimes, so the
+context has a percent only then; without it, automatic compacting assumes 200,000 tokens, as for other engines.
+
+Later: Bob's `--max-cost` as a per-agent cap.
 
 ### Phase 5: tests, docs, release
 

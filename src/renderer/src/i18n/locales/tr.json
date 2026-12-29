@@ -853,7 +853,10 @@
     "deliveryHoldAria": "Tüm kat için otomatik teslimi beklet",
     "openIdeAria": "IDE'yi aç",
     "usageUnknown": "kullanım bilgisi yok",
-    "usageUnknownTitle": "{{label}} kullanımını henüz uygulamaya bildirmiyor, bu yüzden token sınırı onu durdurmaz."
+    "usageUnknownTitle": "{{label}} kullanımını henüz uygulamaya bildirmiyor, bu yüzden token sınırı onu durdurmaz.",
+    "bobcoins": "{{value}} Bobcoin",
+    "bobcoinsTitle": "Bu oturumun Bob'un saydığı maliyeti. Bobcoin dolar değildir: buradaki hiçbir toplama girmez ve token sınırı Bob'u durdurmaz.",
+    "contextNoWindow": "Bağlam: {{used}} token. Bob, pencerenin boyutunu uygulamaya bildirmiyor."
   },
   "addAgent": {
     "title": "AJAN EKLE",

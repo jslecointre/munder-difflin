@@ -853,7 +853,10 @@
     "deliveryHoldAria": "Hold automatic delivery for the whole floor",
     "openIdeAria": "Open the IDE",
     "usageUnknown": "usage not available",
-    "usageUnknownTitle": "{{label}} doesn't report its usage to the app yet, so a token limit doesn't stop it."
+    "usageUnknownTitle": "{{label}} doesn't report its usage to the app yet, so a token limit doesn't stop it.",
+    "bobcoins": "{{value}} Bobcoins",
+    "bobcoinsTitle": "This session's cost, as Bob counts it. Bobcoins are not dollars: they are in no total here, and a token limit doesn't stop Bob.",
+    "contextNoWindow": "Context: {{used}} tokens. Bob doesn't tell the app how large the window is."
   },
   "addAgent": {
     "title": "ADD AGENT",

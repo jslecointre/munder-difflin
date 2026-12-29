@@ -165,7 +165,7 @@ export interface AgentProviderPreset {
    *  Trusted, hardcoded constants — never user/manifest input. MUST contain no
    *  double-quotes: the Windows form is wrapped verbatim in `cmd /d /s /c "…"`. */
   nativeInstallCommand?: { posix: string; win32: string };
-  /** The app can't read what this engine uses: say so rather than show 0. TODO(#10) */
+  /** The app has no token count for this engine: say so rather than show 0. */
   usageUnknown?: boolean;
   /** Lowest Node.js this CLI runs on, as `major.minor`, when it is above the app's own floor. */
   minNode?: string;

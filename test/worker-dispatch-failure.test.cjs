@@ -53,7 +53,7 @@ async function floor(t, { isolate = false, killResult = { ok: true }, killThrows
     plainCloneFolders: new Map(), inboundTemps: new Set(), worktreeBases: new Map(), worktreeFinalizing: new Map(),
     ptyOwners: new Map(), endedAgents: new Map(), codexDaemons: { stop: async () => {} },
     loginWatcher: tracker, wakeFiling: tracker, switchClear: tracker, codexSize: tracker, askedClear: tracker, askedCompact: tracker,
-    clearHistory: tracker, engineUsage: tracker, codexUsage: tracker, agyUsage: tracker, qwenUsage: tracker, liveCount: tracker,
+    clearHistory: tracker, engineUsage: tracker, codexUsage: tracker, agyUsage: tracker, qwenUsage: tracker, bobUsage: tracker, liveCount: tracker,
     ledgerGate: tracker,
     expandTilde: p => p.trim(),
     isSafeCommandName: () => true,

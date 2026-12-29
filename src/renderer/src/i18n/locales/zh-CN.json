@@ -853,7 +853,10 @@
     "deliveryHoldAria": "暂停整个楼层的自动投递",
     "openIdeAria": "打开 IDE",
     "usageUnknown": "用量不可用",
-    "usageUnknownTitle": "{{label}} 目前还不会向应用报告用量，因此令牌上限不会让它停下。"
+    "usageUnknownTitle": "{{label}} 目前还不会向应用报告用量，因此令牌上限不会让它停下。",
+    "bobcoins": "{{value}} Bobcoin",
+    "bobcoinsTitle": "Bob 统计的本次会话费用。Bobcoin 不是美元：不计入这里的任何总额，令牌上限也不会让 Bob 停下。",
+    "contextNoWindow": "上下文：{{used}} 个令牌。Bob 不会告诉应用窗口有多大。"
   },
   "addAgent": {
     "title": "添加智能体",

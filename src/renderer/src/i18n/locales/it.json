@@ -853,7 +853,10 @@
     "deliveryHoldAria": "Sospendi la consegna automatica per tutto il piano",
     "openIdeAria": "Apri l'IDE",
     "usageUnknown": "consumo non disponibile",
-    "usageUnknownTitle": "{{label}} non comunica ancora i consumi all'app, quindi un limite di token non lo ferma."
+    "usageUnknownTitle": "{{label}} non comunica ancora i consumi all'app, quindi un limite di token non lo ferma.",
+    "bobcoins": "{{value}} Bobcoin",
+    "bobcoinsTitle": "Il costo di questa sessione, come lo conta Bob. I Bobcoin non sono dollari: qui non entrano in nessun totale, e un limite di token non ferma Bob.",
+    "contextNoWindow": "Contesto: {{used}} token. Bob non comunica all'app quanto è grande la finestra."
   },
   "addAgent": {
     "title": "AGGIUNGI AGENTE",

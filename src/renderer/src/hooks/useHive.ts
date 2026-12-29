@@ -23,6 +23,7 @@ import {
 } from '../../../shared/providerAutomation';
 import { type ContextRule } from '../../../shared/triggers';
 import type { AgentProvider } from '../../../shared/agentProvider';
+import { bobUsagePatch } from '../../../shared/bobUsage';
 import { bridgeOf, providerPreset } from '../../../shared/agentProvider';
 import { isDurableRole, preferredAgentRole, roleForHiveSpawn } from '../../../shared/agentRole';
 import { inboxNudgeText, isInboxNudge, wakesReceiver } from '../../../shared/hiveNudge';
@@ -823,6 +824,14 @@ export function useHive(config: HarnessConfig | null): void {
       const { agents, updateAgent } = useStore.getState();
       for (const a of agents) {
         if (!a.ptyId) continue;
+        if (a.provider === 'bob') {
+          // Pushed when it changes (below). A reloaded window has missed that.
+          if (a.bobcoins === undefined) {
+            const usage = await window.cth.bobUsage(a.id).catch(() => null);
+            if (usage) updateAgent(a.id, bobUsagePatch(usage));
+          }
+          continue;
+        }
         // The status line pushes exact numbers after every response (effect
         // 2d) — this transcript poll only backfills agents whose status line
         // hasn't fired yet (e.g. freshly restored, no response so far).
@@ -898,6 +907,14 @@ export function useHive(config: HarnessConfig | null): void {
       // 0.5.6: this count can land a moment after the Stop hook. If the agent's
       // turn just ended, the bar is checked again with it (effect 6).
       compactAtTurnEnd.current?.(agentId, true);
+    });
+  }, []);
+
+  useEffect(() => {
+    return window.cth.onBobUsage(({ agentId, usage }) => {
+      if (!agentId) return;
+      useStore.getState().updateAgent(agentId, bobUsagePatch(usage));
+      if (usage) compactAtTurnEnd.current?.(agentId, true); // as for the status line above
     });
   }, []);
 
