@@ -78,7 +78,7 @@ The [Claude Code model docs](https://code.claude.com/docs/en/model-config) list 
 
 ## Which features differ?
 
-Fewer than you might expect, going by the docs. Both sets of docs describe MCP servers, hooks, subagents and a plan mode you enter with `Shift+Tab` or `/plan`. The [Gemini CLI plan mode page](https://geminicli.com/docs/cli/plan-mode/) calls it "a read-only environment", and [Claude Code's permission docs](https://code.claude.com/docs/en/permission-modes) say plan mode has Claude "research and propose changes without making them".
+Fewer than you might expect, going by the docs. Both sets of docs describe MCP servers, hooks, subagents and a plan mode. The [Gemini CLI plan mode page](https://geminicli.com/docs/cli/plan-mode/) calls it "a read-only environment", and [Claude Code's permission docs](https://code.claude.com/docs/en/permission-modes) say shell commands run during planning "can change your files", and `/plan` may open a sidebar instead, where Claude can edit if your current mode allows it.
 
 The differences we could source:
 
@@ -102,6 +102,6 @@ More options are in [Claude Code alternatives](/blog/claude-code-alternatives/) 
 
 ## Can you run both?
 
-Yes. They are separate programs with separate sign ins, so both can live on one machine. To run them side by side there is [Munder Difflin](https://harnessmd.com/download), free and open source: a desktop app that runs a team of coding agents such as Claude Code, Codex and Gemini CLI on your own computer. See [how to install and use Munder Difflin](/blog/how-to-install-and-use-munder-difflin/).
+Yes. They are separate programs with separate sign ins, so both can live on one machine. To run them side by side there is [Munder Difflin](https://harnessmd.com/download), free and open source: a desktop app that runs a team of AI agents for all kinds of knowledge work, coding included, on your own computer. In the app, Gemini CLI needs our Pro, Max or Teams plan. See [how to install and use Munder Difflin](/blog/how-to-install-and-use-munder-difflin/).
 
 <link rel="stylesheet" href="/blog/assets/media/gemini-cli-vs-claude-code/motion.css"><script defer src="/blog/assets/media/gemini-cli-vs-claude-code/motion.js"></script>

@@ -99,7 +99,7 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    { "@type": "Question", "name": "Can Munder Difflin run entirely on open source models?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. OpenCode, Crush, Qwen and Pi can all run open weight models, either on your own machine or through a provider with your own API key. You can put open models in every seat on the floor, including Michael's." } },
+    { "@type": "Question", "name": "Can Munder Difflin run entirely on open source models?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. OpenCode, Crush, Qwen and Pi can all run open weight models, either on your own machine or through a provider with your own API key. On our Free plan, Crush and Qwen start; OpenCode and Pi need our Pro, Max or Teams plan. You can put open models in every seat on the floor, including Michael's." } },
     { "@type": "Question", "name": "What is the difference between running local and using a provider?", "acceptedAnswer": { "@type": "Answer", "text": "Local means Ollama, LM Studio or vLLM runs the weights on your machine: private, no per token bill, and limited by your memory. A provider such as OpenRouter or Groq hosts the same open weights on its hardware and bills your own key per token, so you can reach models far too big for a laptop." } },
     { "@type": "Question", "name": "Which open model should I give the orchestrator?", "acceptedAnswer": { "@type": "Answer", "text": "A strong one, because Michael does the reasoning and the long context coordination. Locally that means gpt-oss 120B or Llama 3.3 70B on a machine with 64 to 96 GB of memory. Through a provider, DeepSeek V4 Flash or Kimi K2.6 on OpenRouter. Models of 8B and under make fine workers and thin orchestrators." } },
     { "@type": "Question", "name": "Does each engine need a different model name?", "acceptedAnswer": { "@type": "Answer", "text": "The model id stays the same and only the prefix changes. A local model is local/<tag> on OpenCode and ollama/<tag> on Crush and Pi, and a provider model carries the provider first, like openrouter/openai/gpt-oss-120b." } },
@@ -208,7 +208,7 @@ end to end.</strong> Two routes: <strong>fully local</strong> with Ollama, LM St
 token bill, limited by your memory), or a <strong>provider</strong> such as OpenRouter or Groq (their hardware,
 your key, much bigger models). Four engines do the wiring: <strong>OpenCode</strong>, <strong>Crush</strong> and
 <strong>Qwen</strong> take a local base URL in <strong>Settings → AI Engines</strong>, and <strong>Pi</strong> reads
-your own <code>~/.pi/agent/models.json</code>. Keys go in the same panel and are stored write only.</p></div>
+your own <code>~/.pi/agent/models.json</code>. On our Free plan, Crush and Qwen start; OpenCode and Pi need Pro, Max or Teams. Keys go in the same panel and are stored write only.</p></div>
         <p class="checked"><span class="dot" aria-hidden="true"></span>Updated <time datetime="2026-09-10">10 Sep 2026</time></p>
       </div>
     </div>
@@ -369,11 +369,11 @@ expose it, often <code>:8000/v1</code>.</p>
           <h2 id="how-do-you-run-a-model-fully-locally" tabindex="-1">How do you run a model fully locally? <a class="anchor" href="#how-do-you-run-a-model-fully-locally" aria-hidden="true">#</a></h2>
 <p>Pull a model, tell the engine where it lives, and pick it for an agent.</p>
 <p>Want a local model behind Claude Code itself? That route is covered in <a href="/blog/how-to-connect-ollama-to-claude-code/">how to connect Ollama to Claude Code</a>. Hosted models instead? See <a href="/blog/claude-code-router/">Claude Code Router</a>. A newer open weight model to watch is <a href="/blog/reflection-beam/">Reflection AI’s Beam</a>; its weights were not out when we checked on 6 Oct 2026.</p>
-<p><strong>1. Pull a model.</strong> With <a href="https://ollama.com">Ollama</a> installed, grab one sized to your memory:</p>
-<pre class="language-bash"><code class="language-bash">ollama pull gpt-oss:20b        <span class="token comment"># about 14 GB, fits a 16 GB Mac</span>
-ollama pull qwen3:30b-a3b      <span class="token comment"># about 19 GB, a fast generalist for 32 GB</span>
-ollama pull deepseek-r1:32b    <span class="token comment"># about 20 GB, strong reasoning for 32 GB</span>
-ollama serve                   <span class="token comment"># serves the OpenAI compatible API on port 11434</span></code></pre>
+<p><strong>1. Pull a model.</strong> With <a href="https://ollama.com">Ollama</a> installed, grab one sized to your memory. <code>gpt-oss:20b</code>, about 14 GB, fits a 16 GB Mac. For 32 GB, <code>qwen3:30b-a3b</code>, about 19 GB, is a fast generalist, and <code>deepseek-r1:32b</code>, about 20 GB, is strong at reasoning. The last line serves the OpenAI compatible API on port 11434:</p>
+<pre class="language-bash"><code class="language-bash">ollama pull gpt-oss:20b
+ollama pull qwen3:30b-a3b
+ollama pull deepseek-r1:32b
+ollama serve</code></pre>
 <p>LM Studio works the same way: load a model in the app and start its local server on port 1234.</p>
 <p><strong>2. Point the engine at it.</strong> For OpenCode, Crush or Qwen, open <strong>Settings → AI Engines</strong> and set that engine’s local base
 URL, for example <code>http://localhost:11434/v1</code>. Local servers need no key. For Pi, add the server to <code>~/.pi/agent/models.json</code>
@@ -585,7 +585,7 @@ and want the sizing walkthrough? Read the <a href="/blog/run-munder-difflin-on-a
         <section class="sec faq" aria-labelledby="faq">
           <p class="sec-n" aria-hidden="true" data-nosnippet><i>08</i><span>FAQ</span></p>
           <h2 id="faq">FAQ</h2>
-          <details open><summary>Can Munder Difflin run entirely on open source models?<span class="pm" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 2v10M2 7h10"/></svg></span></summary><p>Yes. OpenCode, Crush, Qwen and Pi can all run open weight models, either on your own machine or through a provider with your own API key. You can put open models in every seat on the floor, including Michael&#39;s.</p></details>
+          <details open><summary>Can Munder Difflin run entirely on open source models?<span class="pm" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 2v10M2 7h10"/></svg></span></summary><p>Yes. OpenCode, Crush, Qwen and Pi can all run open weight models, either on your own machine or through a provider with your own API key. On our Free plan, Crush and Qwen start; OpenCode and Pi need our Pro, Max or Teams plan. You can put open models in every seat on the floor, including Michael&#39;s.</p></details>
           <details><summary>What is the difference between running local and using a provider?<span class="pm" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 2v10M2 7h10"/></svg></span></summary><p>Local means Ollama, LM Studio or vLLM runs the weights on your machine: private, no per token bill, and limited by your memory. A provider such as OpenRouter or Groq hosts the same open weights on its hardware and bills your own key per token, so you can reach models far too big for a laptop.</p></details>
           <details><summary>Which open model should I give the orchestrator?<span class="pm" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 2v10M2 7h10"/></svg></span></summary><p>A strong one, because Michael does the reasoning and the long context coordination. Locally that means gpt-oss 120B or Llama 3.3 70B on a machine with 64 to 96 GB of memory. Through a provider, DeepSeek V4 Flash or Kimi K2.6 on OpenRouter. Models of 8B and under make fine workers and thin orchestrators.</p></details>
           <details><summary>Does each engine need a different model name?<span class="pm" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 2v10M2 7h10"/></svg></span></summary><p>The model id stays the same and only the prefix changes. A local model is local/&lt;tag&gt; on OpenCode and ollama/&lt;tag&gt; on Crush and Pi, and a provider model carries the provider first, like openrouter/openai/gpt-oss-120b.</p></details>
@@ -600,27 +600,27 @@ and want the sizing walkthrough? Read the <a href="/blog/run-munder-difflin-on-a
 <section class="wrap related" aria-labelledby="related-h">
   <h2 id="related-h">Keep reading in Guides</h2>
   <div class="rel-grid"><div class="pcard">
-  <div class="thumb" aria-hidden="true"><img src="/blog/assets/media/claude-for-legal/hero.png" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
+  <div class="thumb" aria-hidden="true"><img src="/blog/assets/media/agentic-ai-interview-questions/hero.png" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
   <div class="body">
-    <p class="meta"><span class="chip c-guides">Guides</span><time datetime="2026-12-28">28 Dec 2026</time></p>
-    <h3><a href="/blog/claude-for-legal/">Claude for Legal: How to Set It Up, What to Ask and What a Lawyer Must Check</a></h3>
-    <p>Claude for Legal, for small firms and in house teams: which plugin to add, which plan suits client files, three requests to copy, and what a lawyer must check.</p>
+    <p class="meta"><span class="chip c-guides">Guides</span><time datetime="2026-12-29">29 Dec 2026</time></p>
+    <h3><a href="/blog/agentic-ai-interview-questions/">AI Engineer Interview Questions: 7 to Ask, and 5 Practical Tests</a></h3>
+    <p>AI engineer interview questions for people who build and run AI agents: 7 to ask, what a good answer sounds like, and 5 short practical tests to copy.</p>
   </div>
 </div>
 <div class="pcard">
-  <div class="thumb" aria-hidden="true"><img src="/blog/assets/media/claude-frontend-design-skill/hero.png" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
+  <div class="thumb" aria-hidden="true"><img src="/blog/assets/media/ai-employee-or-ai-assistant/hero.png" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
   <div class="body">
-    <p class="meta"><span class="chip c-guides">Guides</span><time datetime="2026-12-28">28 Dec 2026</time></p>
-    <h3><a href="/blog/claude-frontend-design-skill/">Claude Frontend Design Skill: What It Does and How to Steer It</a></h3>
-    <p>The Claude frontend design skill: how to install it today, what its instructions tell Claude to do, a brand rules block to copy, and how others differ.</p>
+    <p class="meta"><span class="chip c-guides">Guides</span><time datetime="2026-12-29">29 Dec 2026</time></p>
+    <h3><a href="/blog/ai-employee-or-ai-assistant/">AI Employee or AI Assistant? A Five Question Test and a Role Card</a></h3>
+    <p>Do you need an AI employee, an AI assistant or an AI team? A five question test for founders, a role card to copy, and what three makers ask you to approve.</p>
   </div>
 </div>
 <div class="pcard">
-  <div class="thumb" aria-hidden="true"><img src="/blog/assets/media/muse-glimmer-1-5/hero.png" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
+  <div class="thumb" aria-hidden="true"><img src="/blog/assets/media/best-claude-skills/hero.png" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
   <div class="body">
-    <p class="meta"><span class="chip c-guides">Guides</span><time datetime="2026-12-28">28 Dec 2026</time></p>
-    <h3><a href="/blog/muse-glimmer-1-5/">Muse Glimmer 1.5: Will It Run on Your Computer, and for What?</a></h3>
-    <p>Muse Glimmer 1.5 on your own computer: the memory it needs, which build to pick, Meta&#39;s install steps, the licence, and which jobs to give it.</p>
+    <p class="meta"><span class="chip c-guides">Guides</span><time datetime="2026-12-29">29 Dec 2026</time></p>
+    <h3><a href="/blog/best-claude-skills/">Best Claude Skills by Job, and a 15 Minute Test for Each</a></h3>
+    <p>The best Claude skills by job: Word, slides, spreadsheets, web pages, video and research, with maker and licence, plus a blind test and a prompt to copy.</p>
   </div>
 </div>
 

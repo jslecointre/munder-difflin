@@ -100,7 +100,7 @@
     { "@type": "Question", "name": "What is the easiest way to build an agent swarm?", "acceptedAnswer": { "@type": "Answer", "text": "Start with a coordinator that calls workers as tools. Give each worker a narrow job. Add a handoff only if a specialist should take over." } },
     { "@type": "Question", "name": "Is OpenAI Swarm still maintained?", "acceptedAnswer": { "@type": "Answer", "text": "No. Its own README calls it experimental and educational and says it has been replaced by the OpenAI Agents SDK. New projects should use the Agents SDK, which has handoffs, agents as tools, guardrails and sessions." } },
     { "@type": "Question", "name": "Are SequentialAgent and ParallelAgent deprecated in Google ADK?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Google ADK for Python 2.17.1 marks both as deprecated in favour of Workflow. They are still available in that version." } },
-    { "@type": "Question", "name": "Can one agent swarm use Claude, GPT and Gemini together?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. In Munder Difflin you pick an engine for each agent, so one office can run Claude Code, Codex, Gemini CLI and a local model side by side." } },
+    { "@type": "Question", "name": "Can one agent swarm use Claude, GPT and Gemini together?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. In Munder Difflin you pick an engine for each agent, so one office can run Claude Code, Codex, Antigravity (Gemini) and a local model side by side." } },
     { "@type": "Question", "name": "How much more does a swarm cost than one agent?", "acceptedAnswer": { "@type": "Answer", "text": "Anthropic measured about 15 times the tokens of a chat for its multi agent research system, against about 4 times for a single agent. Cap spend per run or per agent before you scale up." } }
     
   ]
@@ -381,7 +381,7 @@ workflow <span class="token operator">=</span> Workflow<span class="token punctu
           <h2 id="can-one-agent-swarm-use-more-than-one-provider" tabindex="-1">Can one agent swarm use more than one provider? <a class="anchor" href="#can-one-agent-swarm-use-more-than-one-provider" aria-hidden="true">#</a></h2>
 <p>Yes. Cursor built SQLite compatible databases in Rust. In July 2026, costs for its new harness ranged from $1,339 for an Opus 4.8 planner with Composer 2.5 workers to $10,565 for GPT-5.5 alone. Both passed the full sqllogictest suite.</p>
 <figure class="mg" data-scene="cost"><img src="/blog/assets/media/how-to-build-an-agent-swarm/cost.png" width="1600" height="960" loading="lazy" decoding="async" alt="Two price tags compare Cursor’s mixed model run at $1,339 with the single model configuration at $10,565."><figcaption>Both configurations passed sqllogictest in Cursor’s July 2026 study.</figcaption></figure>
-<p>A framework can route requests to different models. In Munder Difflin, pick an engine for each desk. Claude Code, Codex, Gemini CLI and OpenCode with a local model can share an office. Michael, the orchestrator, routes jobs through a board and mailboxes.</p>
+<p>A framework can route requests to different models. In Munder Difflin, pick an engine for each desk. Claude Code, Codex, Antigravity and Crush with a local model can share an office. Michael, the orchestrator, routes jobs through a board and mailboxes.</p>
 <p>In October 2026 <a href="/blog/ai-agent-use-cases-our-office/">our research scout</a> ran on Antigravity while other agents ran on Claude Code. The scout supplied links for the writer to work from.</p>
 <figure class="mg" data-scene="office"><img src="/blog/assets/media/how-to-build-an-agent-swarm/office.png" width="1600" height="960" loading="lazy" decoding="async" alt="Three desks use Claude Code, Codex and Gemini CLI to plan a job, write a draft and check it."><figcaption>One possible office. Each desk has its own engine and the draft travels by mailbox.</figcaption></figure>
 <p>For a mixed swarm, start with one draft and give each desk a clear assignment.</p>
@@ -400,7 +400,7 @@ workflow <span class="token operator">=</span> Workflow<span class="token punctu
           <details open><summary>What is the easiest way to build an agent swarm?<span class="pm" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 2v10M2 7h10"/></svg></span></summary><p>Start with a coordinator that calls workers as tools. Give each worker a narrow job. Add a handoff only if a specialist should take over.</p></details>
           <details><summary>Is OpenAI Swarm still maintained?<span class="pm" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 2v10M2 7h10"/></svg></span></summary><p>No. Its own README calls it experimental and educational and says it has been replaced by the OpenAI Agents SDK. New projects should use the Agents SDK, which has handoffs, agents as tools, guardrails and sessions.</p></details>
           <details><summary>Are SequentialAgent and ParallelAgent deprecated in Google ADK?<span class="pm" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 2v10M2 7h10"/></svg></span></summary><p>Yes. Google ADK for Python 2.17.1 marks both as deprecated in favour of Workflow. They are still available in that version.</p></details>
-          <details><summary>Can one agent swarm use Claude, GPT and Gemini together?<span class="pm" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 2v10M2 7h10"/></svg></span></summary><p>Yes. In Munder Difflin you pick an engine for each agent, so one office can run Claude Code, Codex, Gemini CLI and a local model side by side.</p></details>
+          <details><summary>Can one agent swarm use Claude, GPT and Gemini together?<span class="pm" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 2v10M2 7h10"/></svg></span></summary><p>Yes. In Munder Difflin you pick an engine for each agent, so one office can run Claude Code, Codex, Antigravity (Gemini) and a local model side by side.</p></details>
           <details><summary>How much more does a swarm cost than one agent?<span class="pm" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 2v10M2 7h10"/></svg></span></summary><p>Anthropic measured about 15 times the tokens of a chat for its multi agent research system, against about 4 times for a single agent. Cap spend per run or per agent before you scale up.</p></details>
         </section>
         <section class="sec sources" aria-labelledby="sources">
@@ -425,27 +425,27 @@ workflow <span class="token operator">=</span> Workflow<span class="token punctu
 <section class="wrap related" aria-labelledby="related-h">
   <h2 id="related-h">Keep reading in Guides</h2>
   <div class="rel-grid"><div class="pcard">
-  <div class="thumb" aria-hidden="true"><img src="/blog/assets/media/claude-for-legal/hero.png" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
+  <div class="thumb" aria-hidden="true"><img src="/blog/assets/media/agentic-ai-interview-questions/hero.png" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
   <div class="body">
-    <p class="meta"><span class="chip c-guides">Guides</span><time datetime="2026-12-28">28 Dec 2026</time></p>
-    <h3><a href="/blog/claude-for-legal/">Claude for Legal: How to Set It Up, What to Ask and What a Lawyer Must Check</a></h3>
-    <p>Claude for Legal, for small firms and in house teams: which plugin to add, which plan suits client files, three requests to copy, and what a lawyer must check.</p>
+    <p class="meta"><span class="chip c-guides">Guides</span><time datetime="2026-12-29">29 Dec 2026</time></p>
+    <h3><a href="/blog/agentic-ai-interview-questions/">AI Engineer Interview Questions: 7 to Ask, and 5 Practical Tests</a></h3>
+    <p>AI engineer interview questions for people who build and run AI agents: 7 to ask, what a good answer sounds like, and 5 short practical tests to copy.</p>
   </div>
 </div>
 <div class="pcard">
-  <div class="thumb" aria-hidden="true"><img src="/blog/assets/media/claude-frontend-design-skill/hero.png" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
+  <div class="thumb" aria-hidden="true"><img src="/blog/assets/media/ai-employee-or-ai-assistant/hero.png" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
   <div class="body">
-    <p class="meta"><span class="chip c-guides">Guides</span><time datetime="2026-12-28">28 Dec 2026</time></p>
-    <h3><a href="/blog/claude-frontend-design-skill/">Claude Frontend Design Skill: What It Does and How to Steer It</a></h3>
-    <p>The Claude frontend design skill: how to install it today, what its instructions tell Claude to do, a brand rules block to copy, and how others differ.</p>
+    <p class="meta"><span class="chip c-guides">Guides</span><time datetime="2026-12-29">29 Dec 2026</time></p>
+    <h3><a href="/blog/ai-employee-or-ai-assistant/">AI Employee or AI Assistant? A Five Question Test and a Role Card</a></h3>
+    <p>Do you need an AI employee, an AI assistant or an AI team? A five question test for founders, a role card to copy, and what three makers ask you to approve.</p>
   </div>
 </div>
 <div class="pcard">
-  <div class="thumb" aria-hidden="true"><img src="/blog/assets/media/muse-glimmer-1-5/hero.png" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
+  <div class="thumb" aria-hidden="true"><img src="/blog/assets/media/best-claude-skills/hero.png" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
   <div class="body">
-    <p class="meta"><span class="chip c-guides">Guides</span><time datetime="2026-12-28">28 Dec 2026</time></p>
-    <h3><a href="/blog/muse-glimmer-1-5/">Muse Glimmer 1.5: Will It Run on Your Computer, and for What?</a></h3>
-    <p>Muse Glimmer 1.5 on your own computer: the memory it needs, which build to pick, Meta&#39;s install steps, the licence, and which jobs to give it.</p>
+    <p class="meta"><span class="chip c-guides">Guides</span><time datetime="2026-12-29">29 Dec 2026</time></p>
+    <h3><a href="/blog/best-claude-skills/">Best Claude Skills by Job, and a 15 Minute Test for Each</a></h3>
+    <p>The best Claude skills by job: Word, slides, spreadsheets, web pages, video and research, with maker and licence, plus a blind test and a prompt to copy.</p>
   </div>
 </div>
 

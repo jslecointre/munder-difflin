@@ -41,7 +41,7 @@ Google's launch post is dated 10 Dec 2026, and its [Hacker News thread](https://
 
 It is the batch half of a pair of new Google speech to text models. Google's [launch post](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/) says Gemini Transcribe 1 is "Built for batch transcription on audio up to 8 hours long, offering word-level timestamps and recognition of up to 8 speakers on recordings under 15 minutes."
 
-Gemini Transcribe Live 1 is the streaming half: "Built for real-time streaming cascaded voice agents and live phone calls (8kHz telephony)". Google says these are "our first Gemini Audio models to use a new naming system". Google calls Gemini 3.5 Transcribe Live and Gemini 3.5 Transcribe their predecessors.
+Gemini Transcribe Live 1 is the streaming half: "Built for real-time streaming cascaded voice agents and live phone calls (8kHz telephony)". Google says these are "our first Gemini Audio models to use a new naming system". Google calls Gemini 3.5 Transcribe Live and Gemini 3.5 Transcribe their predecessors. For a voice model that talks back, see [is NVIDIA PersonaPlex free for business calls](/blog/is-nvidia-personaplex-free/).
 
 <figure class="mg" data-scene="tape"><img src="/blog/assets/media/gemini-transcribe-1/tape.png" width="1600" height="1200" loading="lazy" decoding="async" alt="Animation. On a white background, a sky blue cassette tape spins its two yellow reels, and a long soft white paper strip feeds out of it with lines of text. Three lilac tabs pop up along the strip reading 8 hours, 8 speakers and 93 languages. Tapping the cassette spins the reels again and the strip feeds out once more."><figcaption>Gemini Transcribe 1 limits: 8 hours, 8 speakers, 93 languages, from Google's launch post of 10 Dec 2026.</figcaption></figure>
 
@@ -83,7 +83,7 @@ Call `gemini-transcribe-1` for a recorded file, or `gemini-transcribe-live-1` ov
 
 Our view: use Gemini Transcribe 1 in VERBATIM mode when you need timestamps or speaker labels, and SMART mode for notes you will read, since the two do not mix.
 
-For Google's live voice model, see [Gemini 4 Live: Price, API and Where to Use It (Dec 2026)](/blog/gemini-4-live/). For a free tool that runs on your own computer, see [Buzz: free, offline Whisper transcription for a long recording](/blog/buzz-whisper-transcription/). To try a small model in your browser, see [what TinyASR is](/blog/what-is-tinyasr/). Gemini CLI is one of the engines you can run in Munder Difflin; [download it here](https://harnessmd.com/download?src=gemini-transcribe-1&cta=end).
+For Google's live voice model, see [Gemini 4 Live: Price, API and Where to Use It (Dec 2026)](/blog/gemini-4-live/). For a free tool that runs on your own computer, see [Buzz: free, offline Whisper transcription for a long recording](/blog/buzz-whisper-transcription/). To try a small model in your browser, see [what TinyASR is](/blog/what-is-tinyasr/). Gemini CLI is one of the engines you can run in Munder Difflin on our Pro, Max and Teams plans; [download it here](https://harnessmd.com/download?src=gemini-transcribe-1&cta=end).
 
 ## Sources
 

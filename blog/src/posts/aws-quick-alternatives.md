@@ -54,7 +54,7 @@ Microsoft's [docs](https://learn.microsoft.com/en-us/copilot/plan/copilot-overvi
 
 ### 2. Munder Difflin
 
-[Munder Difflin](https://harnessmd.com/download) runs a team of AI agents on your own computer. Its [README](https://github.com/HarnessMD/munder-difflin), read 30 Nov 2026, says you "hand them work in plain words: research, writing, analysis, planning, support, operations, and code too." Agents run on engines such as Claude Code, Codex and Gemini CLI, take MCP servers, skills and plugins, and connect through Slack and webhooks. The Cloud Office keeps agents working in the cloud, always on, with your computer off.
+[Munder Difflin](https://harnessmd.com/download) runs a team of AI agents on your own computer. Its [README](https://github.com/HarnessMD/munder-difflin), read 30 Nov 2026, says you "hand them work in plain words: research, writing, analysis, planning, support, operations, and code too." Agents run on engines such as Claude Code and Codex, take MCP servers, skills and plugins, and connect through Slack and webhooks. Its paid Cloud Office keeps agents working in the cloud, always on, with your computer off.
 
 ### 3. Gemini in Google Workspace
 
@@ -62,7 +62,7 @@ Google's [AI page](https://workspace.google.com/solutions/ai/) promises "Gemini 
 
 ### 4. ChatGPT Business
 
-OpenAI's [pricing page](https://chatgpt.com/pricing/) names the plan ChatGPT Business. OpenAI's [pricing docs](https://learn.chatgpt.com/docs/pricing) say Business gives "Access ChatGPT and Codex across desktop and mobile apps". Price: $20 per user a month for two or more users billed annually, or $25 per user per month billed monthly (30 Nov 2026).
+OpenAI's [pricing page](https://chatgpt.com/pricing/) names the plan ChatGPT Business. OpenAI's [pricing docs](https://learn.chatgpt.com/docs/pricing) say Business gives "Access ChatGPT and Codex across desktop and mobile apps". Price: $20 per user a month billed annually, or $25 per user per month billed monthly (30 Nov 2026).
 
 ### 5. Notion AI
 

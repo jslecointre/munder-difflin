@@ -64,13 +64,10 @@ The model table on Meta's Muse Code page listed muse-spark-1.3 with a 1M context
 
 Claude Code runs on more surfaces, by each vendor's own list. Claude Code's overview names the terminal, IDE extensions for VS Code and JetBrains, a desktop app and the web at claude.ai/code. Meta's page offers "Muse Code in your CLI" and says "Available for MacOS and Windows."
 
-The terminal installs are near twins, down to the pipe into bash:
+The terminal installs are near twins, down to the pipe into bash. The first line is Muse Code's, from Meta's Muse Code page. The second is Claude Code's on macOS, Linux and WSL, from Anthropic's overview:
 
 ```bash
-# Muse Code, from Meta's Muse Code page
 curl -fsSL https://dev.meta.ai/install.sh | bash
-
-# Claude Code on macOS, Linux and WSL, from Anthropic's overview
 curl -fsSL https://claude.ai/install.sh | bash
 ```
 
@@ -91,6 +88,6 @@ We think the models matter more than the agents here, so try both on a real task
 
 ## Can you use both?
 
-Yes. They are separate installs with separate sign-ins, and both vendors list MacOS and Windows. [Munder Difflin](https://harnessmd.com/download) is free and open source: a desktop app that runs a team of coding agents such as Claude Code, Codex and Gemini CLI on your own computer. Muse Code is not on its list of supported agents, so run Muse Code in its own terminal. Start with [how to install and use Munder Difflin](/blog/how-to-install-and-use-munder-difflin/).
+Yes. They are separate installs with separate sign-ins, and both vendors list MacOS and Windows. [Munder Difflin](https://harnessmd.com/download) is free and open source: a desktop app that runs a team of AI agents for all kinds of knowledge work, coding included, on your own computer. Its engines include Claude Code but not Muse Code, so run Muse Code in its own terminal. Start with [how to install and use Munder Difflin](/blog/how-to-install-and-use-munder-difflin/).
 
 <link rel="stylesheet" href="/blog/assets/media/muse-code-vs-claude-code/motion.css"><script defer src="/blog/assets/media/muse-code-vs-claude-code/motion.js"></script>

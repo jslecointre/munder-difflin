@@ -12,7 +12,7 @@ faq:
   - q: "Which Ollama model is best for coding?"
     a: "The best one that fits your memory with room for context. On Ollama's library pages on 15 Sep 2026, devstral-small-2 (15GB), qwen3.8:27b (18GB) and qwen3-coder:30b (19GB) all list tool calling and by our estimate suit a 32GB machine, while qwen3.5 (6.6GB) suits 16GB. Skip codellama, qwen2.5-coder and Llama 3.x for agent work, because Ollama's own launcher warns against them."
   - q: "Does Ollama send my code to the internet?"
-    a: "Not when the model is local. Ollama's FAQ says it does not see your prompts or data when you run locally, while cloud models, tags such as qwen3.5:cloud or gpt-oss:120b-cloud, are processed on Ollama's servers. To rule the cloud out, set OLLAMA_NO_CLOUD=1 and restart Ollama."
+    a: "Not when the model is local. Ollama's FAQ says it does not see your prompts or data when you run locally, while cloud models, tags such as qwen3.5:cloud or gpt-oss:120b-cloud, are processed on Ollama's servers. To rule the cloud out, switch off Cloud in the settings of Ollama's Mac or Windows app. If Ollama runs as a Linux service, set OLLAMA_NO_CLOUD=1 for that service, as Ollama's FAQ shows, and restart it."
   - q: "Does Ollama need a GPU?"
     a: "No, but coding agents slow down badly once the model spills onto the CPU. Ollama can run a model on the CPU, and on Apple Silicon Macs it uses the GPU through Metal. Its context length docs say to avoid offloading onto the CPU for best performance, so for agent work the whole model should fit in GPU or unified memory."
   - q: "Is Ollama free for coding?"
@@ -23,7 +23,7 @@ Ollama is good for coding on scoped, private work if you pull a recent tool call
 
 If you run models with llama.cpp instead, our page on [llama.cpp 1.0](/blog/llama-cpp-1-0/) covers what changed on 13 Nov 2026.
 
-You can pick, size and wire local models by hand, or use [Munder Difflin](https://harnessmd.com/download), free and open source: a desktop app that runs a team of AI agents for all kinds of knowledge work, coding included, on your own computer, each agent on its own engine and model. As of 0.5.2, its Add agent screen offers eight local Ollama models for OpenCode, Crush and Pi agents, each tooltip showing a rough memory figure and the `ollama pull` command, while Claude Code agents stay on your Claude login. It will not pull the model or set Ollama's context for you; the [install guide](/blog/how-to-install-and-use-munder-difflin/) covers the rest of setup.
+You can pick, size and wire local models by hand, or use [Munder Difflin](https://harnessmd.com/download), free and open source: a desktop app that runs a team of AI agents for all kinds of knowledge work, coding included, on your own computer, each agent on its own engine and model. As of 0.5.2, its Add agent screen offers eight local Ollama models for OpenCode, Crush and Pi agents (only Crush starts on Free), each tooltip showing a rough memory figure and the `ollama pull` command, while Claude Code agents stay on your Claude login. It will not pull the model or set Ollama's context for you; the [install guide](/blog/how-to-install-and-use-munder-difflin/) covers the rest of setup.
 
 ## Can Ollama write code?
 
@@ -84,7 +84,7 @@ In our judgement, local models hold up on the short loop: explain this function,
 
 When the task is small or the code cannot leave your machine. By use case:
 
-* **Private or offline code:** yes. Use local tags, and set `OLLAMA_NO_CLOUD=1` to switch off cloud features.
+* **Private or offline code:** yes. Use local tags, and switch off **Cloud** in the settings of Ollama's Mac or Windows app. If Ollama runs as a Linux service, set `OLLAMA_NO_CLOUD=1` for that service, as the FAQ shows, and restart it.
 * **Tests, explanations and single file edits on 32GB:** likely, with a 24B to 30B coding model and a 64K window. Check `ollama ps`, and if it offloads to the CPU, pick a smaller model rather than cutting the window below 64K.
 * **A 16GB laptop:** fine for questions and small edits, cramped for agents.
 * **Long agent jobs across a repo:** use a hosted model through Claude Code, or an Ollama cloud model if your code may leave the machine.

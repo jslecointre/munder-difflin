@@ -244,7 +244,7 @@
         </div>
 
         <p>OpenCode is an open source AI coding agent made by Anomaly, the company behind the SST framework, released under the MIT licence. It reads your repo, edits files and runs commands from your terminal, a desktop app or your IDE, using any of 75+ model providers, local models included. Checked on <a href="http://opencode.ai">opencode.ai</a> and GitHub on 29 Sep 2026.</p>
-<p><a href="https://harnessmd.com/download">Munder Difflin</a> is free and open source: a desktop app that runs a team of AI agents for all kinds of knowledge work, coding included, on your own computer. It can run OpenCode agents next to Claude Code and Codex; the <a href="/blog/how-to-install-and-use-munder-difflin/">install guide</a> covers setup.</p>
+<p><a href="https://harnessmd.com/download">Munder Difflin</a> is free and open source: a desktop app that runs a team of AI agents for all kinds of knowledge work, coding included, on your own computer. It runs OpenCode on our Pro, Max and Teams plans; the <a href="/blog/how-to-install-and-use-munder-difflin/">install guide</a> covers setup.</p>
 
         <section class="sec" aria-labelledby="what-is-opencode">
           <p class="sec-n" aria-hidden="true" data-nosnippet><i>01</i></p>
@@ -440,7 +440,7 @@ It prints `Hello, Scranton`.
 </table>
 </div>
 <p><strong>Pick OpenCode if</strong> you want to switch models per task, run local models, or reuse a Copilot or ChatGPT subscription.</p>
-<p><strong>Pick Munder Difflin if</strong> you’d rather not choose: it runs all three side by side, each agent a real CLI in its own terminal.</p>
+<p><strong>Pick Munder Difflin if</strong> you’d rather not choose: it runs all three side by side on our Pro, Max and Teams plans.</p>
 <p><strong>Pick Claude Code if</strong> you’re on a Claude plan and want Anthropic’s agent. Anthropic’s gateway docs say it doesn’t support routing Claude Code to non Claude models.</p>
 <p><strong>Pick Codex CLI if</strong> you pay for ChatGPT and want OpenAI’s agent with an open source client.</p>
 <p>Our <a href="/blog/codex-cli-vs-claude-code/">Codex CLI vs Claude Code</a> comparison goes further on those two, and <a href="/blog/best-ai-coding-agents/">best AI coding agents</a> covers the wider field. For the two tool version with prices, see <a href="/blog/opencode-vs-claude-code/">OpenCode vs Claude Code</a>.</p>
@@ -450,7 +450,7 @@ It prints `Hello, Scranton`.
         <section class="sec" aria-labelledby="does-munder-difflin-run-opencode">
           <p class="sec-n" aria-hidden="true" data-nosnippet><i>08</i></p>
           <h2 id="does-munder-difflin-run-opencode" tabindex="-1">Does Munder Difflin run OpenCode? <a class="anchor" href="#does-munder-difflin-run-opencode" aria-hidden="true">#</a></h2>
-<p>Yes. In Munder Difflin 0.5.3, <code>src/shared/agentProvider.ts</code> lists OpenCode as an engine, with a comment naming anomalyco/opencode and ruling out the archived Go project. It starts the normal <code>opencode</code> interface in the agent’s terminal and passes the brief with <code>--prompt</code>.</p>
+<p>Yes, except on Free. In Munder Difflin 0.5.3, <code>src/shared/agentProvider.ts</code> lists OpenCode as an engine, with a comment naming anomalyco/opencode and ruling out the archived Go project. It starts the normal <code>opencode</code> interface in the agent’s terminal and passes the brief with <code>--prompt</code>.</p>
 <p>It picks no model for you. <code>--model provider/model</code> goes on the command only when you choose one, so otherwise OpenCode uses whatever you configured. If <code>opencode</code> is missing, the app installs it in that terminal, then relaunches the agent. Each agent gets an <code>OPENCODE_CONFIG_CONTENT</code> value that turns auto update off, and edit, bash and webfetch are set to allow only when the floor’s Auto Mode is on.</p>
 <p>One limit: the code does not resume an OpenCode session after a respawn, it starts a fresh one. To run OpenCode on local models inside the app, see <a href="/blog/run-munder-difflin-on-open-models/">run Munder Difflin on open models</a>.</p>
 
@@ -473,27 +473,27 @@ It prints `Hello, Scranton`.
 <section class="wrap related" aria-labelledby="related-h">
   <h2 id="related-h">Keep reading in Concepts</h2>
   <div class="rel-grid"><div class="pcard">
+  <div class="thumb" aria-hidden="true"><img src="/blog/assets/media/agentic-payments/hero.png" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <p class="meta"><span class="chip c-concepts">Concepts</span><time datetime="2026-12-29">29 Dec 2026</time></p>
+    <h3><a href="/blog/agentic-payments/">Agentic Payments: What an AI Agent Can Buy, and What You Approve</a></h3>
+    <p>Agentic payments for small businesses: what Claude Duet, Google and Razorpay let an agent buy today, ChatGPT Wallet&#39;s status, who approves, and a safe setup.</p>
+  </div>
+</div>
+<div class="pcard">
+  <div class="thumb" aria-hidden="true"><img src="/blog/assets/media/is-claude-opus-5-6-free/hero.png" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <p class="meta"><span class="chip c-concepts">Concepts</span><time datetime="2026-12-29">29 Dec 2026</time></p>
+    <h3><a href="/blog/is-claude-opus-5-6-free/">Is Claude Opus 5.6 Free? No, and Here Is What Each Way In Costs</a></h3>
+    <p>Is Claude Opus 5.6 free? Not on Claude&#39;s Free plan. The real free routes, what Pro, the API and other apps charge, and three questions to choose.</p>
+  </div>
+</div>
+<div class="pcard">
   <div class="thumb" aria-hidden="true"><img src="/blog/assets/media/what-is-jev/hero.png" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
   <div class="body">
     <p class="meta"><span class="chip c-concepts">Concepts</span><time datetime="2026-12-28">28 Dec 2026</time></p>
     <h3><a href="/blog/what-is-jev/">What Is Jev? TypeSafe AI&#39;s Model That Picks and Scores Instead of Writing</a></h3>
     <p>What is Jev? TypeSafe AI&#39;s model returns a choice, a score or a probability, not text. The API call, the price before and after 31 Dec 2026, and the limits.</p>
-  </div>
-</div>
-<div class="pcard">
-  <div class="thumb" aria-hidden="true"><img src="/blog/assets/media/what-is-tinyasr/hero.png" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
-  <div class="body">
-    <p class="meta"><span class="chip c-concepts">Concepts</span><time datetime="2026-12-28">28 Dec 2026</time></p>
-    <h3><a href="/blog/what-is-tinyasr/">What Is TinyASR? Telegram&#39;s Speech to Text Model That Runs on Your Device</a></h3>
-    <p>TinyASR is Telegram&#39;s free speech to text model: packs of about 34 MB, 75 languages, on your own device. How to try it, where it wins and where it loses.</p>
-  </div>
-</div>
-<div class="pcard">
-  <div class="thumb" aria-hidden="true"><img src="/blog/assets/media/what-is-webmcp/hero.png" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
-  <div class="body">
-    <p class="meta"><span class="chip c-concepts">Concepts</span><time datetime="2026-12-28">28 Dec 2026</time></p>
-    <h3><a href="/blog/what-is-webmcp/">What Is WebMCP, and Should Your Shop Add It Now?</a></h3>
-    <p>What is WebMCP? A proposed way for a website to give AI agents named tools. Its status in Chrome, what it means for a shop, and 3 questions for your developer.</p>
   </div>
 </div>
 
