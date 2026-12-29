@@ -832,7 +832,9 @@
     "telemetryNote": "en direct depuis l'OpenTelemetry de chaque agent · les limites de tokens par période se règlent dans l'onglet Budget et disjoncteur de l'orchestrateur",
     "deliveryResumeAria": "Reprendre la distribution automatique pour tout l'étage",
     "deliveryHoldAria": "Suspendre la distribution automatique pour tout l'étage",
-    "openIdeAria": "Ouvrir l'IDE"
+    "openIdeAria": "Ouvrir l'IDE",
+    "usageUnknown": "consommation non disponible",
+    "usageUnknownTitle": "{{label}} ne transmet pas encore sa consommation à l'application, une limite de tokens ne l'arrête donc pas."
   },
   "addAgent": {
     "title": "AJOUTER UN AGENT",
@@ -1003,7 +1005,8 @@
       "antigravity": "Antigravity (Google Gemini)",
       "qwen": "Qwen : exécute un modèle Qwen local sur votre ordinateur",
       "gemini": "Gemini CLI (Google Gemini)",
-      "cursor": "Cursor Agent CLI : utilise vos crédits Cursor (Luna, Composer, …)"
+      "cursor": "Cursor Agent CLI : utilise vos crédits Cursor (Luna, Composer, …)",
+      "bob": "IBM Bob : utilise votre compte IBM Bob"
     },
     "home": {
       "descPlain": "Créez un nouveau dossier vide qui servira de base à l'app. Tout ce que l'app retient (ses propres paramètres et la mémoire de vos agents) y est stocké. Un dossier comme ~/HarnessAgents convient bien. Nous le créerons pour vous s'il n'existe pas.",
@@ -1023,7 +1026,9 @@
       "workersOnly": "INTÉRIMAIRES UNIQUEMENT",
       "workersOnlyHint": "Ne sait pas encore traiter le courrier de la hive, il ne peut donc pas faire tourner votre clone. Reste disponible pour embaucher des intérimaires.",
       "model": "Modèle",
-      "modelNote": "Ceci ne définit que le moteur de {{godName}}. Vous pourrez utiliser d'autres fournisseurs par agent plus tard."
+      "modelNote": "Ceci ne définit que le moteur de {{godName}}. Vous pourrez utiliser d'autres fournisseurs par agent plus tard.",
+      "teamOnly": "ÉQUIPE UNIQUEMENT",
+      "teamOnlyHint": "Ne peut pas encore faire tourner votre clone. Vous pouvez l'embaucher dans votre équipe."
     },
     "repos": {
       "descPlain": "Ajoutez vos projets. Un projet, c'est simplement un dossier : il peut contenir du code, des documents, des notes ou tout fichier sur lequel vos agents doivent travailler. Vous pouvez créer un tout nouveau dossier ou en choisir un existant, et en ajouter d'autres à tout moment.",

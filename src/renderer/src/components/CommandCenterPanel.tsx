@@ -784,7 +784,10 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
                   background: 'var(--cth-paper-200)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)', color: 'var(--cth-ink-700)'
                 }}>{lastTool[a.id]}</span>
               )}
-              <span style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-900)', textAlign: 'right', flexShrink: 0 }}>{fmtTokens(tokens)} {t('costHud.tok')}</span>
+              <span style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-900)', textAlign: 'right', flexShrink: 0 }}
+                title={agentPreset.usageUnknown ? t('commandCenter.usageUnknownTitle', { label: agentPreset.label }) : undefined}>
+                {agentPreset.usageUnknown ? t('commandCenter.usageUnknown') : `${fmtTokens(tokens)} ${t('costHud.tok')}`}
+              </span>
               {/* Against the agent's own cap, when it has one: work tokens, as the breaker counts them. */}
               {capPct !== null && (
                 <>

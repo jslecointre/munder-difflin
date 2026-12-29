@@ -87,7 +87,7 @@ export const LOGIN_HOSTS: Record<AgentProvider, readonly string[]> = {
   pi: ['claude.ai', 'auth.openai.com', 'github.com', 'accounts.google.com'],
   copilot: ['github.com'],
   cursor: ['cursor.com', 'authenticator.cursor.sh'],
-  bob: [], // its sign in addresses are not read from a signed out run yet, so none is vouched for
+  bob: [], // one path of bob.ibm.com, below
   custom: []
 };
 /** Hosts matched as THEMSELVES ONLY, never a subdomain, and only under ONE
@@ -97,7 +97,8 @@ export const LOGIN_HOSTS: Record<AgentProvider, readonly string[]> = {
  *  its sign in pages: the host itself, and a path that begins with `path`. */
 export interface ExactLoginHost { host: string; path: string }
 export const LOGIN_HOSTS_EXACT: Partial<Record<AgentProvider, readonly ExactLoginHost[]>> = {
-  claude: [{ host: 'claude.com', path: '/cai/oauth/' }]
+  claude: [{ host: 'claude.com', path: '/cai/oauth/' }],
+  bob: [{ host: 'bob.ibm.com', path: '/login' }]
 };
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
@@ -280,6 +281,13 @@ const RECIPES: Partial<Record<AgentProvider, Recipe>> = {
     const u = lastUrl(t);
     if (u && /opencode\.ai|console\.anthropic\.com|claude\.ai/.test(u)) { const code = lastCode(t); return code ? { kind: 'device-code', url: u, code, line: contextLine(t) } : { kind: 'browser', url: u, line: contextLine(t) }; }
     return null;
+  },
+  // bob 2.2.0 opens the browser itself. Only when it can't does it print the link, after a sentence in the
+  // person's language ("Open the URL below in your browser to sign in:"), broken into rows by its screen. Read
+  // from its code, not from a transcript.
+  bob: (t) => {
+    const u = wrappedUrl(t, /https:\/\/bob\.ibm\.com\/login/);
+    return u ? { kind: 'browser', url: u, line: contextLine(t) } : null;
   },
   // claude: opens the browser, then "Paste code here if prompted" and waits for the code the site shows (documented; transcript to capture).
   claude: (t) => {

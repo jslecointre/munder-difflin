@@ -7845,7 +7845,7 @@ interface WorkerSnapshot {
   spawnedAt: number;
   ageMs: number;
   idleMs: number | null;        // null = PTY already gone
-  tokensUsed: number;
+  tokensUsed: number | null;    // null = its engine doesn't say (preset.usageUnknown)
   tokenCap: number | null;      // effective cap (per-request or config default); null = unlimited
   hasSlack: boolean;
   releasing: boolean;
@@ -7879,7 +7879,7 @@ ipcMain.handle('workers:list', (): { live: WorkerSnapshot[]; preserved: Preserve
       spawnedAt: rec.spawnedAt,
       ageMs: Math.max(0, now - rec.spawnedAt),
       idleMs: idle === undefined ? null : idle,
-      tokensUsed: workerTokensUsed(rec.workerId),
+      tokensUsed: providerPreset(hive.registry().agents[rec.workerId]?.provider ?? 'custom').usageUnknown ? null : workerTokensUsed(rec.workerId),
       tokenCap: effCap > 0 ? effCap : null,
       hasSlack: !!rec.slack,
       releasing: !!rec.releasing,

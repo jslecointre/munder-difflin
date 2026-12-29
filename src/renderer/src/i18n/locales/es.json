@@ -832,7 +832,9 @@
     "telemetryNote": "en vivo desde el OpenTelemetry de cada agente · los límites de tokens por periodo se configuran en la pestaña Presupuesto y disyuntor del orquestador",
     "deliveryResumeAria": "Reanudar la entrega automática en toda la planta",
     "deliveryHoldAria": "Retener la entrega automática en toda la planta",
-    "openIdeAria": "Abrir el IDE"
+    "openIdeAria": "Abrir el IDE",
+    "usageUnknown": "uso no disponible",
+    "usageUnknownTitle": "{{label}} aún no informa su uso a la app, así que un límite de tokens no lo detiene."
   },
   "addAgent": {
     "title": "AÑADIR AGENTE",
@@ -1003,7 +1005,8 @@
       "antigravity": "Antigravity (Google Gemini)",
       "qwen": "Qwen: ejecuta un modelo Qwen local en tu máquina",
       "gemini": "Gemini CLI (Google Gemini)",
-      "cursor": "Cursor Agent CLI: usa tus créditos de Cursor (Luna, Composer, …)"
+      "cursor": "Cursor Agent CLI: usa tus créditos de Cursor (Luna, Composer, …)",
+      "bob": "IBM Bob: usa tu cuenta de IBM Bob"
     },
     "home": {
       "descPlain": "Crea una carpeta nueva y vacía que será la casa de la app. Todo lo que la app recuerda (sus propios ajustes y la memoria de tus agentes) se guarda aquí. Algo como ~/HarnessAgents funciona bien. Si no existe, la crearemos por ti.",
@@ -1023,7 +1026,9 @@
       "workersOnly": "SOLO TEMPORALES",
       "workersOnlyHint": "Aún no puede procesar el correo de la colmena, así que no puede mover a tu clon. Sigue disponible al contratar agentes temporales.",
       "model": "Modelo",
-      "modelNote": "Esto solo define el motor de {{godName}}. Más adelante puedes usar otros proveedores en cada agente."
+      "modelNote": "Esto solo define el motor de {{godName}}. Más adelante puedes usar otros proveedores en cada agente.",
+      "teamOnly": "SOLO EQUIPO",
+      "teamOnlyHint": "Aún no puede mover a tu clon. Puedes contratarlo para tu equipo."
     },
     "repos": {
       "descPlain": "Añade tus proyectos. Un proyecto es simplemente una carpeta: puede contener código, documentos, notas o cualquier archivo con el que quieras que trabajen tus agentes. Puedes crear una carpeta nueva o elegir una existente, y añadir más cuando quieras.",

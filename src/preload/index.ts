@@ -643,7 +643,7 @@ export interface WorkerSnapshot {
   spawnedAt: number;
   ageMs: number;
   idleMs: number | null;        // null = PTY already gone
-  tokensUsed: number;
+  tokensUsed: number | null;    // null = its engine doesn't say
   tokenCap: number | null;      // effective cap; null = unlimited (the default)
   hasSlack: boolean;
   releasing: boolean;

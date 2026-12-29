@@ -832,7 +832,9 @@
     "telemetryNote": "ao vivo pelo OpenTelemetry de cada agente · os limites de tokens por período são definidos na aba Orçamento e disjuntor do orquestrador",
     "deliveryResumeAria": "Retomar a entrega automática para o andar inteiro",
     "deliveryHoldAria": "Reter a entrega automática para o andar inteiro",
-    "openIdeAria": "Abrir o IDE"
+    "openIdeAria": "Abrir o IDE",
+    "usageUnknown": "uso não disponível",
+    "usageUnknownTitle": "{{label}} ainda não informa o uso ao app, então um limite de tokens não o interrompe."
   },
   "addAgent": {
     "title": "ADICIONAR AGENTE",
@@ -1003,7 +1005,8 @@
       "antigravity": "Antigravity (Google Gemini)",
       "qwen": "Qwen: roda um modelo Qwen local na sua máquina",
       "gemini": "Gemini CLI (Google Gemini)",
-      "cursor": "Cursor Agent CLI: usa seus créditos do Cursor (Luna, Composer, …)"
+      "cursor": "Cursor Agent CLI: usa seus créditos do Cursor (Luna, Composer, …)",
+      "bob": "IBM Bob: usa sua conta do IBM Bob"
     },
     "home": {
       "descPlain": "Crie uma pasta nova e vazia para ser a casa do app. Tudo o que o app lembra (as próprias configurações e a memória dos seus agentes) fica guardado aqui. Algo como ~/HarnessAgents funciona bem. Se ela não existir, nós a criamos para você.",
@@ -1023,7 +1026,9 @@
       "workersOnly": "SÓ TEMPORÁRIOS",
       "workersOnlyHint": "Ainda não consegue processar o correio da colmeia, então não pode ser o motor do seu clone. Continua disponível ao contratar temporários.",
       "model": "Modelo",
-      "modelNote": "Isto só define o motor de {{godName}}. Depois você pode usar outros provedores em cada agente."
+      "modelNote": "Isto só define o motor de {{godName}}. Depois você pode usar outros provedores em cada agente.",
+      "teamOnly": "SÓ EQUIPE",
+      "teamOnlyHint": "Ainda não pode ser o motor do seu clone. Você pode contratá-lo para a sua equipe."
     },
     "repos": {
       "descPlain": "Adicione seus projetos. Um projeto é simplesmente uma pasta: pode ter código, documentos, notas ou qualquer arquivo com que você queira que seus agentes trabalhem. Você pode criar uma pasta nova ou escolher uma existente, e adicionar mais quando quiser.",

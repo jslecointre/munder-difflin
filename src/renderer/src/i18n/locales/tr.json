@@ -832,7 +832,9 @@
     "telemetryNote": "her ajanın OpenTelemetry verisinden canlı · dönem başına token sınırları orkestratörün Bütçe ve kesici sekmesinde ayarlanır",
     "deliveryResumeAria": "Tüm kat için otomatik teslimi sürdür",
     "deliveryHoldAria": "Tüm kat için otomatik teslimi beklet",
-    "openIdeAria": "IDE'yi aç"
+    "openIdeAria": "IDE'yi aç",
+    "usageUnknown": "kullanım bilgisi yok",
+    "usageUnknownTitle": "{{label}} kullanımını henüz uygulamaya bildirmiyor, bu yüzden token sınırı onu durdurmaz."
   },
   "addAgent": {
     "title": "AJAN EKLE",
@@ -1003,7 +1005,8 @@
       "antigravity": "Antigravity (Google Gemini)",
       "qwen": "Qwen: bilgisayarınızda yerel bir Qwen modeli çalıştırır",
       "gemini": "Gemini CLI (Google Gemini)",
-      "cursor": "Cursor Agent CLI: Cursor kredilerinizi kullanır (Luna, Composer, …)"
+      "cursor": "Cursor Agent CLI: Cursor kredilerinizi kullanır (Luna, Composer, …)",
+      "bob": "IBM Bob: IBM Bob hesabınızı kullanır"
     },
     "home": {
       "descPlain": "Uygulamanın ana klasörü olacak yeni, boş bir klasör oluşturun. Uygulamanın hatırladığı her şey (kendi ayarları ve ajanlarınızın hafızası) burada saklanır. ~/HarnessAgents gibi bir klasör iyi olur. Yoksa sizin için oluştururuz.",
@@ -1023,7 +1026,9 @@
       "workersOnly": "YALNIZCA GEÇİCİ AJANLAR",
       "workersOnlyHint": "Henüz kovan postasını işleyemediği için klonunuzu çalıştıramaz. Geçici ajan alırken yine de kullanılabilir.",
       "model": "Model",
-      "modelNote": "Bu yalnızca {{godName}} için motoru ayarlar. Diğer sağlayıcıları daha sonra ajan başına çalıştırabilirsiniz."
+      "modelNote": "Bu yalnızca {{godName}} için motoru ayarlar. Diğer sağlayıcıları daha sonra ajan başına çalıştırabilirsiniz.",
+      "teamOnly": "YALNIZCA EKİP",
+      "teamOnlyHint": "Klonunuzu henüz çalıştıramaz. Ekibinize alabilirsiniz."
     },
     "repos": {
       "descPlain": "Projelerinizi ekleyin. Proje yalnızca bir klasördür: kod, belgeler, notlar veya ajanlarınızın üzerinde çalışmasını istediğiniz her türlü dosyayı içerebilir. Yepyeni bir klasör oluşturabilir veya var olan birini seçebilir, istediğiniz zaman daha fazlasını ekleyebilirsiniz.",

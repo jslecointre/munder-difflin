@@ -832,7 +832,9 @@
     "telemetryNote": "live from each agent's OpenTelemetry · token limits per period are set on the orchestrator's Budget and breaker tab",
     "deliveryResumeAria": "Resume automatic delivery for the whole floor",
     "deliveryHoldAria": "Hold automatic delivery for the whole floor",
-    "openIdeAria": "Open the IDE"
+    "openIdeAria": "Open the IDE",
+    "usageUnknown": "usage not available",
+    "usageUnknownTitle": "{{label}} doesn't report its usage to the app yet, so a token limit doesn't stop it."
   },
   "addAgent": {
     "title": "ADD AGENT",
@@ -1003,7 +1005,8 @@
       "antigravity": "Antigravity — Google Gemini",
       "qwen": "Qwen — runs a local Qwen model on your machine",
       "gemini": "Gemini CLI - Google Gemini",
-      "cursor": "Cursor Agent CLI — uses your Cursor credits (Luna, Composer, …)"
+      "cursor": "Cursor Agent CLI — uses your Cursor credits (Luna, Composer, …)",
+      "bob": "IBM Bob: uses your IBM Bob account"
     },
     "home": {
       "descPlain": "Create a new, empty folder for the app to call home. Everything the app remembers — its own settings and your agents' memory — is stored here. Something like ~/HarnessAgents works well. We'll create it for you if it doesn't exist.",
@@ -1023,7 +1026,9 @@
       "workersOnly": "TEMPS ONLY",
       "workersOnlyHint": "Cannot drain hive mail yet, so it cannot run your clone. Still available when hiring temps.",
       "model": "Model",
-      "modelNote": "This only sets {{godName}}'s engine. You can run other providers per agent later."
+      "modelNote": "This only sets {{godName}}'s engine. You can run other providers per agent later.",
+      "teamOnly": "TEAM ONLY",
+      "teamOnlyHint": "Cannot run your clone yet. You can hire it for your team."
     },
     "repos": {
       "descPlain": "Add your projects. A project is simply a folder — it can hold code, documents, notes, or any files you want your agents to work with. You can create a brand-new folder or pick an existing one, and add more anytime.",
