@@ -94,7 +94,8 @@ export class BobUsageWatcher {
   /** The last answer, or null when there is none. */
   get(agentId: string): BobUsage | null { return this.usage.get(agentId) ?? null; }
 
-  /** Its terminal is gone: the next one may run another session, or another engine. */
+  /** Its terminal is gone, and the next one may run another session or engine; or its hooks are, and nothing says
+   *  when to read again. */
   forget(agentId: string): void {
     clearTimeout(this.looks.get(agentId)?.timer);
     this.looks.delete(agentId);

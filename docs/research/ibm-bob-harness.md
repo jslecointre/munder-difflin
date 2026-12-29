@@ -80,6 +80,16 @@ Bob 2.2.0, again with a home folder of its own, started by the app.
 
 Bob's sandbox is **off** unless `sandbox.enabled` is set in its settings.
 
+### Fifth run: usage, and disconnecting a running Bob
+
+Bob 2.2.0, set up as before. 0.61 Bobcoins.
+
+| Test | Result |
+|---|---|
+| Bobcoins and context size against Bob's footer: first turn, a subagent, `/compact`, a resumed session | Pass. The same figures each time |
+| Disconnect in Settings while Bob runs | Pass. Its next turn sent no hook and had no hive tool, without a restart |
+| Mail after that | Pass. Typed into the terminal and answered |
+
 **Not tested:** the licence screen, Windows and Linux.
 
 Beyond the spike, this assessment read `--help`, IBM's docs, and the installed `dist/bob.js`. Bob's internals can change
@@ -177,8 +187,9 @@ for a failed tool call.
 - Bob refuses to start inside another Bob session. Remove `BOB_SESSION` from the spawn environment.
 - First run shows a licence agreement. The user must accept it; the app must not pass `--accept-license` for them.
 - `--trust` permanently marks the project folder as trusted in Bob. The hire form and Settings say so.
-- A running Bob watches `~/.bob/plugins/` and reloads its hooks and servers when a plugin folder appears or goes (read in
-  the 2.2.0 code). So removing our plugin reaches running agents at once, and the app then types their mail.
+- A running Bob watches `~/.bob/plugins/` and reloads its hooks and servers when a plugin folder appears or goes (going
+  was run live, appearing only read in the 2.2.0 code). So removing our plugin reaches running agents at once: the app
+  then types their mail and shows their usage as not available.
 - Bob opens the browser itself to sign in, and prints the link only when that fails (read in the 2.2.0 code).
 - Sessions started by the app appear in the user's Bob history.
 - A computer can have two Bobs, for example from Homebrew and from npm. The app starts the first one on the login shell's

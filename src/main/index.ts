@@ -5004,7 +5004,10 @@ ipcMain.handle('bob:disconnect', async (): Promise<{ ok: boolean; error?: string
   if (running.length) {
     await new Promise((done) => setTimeout(done, BOB_HOOKS_SETTLE_MS));
     hive.bobDisconnected(running);
-    for (const id of running) workerWake.forgetMenu(id);
+    for (const id of running) {
+      workerWake.forgetMenu(id);
+      bobUsage.forget(id); // read on its hooks: with none, the last figure would stand for good
+    }
   }
   return { ok: true };
 });
