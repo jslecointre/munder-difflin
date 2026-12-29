@@ -741,6 +741,25 @@
           "empty": "Dagli un nome."
         }
       }
+    },
+    "bob": {
+      "trust": "In modalità automatica, assumere Bob in una cartella la segna per sempre come attendibile in Bob, anche se prima l'avevi rifiutata.",
+      "desc": "L'app si collega a Bob con un suo piccolo plugin per Bob. Trasmette stato in tempo reale, indicazioni e posta dell'ufficio, e non fa nulla nelle sessioni di Bob avviate fuori da questa app.",
+      "notInstalled": "Bob non è installato su questo computer. Assumi un agente Bob e l'app ti proporrà di installarlo.",
+      "versionUnknown": "versione sconosciuta",
+      "whichOne": "Gli agenti avviano questo, anche se il computer ha più di un Bob.",
+      "connected": "Collegato. Gli hook e gli strumenti dell'ufficio sono al loro posto.",
+      "notYet": "Non ancora collegato. Lo collegherà il primo agente Bob che assumi, oppure collegalo ora.",
+      "disconnected": "Scollegato. Gli agenti Bob lavorano senza stato in tempo reale, indicazioni, pausa e strumenti dell'ufficio finché non lo ricolleghi.",
+      "pluginOff": "Il plugin è disattivato in Bob. Attivalo in un terminale con: bob plugin enable munder-difflin",
+      "hooksOff": "Gli hook globali sono disattivati in Bob. Imposta \"disableGlobalHooks\" su false in ~/.bob/settings/settings.json.",
+      "toolsOff": "Il server \"hive\" è disattivato in Bob, quindi gli agenti Bob non possono rispondere alla posta. Attivalo con /mcp in un terminale di Bob.",
+      "connect": "collega",
+      "disconnect": "scollega",
+      "running": "Agenti Bob in esecuzione: {{count}}. Perdono subito stato in tempo reale, indicazioni, pausa e strumenti dell'ufficio, e la posta viene digitata nei loro terminali. Dopo aver ricollegato, riavviali.",
+      "confirm": "scollega comunque",
+      "connectFailed": "Collegamento non riuscito: {{error}}",
+      "disconnectFailed": "Scollegamento non riuscito: {{error}}"
     }
   },
   "commandCenter": {

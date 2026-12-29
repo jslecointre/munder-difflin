@@ -741,6 +741,25 @@
           "empty": "Donnez-lui un nom."
         }
       }
+    },
+    "bob": {
+      "trust": "En mode auto, embaucher Bob dans un dossier marque définitivement ce dossier comme fiable dans Bob, même si vous l'aviez refusé auparavant.",
+      "desc": "L'application se connecte à Bob avec un petit plugin Bob à elle. Il transmet l'état en direct, les consignes et le courrier de la hive, et ne fait rien dans les sessions Bob lancées hors de cette application.",
+      "notInstalled": "Bob n'est pas installé sur cet ordinateur. Embauchez un agent Bob et l'application proposera de l'installer.",
+      "versionUnknown": "version inconnue",
+      "whichOne": "Les agents démarrent celui-ci, même si l'ordinateur a plusieurs Bob.",
+      "connected": "Connecté. Les hooks et les outils de la hive sont en place.",
+      "notYet": "Pas encore connecté. Le premier agent Bob embauché établira la connexion, ou connectez-le maintenant.",
+      "disconnected": "Déconnecté. Les agents Bob tournent sans état en direct, consignes, pause ni outils de la hive jusqu'à la prochaine connexion.",
+      "pluginOff": "Le plugin est désactivé dans Bob. Activez-le dans un terminal avec : bob plugin enable munder-difflin",
+      "hooksOff": "Les hooks globaux sont désactivés dans Bob. Mettez \"disableGlobalHooks\" à false dans ~/.bob/settings/settings.json.",
+      "toolsOff": "Le serveur \"hive\" est désactivé dans Bob, les agents Bob ne peuvent donc pas répondre au courrier. Activez-le avec /mcp dans un terminal Bob.",
+      "connect": "connecter",
+      "disconnect": "déconnecter",
+      "running": "Agents Bob en cours : {{count}}. Ils perdent aussitôt l'état en direct, les consignes, la pause et leurs outils de la hive, et le courrier est saisi dans leurs terminaux. Après la reconnexion, redémarrez-les.",
+      "confirm": "déconnecter quand même",
+      "connectFailed": "Connexion impossible : {{error}}",
+      "disconnectFailed": "Déconnexion impossible : {{error}}"
     }
   },
   "commandCenter": {

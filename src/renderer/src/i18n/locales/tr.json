@@ -741,6 +741,25 @@
           "empty": "Bir ad verin."
         }
       }
+    },
+    "bob": {
+      "trust": "Otomatik modda Bob'u bir klasöre almak, daha önce reddetmiş olsanız bile o klasörü Bob'da kalıcı olarak güvenilir yapar.",
+      "desc": "Uygulama, Bob'a kendi küçük Bob eklentisiyle bağlanır. Eklenti canlı durumu, yönlendirmeyi ve kovan postasını taşır; bu uygulamanın dışında başlatılan Bob oturumlarında hiçbir şey yapmaz.",
+      "notInstalled": "Bob bu bilgisayarda yüklü değil. Bir Bob ajanı alın, uygulama yüklemeyi önersin.",
+      "versionUnknown": "sürüm bilinmiyor",
+      "whichOne": "Bilgisayarda birden fazla Bob olsa da ajanlar bunu başlatır.",
+      "connected": "Bağlı. Kancalar ve kovan araçları yerinde.",
+      "notYet": "Henüz bağlı değil. Alacağınız ilk Bob ajanı bağlantıyı kurar ya da şimdi bağlayın.",
+      "disconnected": "Bağlantı kesildi. Yeniden bağlayana kadar Bob ajanları canlı durum, yönlendirme, duraklatma ve kovan araçları olmadan çalışır.",
+      "pluginOff": "Eklenti Bob'da kapalı. Bir terminalde şu komutla açın: bob plugin enable munder-difflin",
+      "hooksOff": "Genel kancalar Bob'da kapalı. ~/.bob/settings/settings.json içinde \"disableGlobalHooks\" değerini false yapın.",
+      "toolsOff": "\"hive\" sunucusu Bob'da kapalı, bu yüzden Bob ajanları postayı yanıtlayamaz. Bir Bob terminalinde /mcp ile açın.",
+      "connect": "bağla",
+      "disconnect": "bağlantıyı kes",
+      "running": "Şu anda çalışan Bob ajanları: {{count}}. Canlı durumu, yönlendirmeyi, duraklatmayı ve kovan araçlarını hemen kaybederler; posta bunun yerine terminallerine yazılır. Yeniden bağladıktan sonra onları yeniden başlatın.",
+      "confirm": "yine de kes",
+      "connectFailed": "Bağlanamadı: {{error}}",
+      "disconnectFailed": "Bağlantı kesilemedi: {{error}}"
     }
   },
   "commandCenter": {

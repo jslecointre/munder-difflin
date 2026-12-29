@@ -541,6 +541,9 @@ export interface HarnessConfig {
   /** Claude Code's own output style for the agents this app starts (0.5.3
    *  feature 19). Unset means Concise; 'default' turns it off. */
   claudeOutputStyle?: string;
+  /** The person disconnected IBM Bob in Settings: starting a Bob agent does not put
+   *  the app's plugin back. */
+  bobDisconnected?: boolean;
 }
 
 const DEFAULTS: HarnessConfig = {

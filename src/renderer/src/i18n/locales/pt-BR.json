@@ -741,6 +741,25 @@
           "empty": "Dê um nome."
         }
       }
+    },
+    "bob": {
+      "trust": "No modo automático, contratar o Bob em uma pasta marca essa pasta como confiável no Bob para sempre, mesmo que você a tenha recusado antes.",
+      "desc": "O app se conecta ao Bob com um pequeno plugin próprio do Bob. Ele leva o status ao vivo, as orientações e o correio da colmeia, e não faz nada em sessões do Bob iniciadas fora deste app.",
+      "notInstalled": "O Bob não está instalado neste computador. Contrate um agente Bob e o app oferece a instalação.",
+      "versionUnknown": "versão desconhecida",
+      "whichOne": "Os agentes iniciam este, mesmo que o computador tenha mais de um Bob.",
+      "connected": "Conectado. Os hooks e as ferramentas da colmeia estão no lugar.",
+      "notYet": "Ainda não conectado. O primeiro agente Bob que você contratar faz a conexão, ou conecte agora.",
+      "disconnected": "Desconectado. Os agentes Bob funcionam sem status ao vivo, orientações, pausa e ferramentas da colmeia até você conectar de novo.",
+      "pluginOff": "O plugin está desativado no Bob. Ative-o em um terminal com: bob plugin enable munder-difflin",
+      "hooksOff": "Os hooks globais estão desativados no Bob. Defina \"disableGlobalHooks\" como false em ~/.bob/settings/settings.json.",
+      "toolsOff": "O servidor \"hive\" está desativado no Bob, então os agentes Bob não conseguem responder ao correio. Ative-o com /mcp em um terminal do Bob.",
+      "connect": "conectar",
+      "disconnect": "desconectar",
+      "running": "Agentes Bob em execução: {{count}}. Eles perdem na hora o status ao vivo, as orientações, a pausa e as ferramentas da colmeia, e o correio passa a ser digitado nos terminais deles. Depois de conectar de novo, reinicie-os.",
+      "confirm": "desconectar mesmo assim",
+      "connectFailed": "Não foi possível conectar: {{error}}",
+      "disconnectFailed": "Não foi possível desconectar: {{error}}"
     }
   },
   "commandCenter": {

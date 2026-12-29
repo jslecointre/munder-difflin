@@ -24,13 +24,15 @@ import { createElectronHost } from './electronHost';
 import { installWindowHealth, installProcessHealth, logQuitPromptDecision } from './rendererHealth';
 import { AgentLedger, sweepStaleAgents, takePreviousLedger } from './staleAgents';
 import { CodexDaemons } from './codexDaemons';
-import { resolveCommand as resolveCliCommand, isSafeCommandName, shellPathGeneration, shellPathReady } from './shellEnv';
+import { resolveCommand as resolveCliCommand, resolveCommands as resolveCliCommands, isSafeCommandName, shellPathGeneration, shellPathReady } from './shellEnv';
 import { initUpdateNotice } from './updater';
 import { RealtimeFloorWatcher } from './realtimeFloorWatcher';
 import { readConfig, writeConfig, setAgentMcp, setAgentSkillOff, setAgentCodexMemory, saveAvatar, deleteAvatar, resetConfig, onConfigWritten, configFileStamp, ensureHarnessHome, ensureClaudePermissionsAccepted, configIntegrityIssues, configDamagedPath, setGraphicsMode, allowCodexLayerFolders, withdrawCodexLayerFolder, modelForRole, HEARTBEAT_MISSION, COMPACT_MAINTENANCE_MISSION, type HarnessConfig, type ScheduledMission, pruneRecentHivesOnDisk } from './config';
 import { asAttachWant, attachDialogOptions, attachName } from '../shared/attachDialog';
 import { listDir, readFileText, readFileBinary, writeFileText, statAbs, expandTilde, folderState, searchInRoot, makeDirIn, createFileIn, renameIn, safeResolve, type SearchOptions } from './fs';
 import { readToolsStatus } from './toolsStatus';
+import { bobPluginState, bobVersion, removeBobPlugin } from './bobPlugin';
+import type { BobStatus } from '../shared/bobStatus';
 import type { UsageLimitsReadOptions } from '../shared/usageLimits';
 import { createContextTriggerTimer } from '../core/contextTriggerTimer';
 import { applyGraphicsModeAtStartup, appliedGraphicsMode, graphicsStatus, logGraphicsWhenKnown, watchGpuReports } from './graphics';
@@ -4951,6 +4953,39 @@ ipcMain.handle('codex:withdrawFolder', (_evt, folder: unknown): string[] => {
     if (before.includes(folder)) hive.appendLog({ kind: 'codex-folder-withdrawn', folder });
   }
   return codexAllowedFolders();
+});
+/** Settings, Agents & Models: IBM Bob, and the app's plugin in it. */
+const runningBobs = (): string[] => {
+  const { agents } = hive.registry();
+  return [...new Set(ptyToAgent.values())].filter((id) => agents[id]?.provider === 'bob');
+};
+/** A hook that started before the plugin was removed still reports, and would say the hooks work. */
+const BOB_HOOKS_SETTLE_MS = 1500;
+ipcMain.handle('bob:status', async (): Promise<BobStatus> => {
+  const path = (await resolveCliCommands(['bob'])).get('bob') ?? null;
+  return {
+    path,
+    version: path && bobVersion(path),
+    plugin: bobPluginState(),
+    disconnected: readConfig().bobDisconnected === true,
+    running: runningBobs().length
+  };
+});
+ipcMain.handle('bob:connect', (): { ok: boolean; error?: string } => {
+  try { hive.connectBob(); } catch (e) { return { ok: false, error: (e as Error).message }; }
+  writeConfig({ bobDisconnected: false });
+  return { ok: true };
+});
+ipcMain.handle('bob:disconnect', async (): Promise<{ ok: boolean; error?: string }> => {
+  const running = runningBobs();
+  try { removeBobPlugin(); } catch (e) { return { ok: false, error: (e as Error).message }; }
+  writeConfig({ bobDisconnected: true });
+  if (running.length) {
+    await new Promise((done) => setTimeout(done, BOB_HOOKS_SETTLE_MS));
+    hive.bobDisconnected(running);
+    for (const id of running) workerWake.forgetMenu(id);
+  }
+  return { ok: true };
 });
 /** Batch 4: "Set up manually", from the failed install card or the sign in
  *  panel. */

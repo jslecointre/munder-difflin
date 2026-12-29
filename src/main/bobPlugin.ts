@@ -7,6 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, relative } from 'node:path';
+import type { BobPluginState } from '../shared/bobStatus';
 
 const PLUGIN = 'munder-difflin';
 const EVENTS = [
@@ -93,6 +94,28 @@ const settings = (): Record<string, unknown> | null => readJson(join(bobDir(), '
 /** The person switched off every global hook in Bob, a plugin's included. */
 export function bobGlobalHooksOff(): boolean {
   return settings()?.disableGlobalHooks === true;
+}
+
+/** Is the plugin in place, and does Bob let it work? */
+export function bobPluginState(): BobPluginState {
+  const manifest = readJson(join(pluginDir(), 'plugin.json'));
+  if (!manifest || !hiveServer() || !existsSync(join(pluginDir(), 'hooks', 'hooks.json'))) return 'missing';
+  if (manifest.disabled === true) return 'plugin-off';
+  if (bobGlobalHooksOff()) return 'hooks-off';
+  return bobHiveToolsOff() ? 'tools-off' : 'connected';
+}
+
+/** The version of the Bob at `bin`, from its package.json: running it would cost a
+ *  second. Null for an install laid out another way. */
+export function bobVersion(bin: string): string | null {
+  let real = bin;
+  try { real = realpathSync(bin); } catch { /* read as given */ }
+  // npm links the command to <package>/dist/bob.js. On Windows it writes a script beside node_modules.
+  for (const dir of [dirname(dirname(real)), join(dirname(real), 'node_modules', '@ibm', 'bob')]) {
+    const pkg = readJson(join(dir, 'package.json'));
+    if (pkg?.name === '@ibm/bob' && typeof pkg.version === 'string') return pkg.version;
+  }
+  return null;
 }
 
 /** Will Bob run hooks in this folder? It does so only in a folder it trusts: named by

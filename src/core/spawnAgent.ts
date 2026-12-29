@@ -462,6 +462,7 @@ export function createSpawnAgent<O extends PtyOwner>(d: SpawnDeps<O>): (opts: Ag
             // the OS sandbox must let it through (empty when memory is off).
             extraWritableDirs: [memory.env().MEMPALACE_PALACE_PATH].filter((p): p is string => !!p),
             hookTransport,
+            bobDisconnected: readConfig().bobDisconnected === true,
             launchArgs: opts.args,
             ptyId: opts.id
           }

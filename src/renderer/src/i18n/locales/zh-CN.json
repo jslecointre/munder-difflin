@@ -741,6 +741,25 @@
           "empty": "请填写名称。"
         }
       }
+    },
+    "bob": {
+      "trust": "在自动模式下，在某个文件夹雇佣 Bob 会让该文件夹在 Bob 中永久受信任，即使你之前拒绝过。",
+      "desc": "应用通过自己的一个小型 Bob 插件连接 Bob。它负责实时状态、引导和蜂巢邮件，在此应用之外启动的 Bob 会话中不起任何作用。",
+      "notInstalled": "这台电脑上没有安装 Bob。雇佣一个 Bob 智能体，应用就会提供安装。",
+      "versionUnknown": "版本未知",
+      "whichOne": "即使电脑上有多个 Bob，智能体启动的也是这一个。",
+      "connected": "已连接。钩子和蜂巢工具已就位。",
+      "notYet": "尚未连接。你雇佣的第一个 Bob 智能体会建立连接，也可以现在连接。",
+      "disconnected": "已断开。在你重新连接之前，Bob 智能体运行时没有实时状态、引导、暂停和蜂巢工具。",
+      "pluginOff": "该插件已在 Bob 中关闭。请在终端中用此命令打开：bob plugin enable munder-difflin",
+      "hooksOff": "Bob 中的全局钩子已关闭。请在 ~/.bob/settings/settings.json 中将 \"disableGlobalHooks\" 设为 false。",
+      "toolsOff": "Bob 中的 \"hive\" 服务器已关闭，因此 Bob 智能体无法回复邮件。请在 Bob 终端中用 /mcp 打开。",
+      "connect": "连接",
+      "disconnect": "断开",
+      "running": "正在运行的 Bob 智能体：{{count}}。它们会立即失去实时状态、引导、暂停和蜂巢工具，邮件将改为输入到它们的终端。重新连接后请重启它们。",
+      "confirm": "仍要断开",
+      "connectFailed": "无法连接：{{error}}",
+      "disconnectFailed": "无法断开：{{error}}"
     }
   },
   "commandCenter": {

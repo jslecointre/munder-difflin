@@ -1068,6 +1068,9 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                         style={{ ...inputStyle, fontFamily: 'var(--cth-font-mono)' }}
                       />
                     </Row>
+                    {provider === 'bob' && config.autoMode && (
+                      <div style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)' }}>{tr('settings.bob.trust')}</div>
+                    )}
                   </>
                 )}
 

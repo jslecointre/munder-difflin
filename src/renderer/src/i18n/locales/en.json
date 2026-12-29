@@ -741,6 +741,25 @@
           "empty": "Give it a name."
         }
       }
+    },
+    "bob": {
+      "trust": "In auto mode, hiring Bob in a folder marks that folder as trusted in Bob for good, even if you refused it before.",
+      "desc": "The app connects to Bob with a small Bob plugin of its own. It carries live status, steering and hive mail, and does nothing in Bob sessions started outside this app.",
+      "notInstalled": "Bob is not installed on this computer. Hire a Bob agent and the app offers to install it.",
+      "versionUnknown": "version unknown",
+      "whichOne": "Agents start this one, also when the computer has more than one Bob.",
+      "connected": "Connected. The hooks and hive tools are in place.",
+      "notYet": "Not connected yet. The first Bob agent you hire connects it, or connect it now.",
+      "disconnected": "Disconnected. Bob agents run without live status, steering, pause and hive tools until you connect it again.",
+      "pluginOff": "The plugin is switched off in Bob. Switch it on in a terminal with: bob plugin enable munder-difflin",
+      "hooksOff": "Global hooks are switched off in Bob. Set \"disableGlobalHooks\" to false in ~/.bob/settings/settings.json.",
+      "toolsOff": "The \"hive\" server is switched off in Bob, so Bob agents can't answer mail. Switch it on with /mcp in a Bob terminal.",
+      "connect": "connect",
+      "disconnect": "disconnect",
+      "running": "Bob agents running now: {{count}}. They lose live status, steering, pause and their hive tools at once, and mail is typed into their terminals instead. After you connect again, restart them.",
+      "confirm": "disconnect anyway",
+      "connectFailed": "Could not connect: {{error}}",
+      "disconnectFailed": "Could not disconnect: {{error}}"
     }
   },
   "commandCenter": {

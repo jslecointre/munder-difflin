@@ -1597,6 +1597,8 @@ export class HiveManager {
        *  decided by the caller (hookTransport.ts chooseHookTransport). Undefined
        *  means nobody decided, so the command hooks are written as before. */
       hookTransport?: HookTransport;
+      /** The person disconnected Bob in Settings: its plugin is not installed again. */
+      bobDisconnected?: boolean;
       /** The arguments the CLI starts with, before the ones added here. */
       launchArgs?: readonly string[];
       /** The terminal this start runs in. */
@@ -1842,7 +1844,9 @@ export class HiveManager {
               this.installGrokHooks();
             }
             else if (desc.shim === 'bob') {
-              const problem = this.installBobHooks(meta, opts.launchArgs ?? []);
+              const problem = opts.bobDisconnected
+                ? 'Bob is disconnected in Settings, Agents & Models. Connect it there, then restart the agent.'
+                : this.installBobHooks(meta, opts.launchArgs ?? []);
               env.HIVE_BOB = '1';
               env.BOBSHELL_CLI = ''; // set when the app itself was started from a Bob shell
               // Also with no hooks yet: the person may trust the folder while Bob runs.
@@ -4245,21 +4249,38 @@ export class HiveManager {
     } catch (e) { console.error('[hive] installGrokHooks failed:', e); }
   }
 
-  /** Bob's hooks, as a plugin of ours in `~/.bob/plugins/` (bobPlugin.ts). Returns
-   *  why this agent will run without them, in words for the person, or null. */
+  /** Install or refresh the app's plugin in the person's Bob (bobPlugin.ts). Throws when
+   *  it cannot be written. False when they switched it off in Bob. */
+  connectBob(): boolean {
+    const shared = this.installSharedShim('bob-hook.cjs');
+    const shim = shared?.shim ?? join(this.root()!, 'bin', 'bob-hook.cjs');
+    if (!shared) {
+      mkdirSync(dirname(shim), { recursive: true });
+      writeFileSync(shim, BOB_HOOK_SHIM, 'utf8');
+    }
+    const launcher = shared?.launcher ?? this.nodeCommand();
+    // Copied out of the app, whose own folder moves (an update, an AppImage's mount).
+    const server = join(dirname(shim), 'hive-mcp.cjs');
+    writeIfChanged(server, readFileSync(officePaths().bundled('hive-mcp.cjs'), 'utf8'));
+    return installBobPlugin(bobHookCommand(launcher, shim), { command: launcher, args: [server, this.hiveGrants().dir] });
+  }
+
+  /** The plugin was removed while these agents run. Bob watches its plugin folder and
+   *  drops our hooks and tools at once, so from here they get their mail typed. */
+  bobDisconnected(agentIds: readonly string[]): void {
+    for (const agentId of agentIds) {
+      const name = this.registry().agents[agentId]?.name ?? agentId;
+      this.hooksOff.add(agentId);
+      this.appendLog({ kind: 'bob-hooks-off', agentId, name });
+      this.degraded({ agentId, name, reason: 'bob-hooks', message: `${name} has no live status, steering, pause or hive tools: Bob was disconnected in Settings.` });
+    }
+  }
+
+  /** Bob's hooks for one start. Returns why this agent will run without them, in words
+   *  for the person, or null. */
   private installBobHooks(meta: AgentMeta, args: readonly string[]): string | null {
     try {
-      const shared = this.installSharedShim('bob-hook.cjs');
-      const shim = shared?.shim ?? join(this.root()!, 'bin', 'bob-hook.cjs');
-      if (!shared) {
-        mkdirSync(dirname(shim), { recursive: true });
-        writeFileSync(shim, BOB_HOOK_SHIM, 'utf8');
-      }
-      const launcher = shared?.launcher ?? this.nodeCommand();
-      // Copied out of the app, whose own folder moves (an update, an AppImage's mount).
-      const server = join(dirname(shim), 'hive-mcp.cjs');
-      writeIfChanged(server, readFileSync(officePaths().bundled('hive-mcp.cjs'), 'utf8'));
-      if (!installBobPlugin(bobHookCommand(launcher, shim), { command: launcher, args: [server, this.hiveGrants().dir] })) {
+      if (!this.connectBob()) {
         return 'the Munder Difflin plugin is switched off in Bob. Switch it on with "bob plugin enable munder-difflin", then restart the agent.';
       }
     } catch (e) {

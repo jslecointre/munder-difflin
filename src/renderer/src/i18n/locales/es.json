@@ -741,6 +741,25 @@
           "empty": "Ponle un nombre."
         }
       }
+    },
+    "bob": {
+      "trust": "En modo automático, contratar a Bob en una carpeta la marca para siempre como de confianza en Bob, aunque antes la hubieras rechazado.",
+      "desc": "La app se conecta con Bob mediante un pequeño plugin propio de Bob. Lleva el estado en vivo, las indicaciones y el correo de la colmena, y no hace nada en las sesiones de Bob iniciadas fuera de esta app.",
+      "notInstalled": "Bob no está instalado en esta computadora. Contrata un agente de Bob y la app te ofrecerá instalarlo.",
+      "versionUnknown": "versión desconocida",
+      "whichOne": "Los agentes inician este, aunque la computadora tenga más de un Bob.",
+      "connected": "Conectado. Los hooks y las herramientas de la colmena están instalados.",
+      "notYet": "Aún no está conectado. Lo conectará el primer agente de Bob que contrates, o conéctalo ahora.",
+      "disconnected": "Desconectado. Los agentes de Bob funcionan sin estado en vivo, indicaciones, pausa ni herramientas de la colmena hasta que lo conectes de nuevo.",
+      "pluginOff": "El plugin está desactivado en Bob. Actívalo en una terminal con: bob plugin enable munder-difflin",
+      "hooksOff": "Los hooks globales están desactivados en Bob. Pon \"disableGlobalHooks\" en false en ~/.bob/settings/settings.json.",
+      "toolsOff": "El servidor \"hive\" está desactivado en Bob, así que los agentes de Bob no pueden responder el correo. Actívalo con /mcp en una terminal de Bob.",
+      "connect": "conectar",
+      "disconnect": "desconectar",
+      "running": "Agentes de Bob en ejecución: {{count}}. Pierden de inmediato el estado en vivo, las indicaciones, la pausa y sus herramientas de la colmena, y el correo se escribe en sus terminales. Cuando vuelvas a conectar, reinícialos.",
+      "confirm": "desconectar igualmente",
+      "connectFailed": "No se pudo conectar: {{error}}",
+      "disconnectFailed": "No se pudo desconectar: {{error}}"
     }
   },
   "commandCenter": {

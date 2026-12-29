@@ -741,6 +741,25 @@
           "empty": "Gib einen Namen ein."
         }
       }
+    },
+    "bob": {
+      "trust": "Im Auto-Modus markiert das Einstellen von Bob den Ordner in Bob dauerhaft als vertrauenswürdig, auch wenn du das früher abgelehnt hast.",
+      "desc": "Die App verbindet sich über ein kleines eigenes Bob-Plugin mit Bob. Es überträgt Live-Status, Lenken und hive-Post und tut nichts in Bob-Sitzungen, die außerhalb dieser App gestartet werden.",
+      "notInstalled": "Bob ist nicht auf diesem Computer installiert. Stell einen Bob-Agenten ein, dann bietet die App die Installation an.",
+      "versionUnknown": "Version unbekannt",
+      "whichOne": "Agenten starten diesen, auch wenn es auf dem Computer mehrere Bobs gibt.",
+      "connected": "Verbunden. Die Hooks und hive-Werkzeuge sind eingerichtet.",
+      "notYet": "Noch nicht verbunden. Der erste Bob-Agent, den du einstellst, stellt die Verbindung her, oder du verbindest jetzt.",
+      "disconnected": "Getrennt. Bob-Agenten laufen ohne Live-Status, Lenken, Pause und hive-Werkzeuge, bis du wieder verbindest.",
+      "pluginOff": "Das Plugin ist in Bob ausgeschaltet. Schalte es in einem Terminal ein mit: bob plugin enable munder-difflin",
+      "hooksOff": "Globale Hooks sind in Bob ausgeschaltet. Setze \"disableGlobalHooks\" in ~/.bob/settings/settings.json auf false.",
+      "toolsOff": "Der Server \"hive\" ist in Bob ausgeschaltet, deshalb können Bob-Agenten keine Post beantworten. Schalte ihn mit /mcp in einem Bob-Terminal ein.",
+      "connect": "verbinden",
+      "disconnect": "trennen",
+      "running": "Gerade laufende Bob-Agenten: {{count}}. Sie verlieren sofort Live-Status, Lenken, Pause und ihre hive-Werkzeuge, und Post wird stattdessen in ihre Terminals getippt. Starte sie nach dem erneuten Verbinden neu.",
+      "confirm": "trotzdem trennen",
+      "connectFailed": "Verbinden fehlgeschlagen: {{error}}",
+      "disconnectFailed": "Trennen fehlgeschlagen: {{error}}"
     }
   },
   "commandCenter": {

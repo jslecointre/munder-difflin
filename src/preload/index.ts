@@ -14,6 +14,7 @@ import type { IntegrationRecord, IntegrationTemplate } from '../shared/integrati
 export type { IntegrationRecord, IntegrationTemplate } from '../shared/integrations';
 import type { UpdateStatus } from '../shared/updateState';
 export type { UpdateStatus } from '../shared/updateState';
+import type { BobStatus } from '../shared/bobStatus';
 import type { ToolStatus } from '../shared/toolCatalog';
 import type { WorktreeDeleteRefusal, WorktreeRow, WorktreeWork } from '../shared/worktreeList';
 export type { ToolStatus } from '../shared/toolCatalog';
@@ -1174,6 +1175,10 @@ const api = {
   /** Which external tools (uv, mempalace, git, each agent engine) are actually
    *  present on this machine, with a platform-resolved install command each. */
   toolsStatus: (): Promise<ToolStatus[]> => ipcRenderer.invoke('tools:status'),
+  /** IBM Bob on this computer, and the app's plugin in it. */
+  bobStatus: (): Promise<BobStatus> => ipcRenderer.invoke('bob:status'),
+  bobConnect: (): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('bob:connect'),
+  bobDisconnect: (): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('bob:disconnect'),
   /** Settings hero payload — plan + sponsor, fetched from the repo and cached. */
   heroPayload: (force?: boolean): Promise<{ hero: HeroPayload; fetchedAt: number; stale: boolean }> =>
     ipcRenderer.invoke('hero:payload', force),
