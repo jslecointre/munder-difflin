@@ -22,7 +22,7 @@ import { officePaths } from '../core/paths';
 import { agentIdentity, HIVE_IDENTITY_FILE, writeCursorIdentity } from '../core/agentIdentity';
 import { hookSockTooLong, shortHookSockPath } from '../core/hookSockPlace';
 import { PendingNotices, type DegradedNotice } from './degradedPending';
-import { bobHookCommand, bobTrustsFolder, installBobPlugin } from './bobPlugin';
+import { bobGlobalHooksOff, bobHookCommand, bobTrustsFolder, installBobPlugin } from './bobPlugin';
 import {
   existsSync, mkdirSync, readFileSync, writeFileSync, renameSync,
   readdirSync, statSync, lstatSync, realpathSync, rmSync, appendFileSync,
@@ -698,6 +698,11 @@ export class HiveManager {
   }
 
   /** Every needs a fix notice: kept until a floor takes it (degradedPending.ts), then pushed to the window. */
+  /** Agents started without the hooks their engine has. A hook that arrives ends it:
+   *  the person may trust the folder while the agent runs. */
+  private readonly hooksOff = new Set<string>();
+  agentsWithoutHooks(): string[] { return [...this.hooksOff]; }
+
   private degraded(n: DegradedNotice): void {
     this.pendingDegraded.add(n);
     this.emit?.('hive:degraded', n);
@@ -1836,7 +1841,10 @@ export class HiveManager {
             }
             else if (desc.shim === 'bob') {
               const problem = this.installBobHooks(meta, opts.launchArgs ?? []);
+              env.HIVE_BOB = '1';
+              env.BOBSHELL_CLI = ''; // set when the app itself was started from a Bob shell
               if (problem) {
+                this.hooksOff.add(meta.id);
                 degraded = `${meta.name} has no live status, goal, response style, steering or pause: ${problem}`;
                 this.appendLog({ kind: 'bob-hooks-off', agentId: meta.id, name: meta.name });
                 this.degraded({ agentId: meta.id, name: meta.name, reason: 'bob-hooks', message: degraded });
@@ -2252,6 +2260,7 @@ export class HiveManager {
    * samples. Best-effort — never throws into a hook handler.
    */
   recordSession(agentId: string, sessionId: string): void {
+    this.hooksOff.delete(agentId);
     const root = this.root();
     if (!root || !sessionId) return;
     try {
@@ -4235,6 +4244,9 @@ export class HiveManager {
     } catch (e) {
       console.error('[hive] installBobHooks failed:', e);
       return `the Bob plugin could not be written (${(e as Error).message}). Fix that, then restart the agent.`;
+    }
+    if (bobGlobalHooksOff()) {
+      return 'global hooks are switched off in Bob. Set "disableGlobalHooks" to false in ~/.bob/settings/settings.json, then restart the agent.';
     }
     if (meta.cwd && !bobTrustsFolder(meta.cwd, args)) {
       return `Bob runs hooks only in a folder it trusts. Trust ${meta.cwd} when Bob asks, or with /permissions in its terminal.`;

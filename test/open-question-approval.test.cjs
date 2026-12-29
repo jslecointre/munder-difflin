@@ -168,6 +168,8 @@ test("Bob's own question holds the input until it is answered", () => {
   const t = new OpenQuestionTracker();
   t.note('jim', 'PreToolUse', 'ask_followup_question');
   assert.equal(t.isOpen('jim'), true);
+  t.note('jim', 'UserPromptSubmit'); // a sub agent starts beside it
+  assert.equal(t.isOpen('jim'), true);
   t.note('jim', 'PostToolUse', 'ask_followup_question');
   assert.equal(t.isOpen('jim'), false);
 });
@@ -184,4 +186,18 @@ test('a reloaded window takes the open prompts from the app', () => {
   fresh.restore(JSON.parse(JSON.stringify(main.snapshot())));
   assert.deepEqual(['jim', 'pam', 'old'].map((id) => [fresh.needsApproval(id), fresh.isOpen(id)]), [[true, true], [false, true], [false, false]]);
   assert.equal(told, 1);
+});
+
+test('an approval whose end was never reported is cleared by the prompt after the turn', () => {
+  const t = new OpenQuestionTracker();
+  t.note('jim', 'PermissionRequest', 'write_file', undefined, 'a');
+  t.note('jim', 'PermissionRequest', 'write_file', undefined, 'a');
+  t.note('jim', 'Stop');
+  assert.equal(t.needsApproval('jim'), true, "a background sub agent's prompt outlives the turn");
+  t.note('jim', 'UserPromptSubmit');
+  assert.equal(t.needsApproval('jim'), false);
+  t.note('jim', 'PermissionRequest', 'write_file', undefined, 'b');
+  t.note('jim', 'PermissionRequest', 'write_file', undefined, 'b');
+  t.note('jim', 'PermissionResolved', 'write_file', undefined, 'b');
+  assert.equal(t.needsApproval('jim'), false, 'reported twice, answered once');
 });

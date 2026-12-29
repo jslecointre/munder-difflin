@@ -589,7 +589,10 @@ export class HookServer {
     if (LOGGED_HOOKS.has(event)) try {
       this.hive.appendLog({ kind: 'hook-seen', event, agentId: agentId ?? null, ...(event === 'UserPromptSubmit' && typeof p.prompt === 'string' ? { tailLen: promptTail(p.prompt).length } : {}) });
     } catch { /* the log never affects the reply */ }
-    this.onEvent?.(agentId, event, p.message, p.tool_name, p.source, p.notification_type, p.tool_use_id);
+    // A tool refused below never runs, so a question it would ask is never on screen.
+    const refused = event === 'PreToolUse' && !!agentId && !!this.control
+      && (this.control.shouldHalt(agentId) || this.control.toolDecision(agentId, p.tool_name ?? '').deny);
+    this.onEvent?.(agentId, event, p.message, refused ? undefined : p.tool_name, p.source, p.notification_type, p.tool_use_id);
     try {
       this.onFacts?.({ agentId, event, tool: p.tool_name, toolInput: p.tool_input, sessionId: p.session_id, agentType: p.agent_type, source: p.source });
     } catch { /* an observer must never affect the hook reply */ }
@@ -657,7 +660,7 @@ export class HookServer {
     // drain below): stop the agent CLEANLY at this hook boundary rather than
     // killing the PTY. session_id is in the payload for a later --resume.
     if (agentId && this.control?.shouldHalt(agentId)) {
-      this.emit(agentId, event, p);
+      this.emit(agentId, event, p, refused);
       return { continue: false, stopReason: 'Halted by the operator from the floor.' };
     }
 
@@ -742,7 +745,7 @@ export class HookServer {
       const d = this.control.toolDecision(agentId, p.tool_name ?? '');
       if (d.deny) {
         this.emitControl(agentId, p.tool_name, d.reason);
-        this.emit(agentId, event, p);
+        this.emit(agentId, event, p, refused);
         return {
           hookSpecificOutput: {
             hookEventName: 'PreToolUse',

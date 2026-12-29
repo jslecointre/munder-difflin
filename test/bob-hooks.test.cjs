@@ -49,7 +49,7 @@ const hookCommand = (plugin, name) => JSON.parse(fs.readFileSync(path.join(plugi
 /** Runs a hook line the way Bob does: through the system shell, the event on stdin. */
 function runHook(command, payload, env) {
   return new Promise((resolve) => {
-    const child = exec(command, { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', AGENT_ID: '', HIVE_SOCK: '', ...env }, timeout: 20_000 },
+    const child = exec(command, { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', AGENT_ID: '', HIVE_SOCK: '', HIVE_BOB: '', BOBSHELL_CLI: '', ...env }, timeout: 20_000 },
       (error, stdout, stderr) => resolve({ code: error ? error.code : 0, stdout, stderr }));
     child.stdin.on('error', () => {});
     child.stdin.end(JSON.stringify(payload));
@@ -74,13 +74,14 @@ async function office(t, { goal } = {}) {
   });
   await new Promise((done) => listener.listen(sock, done));
   t.after(() => listener.close());
-  return { control, seen, sessions, env: { AGENT_ID: 'jim', HIVE_SOCK: sock } };
+  return { control, seen, sessions, env: { AGENT_ID: 'jim', HIVE_SOCK: sock, HIVE_BOB: '1' } };
 }
 
 test('every event Bob sends reaches the app, with its session, tool and tool call id', async (t) => {
   const { plugin, spawnBob } = setUp(t);
   const injected = await spawnBob();
   assert.equal(injected.degraded, undefined);
+  assert.deepEqual([injected.env.HIVE_BOB, injected.env.BOBSHELL_CLI], ['1', '']);
   const { seen, sessions, env } = await office(t);
   for (const e of EVENTS) {
     const r = await runHook(hookCommand(plugin, e.hook_event_name), e, env);
@@ -125,12 +126,34 @@ test('a Bob session outside the app is left alone, and a missing app never fails
   assert.deepEqual(await runHook(hookCommand(plugin, 'PreToolUse'), e, {}), quiet);
   assert.deepEqual(await runHook(bobHookCommand('/gone/hive-node', '/gone/bob-hook.cjs'), e, {}), quiet, 'the app was deleted');
   const nobody = POSIX ? path.join(os.tmpdir(), 'md-bob-nobody.sock') : '\\\\.\\pipe\\md-bob-nobody';
-  assert.deepEqual(await runHook(hookCommand(plugin, 'PreToolUse'), e, { AGENT_ID: 'jim', HIVE_SOCK: nobody }), quiet, 'the app is closed');
+  assert.deepEqual(await runHook(hookCommand(plugin, 'PreToolUse'), e, { AGENT_ID: 'jim', HIVE_SOCK: nobody, HIVE_BOB: '1' }), quiet, 'the app is closed');
+});
+
+test('a Bob that an agent runs in its shell does not report as that agent', async (t) => {
+  const { plugin, spawnBob } = setUp(t);
+  await spawnBob();
+  const { seen, env } = await office(t);
+  const e = event('Stop');
+  await runHook(hookCommand(plugin, 'Stop'), e, { ...env, BOBSHELL_CLI: '1' }); // run by a Bob agent
+  await runHook(hookCommand(plugin, 'Stop'), e, { ...env, HIVE_BOB: '' }); // run by an agent on another engine
+  assert.deepEqual(seen, []);
+});
+
+test('a question the app refuses is not taken for one on screen', async (t) => {
+  const { control, seen, env } = await office(t);
+  const { plugin, spawnBob } = setUp(t);
+  await spawnBob();
+  const ask = event('PreToolUse', 'ask_followup_question');
+  for (const refuse of [() => {}, () => control.pause('jim', true), () => { control.pause('jim', false); control.halt('jim'); }]) {
+    refuse();
+    await runHook(hookCommand(plugin, 'PreToolUse'), ask, env);
+  }
+  assert.deepEqual(seen.map((s) => s.tool), ['ask_followup_question', undefined, undefined]);
 });
 
 test('the hook line survives any folder name', () => {
-  assert.equal(bobHookCommand('/a b/hive-node', "/O'Neil $(x)/hook.cjs", 'darwin'), `[ -z "$HIVE_SOCK" ] || '/a b/hive-node' '/O'\\''Neil $(x)/hook.cjs'`);
-  assert.equal(bobHookCommand('C:\\a b\\hive-node.cmd', 'C:\\a b\\hook.cjs', 'win32'), 'if defined HIVE_SOCK "C:\\a b\\hive-node.cmd" "C:\\a b\\hook.cjs"');
+  assert.equal(bobHookCommand('/a b/hive-node', "/O'Neil $(x)/hook.cjs", 'darwin'), `[ -z "$HIVE_BOB" ] || [ -n "$BOBSHELL_CLI" ] || '/a b/hive-node' '/O'\\''Neil $(x)/hook.cjs'`);
+  assert.equal(bobHookCommand('C:\\a b\\hive-node.cmd', 'C:\\a b\\hook.cjs', 'win32'), 'if defined HIVE_BOB if not defined BOBSHELL_CLI "C:\\a b\\hive-node.cmd" "C:\\a b\\hook.cjs"');
 });
 
 test('installing twice changes nothing, and removing leaves the rest of ~/.bob as it was', async (t) => {
@@ -183,8 +206,11 @@ test('Bob still starts when the plugin cannot be written, and the person is told
 });
 
 test('a folder Bob does not trust is reported, because Bob runs no hooks there', async (t) => {
-  const { home, cwd, spawnBob } = setUp(t);
+  const { home, cwd, hive, spawnBob } = setUp(t);
   assert.match((await spawnBob([])).degraded, /only in a folder it trusts/);
+  assert.deepEqual(hive.agentsWithoutHooks(), ['jim']);
+  hive.recordSession('jim', 'a-session'); // the person trusted it, and a hook arrived
+  assert.deepEqual(hive.agentsWithoutHooks(), []);
   const trust = (folders) => { fs.mkdirSync(path.join(home, '.bob'), { recursive: true }); fs.writeFileSync(path.join(home, '.bob', 'trustedFolders.json'), JSON.stringify({ version: 1, folders })); };
   const parent = path.dirname(cwd);
   for (const [folders, trusted] of [
@@ -201,4 +227,6 @@ test('a folder Bob does not trust is reported, because Bob runs no hooks there',
   fs.mkdirSync(path.join(home, '.bob', 'settings'));
   fs.writeFileSync(path.join(home, '.bob', 'settings', 'settings.json'), '{"security":{"folderTrust":{"enabled":false}}}');
   assert.equal(bobTrustsFolder(cwd, []), true, 'the person turned the trust check off');
+  fs.writeFileSync(path.join(home, '.bob', 'settings', 'settings.json'), '{"disableGlobalHooks":true}');
+  assert.match((await spawnBob()).degraded, /disableGlobalHooks/);
 });

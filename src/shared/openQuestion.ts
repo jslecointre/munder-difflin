@@ -27,7 +27,8 @@
  *  ExitPlanMode is the plan approval menu, the same shape as a question.
  *  ask_followup_question is IBM Bob's: it also asks one after an approval is
  *  refused, with "go ahead" selected and no PermissionRequest. */
-export const HUMAN_QUESTION_TOOLS: readonly string[] = ['AskUserQuestion', 'ExitPlanMode', 'ask_followup_question'];
+const BOB_QUESTION = 'ask_followup_question';
+export const HUMAN_QUESTION_TOOLS: readonly string[] = ['AskUserQuestion', 'ExitPlanMode', BOB_QUESTION];
 
 export function isHumanQuestionTool(tool: string | undefined): boolean {
   return !!tool && HUMAN_QUESTION_TOOLS.includes(tool);
@@ -74,6 +75,8 @@ export class OpenQuestionTracker {
    *  gives none). A list, because a sub agent's prompt reports under its parent's
    *  id: resolving one says nothing about the other. */
   private approvals = new Map<string, string[]>();
+  /** Agents whose turn has ended: the next prompt is a person's, not a sub agent's. */
+  private turnOver = new Set<string>();
   /** Told on every open and close, so a screen can say what a queue waits on. */
   private heard = new Set<() => void>();
 
@@ -90,8 +93,11 @@ export class OpenQuestionTracker {
     const effect = questionEffect(event, tool);
     const was = this.isOpen(agentId);
     if (effect === 'open') this.open.set(agentId, tool as string);
-    else if (effect === 'close') this.open.delete(agentId);
+    // A dismissed Bob question sends its PostToolUse, so a prompt beside one is a sub agent's.
+    else if (effect === 'close' && !(event === 'UserPromptSubmit' && this.open.get(agentId) === BOB_QUESTION)) this.open.delete(agentId);
     this.noteApproval(agentId, event, source, toolUseId);
+    if (event === 'Stop') this.turnOver.add(agentId);
+    else if (event === 'UserPromptSubmit') this.turnOver.delete(agentId);
     if (this.isOpen(agentId) !== was) this.told();
     return effect;
   }
@@ -100,14 +106,15 @@ export class OpenQuestionTracker {
     // A compaction starts a session too, in the same process: its prompts are still up.
     if (event === 'SessionStart' && source === 'compact') return;
     let left = this.approvals.get(agentId) ?? [];
-    if (event === 'PermissionRequest') left = [...left, id];
+    if (event === 'PermissionRequest') left = id && left.includes(id) ? left : [...left, id];
     else if (event === 'PermissionResolved') {
       const at = left.includes(id) ? left.indexOf(id) : id ? left.indexOf('') : 0;
       left = left.filter((_, i) => i !== at);
     } else if (event === 'PostToolUse' && id) left = left.filter((x) => x !== id); // it ran, so it was approved
     // A sub agent of Bob starts with a prompt of its own under its parent's id, so a
-    // prompt ends only the approvals that have no id to be ended by.
-    else if (event === 'UserPromptSubmit') left = left.filter((x) => x !== '');
+    // prompt inside a turn ends only the approvals that have no id to be ended by. One
+    // after a turn is a person's, and clears an approval whose end was never reported.
+    else if (event === 'UserPromptSubmit') left = this.turnOver.has(agentId) ? [] : left.filter((x) => x !== '');
     else if (event && APPROVALS_GONE.includes(event)) left = [];
     if (left.length) this.approvals.set(agentId, left);
     else this.approvals.delete(agentId);

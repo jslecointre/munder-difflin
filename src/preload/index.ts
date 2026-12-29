@@ -1312,8 +1312,8 @@ const api = {
   /** 0.5.8: the needs a fix notices no floor has shown yet; taking them clears them. */
   hiveTakeDegraded: (): Promise<Array<{ agentId: string; name: string; reason: string; message: string }>> =>
     ipcRenderer.invoke('hive:takeDegraded').then((v) => (Array.isArray(v) ? v : []), () => []),
-  /** The questions and approval prompts open in the agents' terminals now, or null when main did not answer. */
-  hiveOpenMenus: (): Promise<OpenMenus | null> => ipcRenderer.invoke('hive:openMenus').catch(() => null),
+  /** The prompts open in the agents' terminals now, and the agents that run without their hooks. Null when main did not answer. */
+  hiveHookState: (): Promise<{ menus: OpenMenus; hooksOff: string[] } | null> => ipcRenderer.invoke('hive:hookState').catch(() => null),
   /** An agent started without something it needs: its hooks cannot run on this
    *  machine, or its proxy bridge never bound (plan F, gate of #190 W2). Shown
    *  in the app by default; the native toast stays gated on notifications. */

@@ -67,11 +67,16 @@ const BOOT_GRACE_MS = 35_000;
 // submitToPty additionally waits for the terminal's readiness handshake.
 const SEED_BOOT_MS = 12_000;
 
+/** Agents running without the hooks their engine has (main's agentsWithoutHooks): they are
+ *  treated like an engine that has none, until a hook of theirs arrives. */
+const hooksOff = new Set<string>();
+
 /** Hive-aware / hooks-bridge engines get standing goals via HookServer
  *  (SessionStart + UserPromptSubmit). Cursor and other no-hook engines need the
  *  goal prepended onto queued PTY deliveries so an Edit Agent save still lands
  *  on the next drain cycle without a restart. */
 function usesHookStandingGoal(agent: Agent): boolean {
+  if (hooksOff.has(agent.id)) return false;
   const provider = inferAgentProvider(agent.command, agent.provider);
   const preset = providerPreset(provider);
   if (preset.hiveAware) return true;
@@ -649,6 +654,7 @@ export function useHive(config: HarnessConfig | null): void {
     };
     const stop = window.cth.onHiveHookEvent((e) => {
       if (!e.agentId) return;
+      hooksOff.delete(e.agentId);
       const { updateAgent, agents } = useStore.getState();
       const self = agents.find((a) => a.id === e.agentId);
       if (!self) return;
@@ -662,7 +668,7 @@ export function useHive(config: HarnessConfig | null): void {
       // the drains ask this tracker directly, so a breaker pinned agent, whose
       // status never leaves 'looping', is held too.
       const neededApproval = openQuestions.needsApproval(e.agentId);
-      const question = openQuestions.note(e.agentId, e.event, e.tool, e.source, e.toolUseId);
+      const question = openQuestions.note(e.agentId, e.event, e.event === 'PreToolUse' && e.blocked ? undefined : e.tool, e.source, e.toolUseId);
       const needsApproval = openQuestions.needsApproval(e.agentId);
       const menu = menuStatus(openQuestions, e.agentId, self.isGod);
       // The prompt was answered: back to work, or to the question still up. Any
@@ -761,8 +767,13 @@ export function useHive(config: HarnessConfig | null): void {
     });
     // A reloaded window has forgotten the open menus, and an open menu sends no more
     // events. Main's answer holds every event before it, and later ones come after it.
-    void window.cth.hiveOpenMenus?.().then((menus) => { if (menus) openQuestions.restore(menus); });
-    return stop;
+    void window.cth.hiveHookState?.().then((state) => {
+      if (!state) return;
+      openQuestions.restore(state.menus);
+      for (const id of state.hooksOff) hooksOff.add(id);
+    });
+    const stopDegraded = window.cth.onHiveDegraded?.((e) => { if (e.reason === 'bob-hooks') hooksOff.add(e.agentId); });
+    return () => { stop(); stopDegraded?.(); };
   }, []);
 
   // Main has typed the first byte of the send it is submitting there: from now Home says Sent, not Queued.
@@ -1257,7 +1268,7 @@ export function useHive(config: HarnessConfig | null): void {
             removeQueuedMessage(srcId, next.id);
             // An engine whose CLI reports its prompts: with no prompt by then, the person is told it was not
             // delivered, never left on Sent for good (Pam, round 6; Stanley, A3 x1). A late prompt still proves it.
-            if (!proved && !wakeOptionsFor(inferAgentProvider(target.command, target.provider)).selfFile) notDeliveredLater(target.id, srcId, next.id, promptTail(typed), typedAt);
+            if (!proved && !hooksOff.has(target.id) && !wakeOptionsFor(inferAgentProvider(target.command, target.provider)).selfFile) notDeliveredLater(target.id, srcId, next.id, promptTail(typed), typedAt);
             // Zero the gauge on a DELIVERED /clear — the new session's context
             // isn't known until statusLine fires after the first post-clear
             // response, so leaving it at the old value shows a stale-full bar.

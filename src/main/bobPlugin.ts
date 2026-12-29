@@ -40,12 +40,13 @@ function writeIfChanged(path: string, value: unknown): void {
 }
 
 /** One hook line. Bob runs it with /bin/sh, or cmd.exe on Windows. The shell checks
- *  for our socket first, so a Bob session outside the app starts no process, and
- *  still works after the app itself is gone. */
+ *  first that the app started this Bob: any other session, also one an agent runs in
+ *  its shell, starts no process and still works after the app itself is gone.
+ *  HIVE_BOB is set for Bob agents only; Bob sets BOBSHELL_CLI for the commands it runs. */
 export function bobHookCommand(launcher: string, shim: string, platform: NodeJS.Platform = process.platform): string {
-  if (platform === 'win32') return `if defined HIVE_SOCK "${launcher}" "${shim}"`;
+  if (platform === 'win32') return `if defined HIVE_BOB if not defined BOBSHELL_CLI "${launcher}" "${shim}"`;
   const quote = (path: string): string => `'${path.replace(/'/g, `'\\''`)}'`;
-  return `[ -z "$HIVE_SOCK" ] || ${quote(launcher)} ${quote(shim)}`;
+  return `[ -z "$HIVE_BOB" ] || [ -n "$BOBSHELL_CLI" ] || ${quote(launcher)} ${quote(shim)}`;
 }
 
 /** Install or refresh the plugin. Throws when it cannot be written. False when the
@@ -74,11 +75,18 @@ export function removeBobPlugin(): void {
   rmSync(join(bobDir(), 'plugins', '.data', PLUGIN), { recursive: true, force: true });
 }
 
+const settings = (): Record<string, unknown> | null => readJson(join(bobDir(), 'settings', 'settings.json'));
+
+/** The person switched off every global hook in Bob, a plugin's included. */
+export function bobGlobalHooksOff(): boolean {
+  return settings()?.disableGlobalHooks === true;
+}
+
 /** Will Bob run hooks in this folder? It does so only in a folder it trusts: named by
  *  `--trust`, or in its own list, where an entry covers the folders inside it. */
 export function bobTrustsFolder(cwd: string, args: readonly string[]): boolean {
   if (args.includes('--trust')) return true;
-  const security = readJson(join(bobDir(), 'settings', 'settings.json'))?.security as { folderTrust?: { enabled?: unknown } } | undefined;
+  const security = settings()?.security as { folderTrust?: { enabled?: unknown } } | undefined;
   if (security?.folderTrust?.enabled === false) return true;
   const folders = readJson(join(bobDir(), 'trustedFolders.json'))?.folders;
   if (!folders || typeof folders !== 'object') return false;
