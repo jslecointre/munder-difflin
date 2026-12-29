@@ -2376,7 +2376,9 @@
       "retry": "もう一度試す",
       "check": "再確認",
       "working": "処理中…",
-      "docs": "ドキュメントを開く"
+      "docs": "ドキュメントを開く",
+      "oldNodeWhat": "{{label}} には Node.js {{needed}} 以降が必要ですが、このコンピューターにあるのは {{found}} です。「インストール」を押すと、まず nodejs.org から Node.js {{version}} を入れて（チェックサム確認済み）、その後これを実行します。nvm などのバージョン管理ツールを使っている場合は、そちらで新しい Node.js に切り替えてください。",
+      "manualOldNodeWhat": "{{label}} には Node.js {{needed}} 以降が必要ですが、このコンピューターにあるのは {{found}} です。nodejs.org から新しい Node.js をインストールし、下の行をターミナルで実行してから「再確認」を押してください。"
     },
     "cliLogin": {
       "title": "サインインして続行",

@@ -2376,7 +2376,9 @@
       "retry": "重试",
       "check": "再次检查",
       "working": "处理中…",
-      "docs": "打开文档"
+      "docs": "打开文档",
+      "oldNodeWhat": "{{label}} 需要 Node.js {{needed}} 或更高版本，而这台电脑上是 {{found}}。“安装”会先从 nodejs.org 安装 Node.js {{version}}（经校验和检查），然后运行这条命令。如果你使用 nvm 之类的版本管理器，请改为在其中切换到更新的 Node.js。",
+      "manualOldNodeWhat": "{{label}} 需要 Node.js {{needed}} 或更高版本，而这台电脑上是 {{found}}。请先从 nodejs.org 安装更新的 Node.js，在终端中运行下面这行命令，然后点击“再次检查”。"
     },
     "cliLogin": {
       "title": "登录后继续",

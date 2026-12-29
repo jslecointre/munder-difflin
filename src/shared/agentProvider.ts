@@ -165,6 +165,8 @@ export interface AgentProviderPreset {
    *  Trusted, hardcoded constants — never user/manifest input. MUST contain no
    *  double-quotes: the Windows form is wrapped verbatim in `cmd /d /s /c "…"`. */
   nativeInstallCommand?: { posix: string; win32: string };
+  /** Lowest Node.js this CLI runs on, as `major.minor`, when it is above the app's own floor. */
+  minNode?: string;
   /** Optional docs URL surfaced as a manual-setup hint in the missing-CLI banner. */
   docsUrl?: string;
   /** Extra argv tokens that count as an explicit permission stance (so the auto
@@ -656,6 +658,7 @@ export const AGENT_PROVIDER_PRESETS: AgentProviderPreset[] = [
     positionalInitialPrompt: true,
     resumeFlag: '--resume',
     installCommand: 'npm install -g @ibm/bob',
+    minNode: '22.15', // package.json `engines` of 2.2.0
     docsUrl: 'https://bob.ibm.com/docs/shell'
   },
   {

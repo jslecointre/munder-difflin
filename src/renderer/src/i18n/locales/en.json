@@ -2376,7 +2376,9 @@
       "retry": "Try again",
       "check": "Check again",
       "working": "Working…",
-      "docs": "Open the docs"
+      "docs": "Open the docs",
+      "oldNodeWhat": "{{label}} needs Node.js {{needed}} or later, and this computer has {{found}}. Install puts Node.js {{version}} on first, from nodejs.org and checksum checked, then runs this. If you use a version manager such as nvm, switch to a newer Node.js there instead.",
+      "manualOldNodeWhat": "{{label}} needs Node.js {{needed}} or later, and this computer has {{found}}. Install a newer Node.js from nodejs.org, run the line below in a terminal, then press Check again."
     },
     "cliLogin": {
       "title": "Sign in to continue",

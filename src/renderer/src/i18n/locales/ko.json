@@ -2376,7 +2376,9 @@
       "retry": "다시 시도",
       "check": "다시 확인",
       "working": "작업 중…",
-      "docs": "문서 열기"
+      "docs": "문서 열기",
+      "oldNodeWhat": "{{label}}에는 Node.js {{needed}} 이상이 필요한데, 이 컴퓨터에는 {{found}}이(가) 있습니다. 설치를 누르면 먼저 nodejs.org에서 Node.js {{version}} 버전을 받아 체크섬을 확인하고 설치한 뒤, 이 명령을 실행합니다. nvm 같은 버전 관리자를 사용한다면 대신 거기서 더 새로운 Node.js로 전환하세요.",
+      "manualOldNodeWhat": "{{label}}에는 Node.js {{needed}} 이상이 필요한데, 이 컴퓨터에는 {{found}}이(가) 있습니다. nodejs.org에서 더 새로운 Node.js를 설치하고 터미널에서 아래 줄을 실행한 다음 다시 확인을 누르세요."
     },
     "cliLogin": {
       "title": "계속하려면 로그인하세요",

@@ -46,10 +46,13 @@ export function nodeMajor(version: string | null | undefined): number | null {
   return m ? Number(m[1]) : null;
 }
 
-/** Whether the user's own Node is good enough to be left alone. */
-export function nodeIsUsable(version: string | null | undefined): boolean {
-  const major = nodeMajor(version);
-  return major !== null && major >= NODE_FLOOR_MAJOR;
+/** Whether the user's own Node is good enough to be left alone. `needed` is an
+ *  engine's own floor as `major.minor` (preset.minNode), when it is above ours. */
+export function nodeIsUsable(version: string | null | undefined, needed = `${NODE_FLOOR_MAJOR}.0`): boolean {
+  const m = /^v?(\d+)\.(\d+)/.exec((version ?? '').trim());
+  if (!m) return false;
+  const [major, minor] = needed.split('.').map(Number);
+  return Number(m[1]) > major || (Number(m[1]) === major && Number(m[2]) >= minor);
 }
 
 type VersionProbe = (nodePath: string) => string;

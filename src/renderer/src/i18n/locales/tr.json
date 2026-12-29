@@ -2376,7 +2376,9 @@
       "retry": "Yeniden dene",
       "check": "Tekrar kontrol et",
       "working": "Çalışıyor…",
-      "docs": "Belgeleri aç"
+      "docs": "Belgeleri aç",
+      "oldNodeWhat": "{{label}} için Node.js {{needed}} veya üstü gerekir; bu bilgisayarda {{found}} var. Yükle düğmesi önce Node.js {{version}} sürümünü nodejs.org üzerinden indirip sağlama toplamını doğrulayarak kurar, ardından bunu çalıştırır. nvm gibi bir sürüm yöneticisi kullanıyorsanız bunun yerine orada daha yeni bir Node.js sürümüne geçin.",
+      "manualOldNodeWhat": "{{label}} için Node.js {{needed}} veya üstü gerekir; bu bilgisayarda {{found}} var. nodejs.org üzerinden daha yeni bir Node.js yükleyin, aşağıdaki satırı bir terminalde çalıştırın, ardından Tekrar kontrol et düğmesine basın."
     },
     "cliLogin": {
       "title": "Devam etmek için giriş yapın",

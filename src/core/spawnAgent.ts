@@ -31,7 +31,7 @@ import { argsWithAutoModeFlag, inferAgentProvider, isClaudeProvider, nonInteract
 import { buildMissingCliScript, chooseInstallRung, describeMissingCli } from '../main/cliInstall';
 import { isPrintModeRun, type CliSetupState } from '../shared/cliSetup';
 import { checkSignedIn, hasSignInCheck } from '../main/cliReadiness';
-import { detectNodeVersion, nodeIsUsable, resolveNodeInstaller } from '../main/nodeInstall';
+import { detectNodeVersion, NODE_FLOOR_MAJOR, nodeIsUsable, resolveNodeInstaller } from '../main/nodeInstall';
 import type { PtyOwner } from './host';
 import type { PtyManager, SpawnOptions } from '../main/pty';
 import type { HiveManager, AgentMeta } from '../main/hive';
@@ -245,9 +245,12 @@ export function createSpawnAgent<O extends PtyOwner>(d: SpawnDeps<O>): (opts: Ag
         // An npm whose Node is BELOW the floor counts as unavailable: founder rule
         // (2026-08-07) is "their Node newer than ours → leave it alone; absent or
         // older → install the latest stable for them".
-        const npmAvailable =
-          ptyManager.isCommandAvailable('npm') &&
-          nodeIsUsable(detectNodeVersion(ptyManager.commandPath('node')));
+        // Some engines need a newer Node than the app does (preset.minNode).
+        const nodeFound = detectNodeVersion(ptyManager.commandPath('node'));
+        const needed = providerPreset(provider).minNode;
+        const nodeOk = nodeIsUsable(nodeFound, needed);
+        const oldNode = nodeFound && !nodeOk ? { found: nodeFound, needed: needed ?? String(NODE_FLOOR_MAJOR) } : undefined;
+        const npmAvailable = ptyManager.isCommandAvailable('npm') && nodeOk;
         // Only reach the network when we actually need to (npm missing/too old);
         // resolveNodeInstaller is timeout-bounded and returns null offline, which
         // simply drops the ladder to the native/manual rung.
@@ -259,7 +262,7 @@ export function createSpawnAgent<O extends PtyOwner>(d: SpawnDeps<O>): (opts: Ag
         // missing), and pty:installCli re-enters here with installNow. The manual
         // rung has nothing to run, so it is the same spawn failure it always was.
         if (!opts.installNow) {
-          const state = describeMissingCli(provider, bin, npmAvailable, process.platform, nodeInstaller);
+          const state = describeMissingCli(provider, bin, npmAvailable, process.platform, nodeInstaller, oldNode);
           pendingCliMissing.set(opts.id, { opts, owner, state });
           sendCliMissing(opts.id, owner, state);
           if (rung.kind === 'manual') analytics.track('agent_spawn_failed', { provider, reason: 'cli_missing' });
@@ -272,7 +275,7 @@ export function createSpawnAgent<O extends PtyOwner>(d: SpawnDeps<O>): (opts: Ag
             command: bin,
             cols: opts.cols,
             rows: opts.rows,
-            shellScript: buildMissingCliScript(bin, provider, npmAvailable, process.platform, nodeInstaller)
+            shellScript: buildMissingCliScript(bin, provider, npmAvailable, process.platform, nodeInstaller, oldNode)
           },
           owner
         );

@@ -16,6 +16,9 @@ import type { AgentProvider } from './agentProvider';
 
 export type CliMissingRung = 'npm' | 'node-then-npm' | 'native' | 'manual';
 
+/** A Node.js below what the engine needs ("v20.18.1", "22.15"). */
+export interface OldNode { found: string; needed: string }
+
 export interface CliMissingState {
   provider: AgentProvider;
   /** The provider's friendly name ("Claude Code"). */
@@ -31,6 +34,8 @@ export interface CliMissingState {
   manualCommand: string | null;
   /** Node.js is absent or too old for the npm rung. */
   nodeMissing: boolean;
+  /** Set when Node.js is there but too old: what was found, and what is needed. */
+  oldNode?: OldNode;
   /** The Node the node-then-npm rung installs first ("v24.19.0"). */
   nodeVersion?: string;
   docsUrl?: string;

@@ -2376,7 +2376,9 @@
       "retry": "Erneut versuchen",
       "check": "Erneut prüfen",
       "working": "Läuft…",
-      "docs": "Doku öffnen"
+      "docs": "Doku öffnen",
+      "oldNodeWhat": "{{label}} braucht Node.js {{needed}} oder neuer, auf diesem Computer ist {{found}}. Installieren spielt zuerst Node.js {{version}} von nodejs.org auf, mit geprüfter Prüfsumme, und führt dann das hier aus. Wenn du einen Versionsmanager wie nvm nutzt, wechsle stattdessen dort zu einem neueren Node.js.",
+      "manualOldNodeWhat": "{{label}} braucht Node.js {{needed}} oder neuer, auf diesem Computer ist {{found}}. Installiere ein neueres Node.js von nodejs.org, führe die Zeile unten in einem Terminal aus und drücke dann auf Erneut prüfen."
     },
     "cliLogin": {
       "title": "Melde dich an, um fortzufahren",

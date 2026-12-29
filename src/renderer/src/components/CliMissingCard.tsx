@@ -68,8 +68,10 @@ export function CliMissingCard({ ptyId, state }: { ptyId: string; state: CliMiss
   let what: string;
   if (custom) what = t('terminal.cliMissing.customWhat');
   else if (state.rung === 'npm') what = t('terminal.cliMissing.npmWhat');
+  else if (state.rung === 'node-then-npm' && state.oldNode) what = t('terminal.cliMissing.oldNodeWhat', { label: state.label, ...state.oldNode, version: state.nodeVersion ?? 'Node.js' });
   else if (state.rung === 'node-then-npm') what = t('terminal.cliMissing.nodeWhat', { version: state.nodeVersion ?? 'Node.js' });
   else if (state.rung === 'native') what = t('terminal.cliMissing.nativeWhat', { label: state.label });
+  else if (state.oldNode) what = t('terminal.cliMissing.manualOldNodeWhat', { label: state.label, ...state.oldNode });
   else if (state.nodeMissing) what = t('terminal.cliMissing.manualNodeWhat');
   else what = t('terminal.cliMissing.manualWhat', { label: state.label });
   const shown = state.command ?? state.manualCommand;

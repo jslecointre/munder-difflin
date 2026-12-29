@@ -2376,7 +2376,9 @@
       "retry": "Riprova",
       "check": "Ricontrolla",
       "working": "In corso…",
-      "docs": "Apri la documentazione"
+      "docs": "Apri la documentazione",
+      "oldNodeWhat": "{{label}} richiede Node.js {{needed}} o successivo, e questo computer ha {{found}}. Installa mette prima Node.js {{version}}, da nodejs.org con checksum verificato, poi esegue questo. Se usi un gestore di versioni come nvm, passa invece lì a un Node.js più recente.",
+      "manualOldNodeWhat": "{{label}} richiede Node.js {{needed}} o successivo, e questo computer ha {{found}}. Installa un Node.js più recente da nodejs.org, esegui la riga qui sotto in un terminale, poi premi Ricontrolla."
     },
     "cliLogin": {
       "title": "Accedi per continuare",
