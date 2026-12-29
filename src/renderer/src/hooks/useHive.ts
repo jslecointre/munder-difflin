@@ -539,7 +539,8 @@ export function useHive(config: HarnessConfig | null): void {
       const godName = resolveGodName(reg?.agents?.[GOD_ID]?.name);
 
       const godProvider = config.godProvider ?? 'claude';
-      const godModel = config.godModel;
+      // Bob has no model option: a saved one is another engine's.
+      const godModel = providerPreset(godProvider).modelFlag ? config.godModel : undefined;
       // A hand edited line wins over the derived one (0.5.3 bug 20).
       const command = effectiveGodCommand(config.godCommand, buildSpawnCommand(config, godModel, godProvider), godProvider);
       const [exe, ...args] = tokenizeCommand(command.trim());

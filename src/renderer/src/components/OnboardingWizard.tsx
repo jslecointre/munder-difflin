@@ -523,9 +523,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                       disabled instead of hidden, so "Copilot is missing" reads as the
                       real constraint — no inbox drain path — not as "unsupported". */}
                   {onboardingEngineChoices().workersOnly.map((p) => {
-                    // One that takes mail (Bob) can join the team, not only as a temp.
-                    const only = p.canReceiveInbox ? 'teamOnly' : 'workersOnly';
-                    const hint = t(`onboarding.orchestrator.${only}Hint`);
+                    const hint = t('onboarding.orchestrator.workersOnlyHint');
                     return (
                     <label key={p.id} aria-disabled title={hint} style={{
                       display: 'flex', alignItems: 'center', gap: 10,
@@ -556,7 +554,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                         background: 'var(--cth-paper-100)', color: 'var(--cth-ink-500)',
                         boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
                         fontFamily: 'var(--cth-font-display)', flexShrink: 0
-                      }}>{t(`onboarding.orchestrator.${only}`)}</span>
+                      }}>{t('onboarding.orchestrator.workersOnly')}</span>
                     </label>
                     );
                   })}

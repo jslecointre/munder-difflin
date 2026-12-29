@@ -90,6 +90,18 @@ Bob 2.2.0, set up as before. 0.61 Bobcoins.
 | Disconnect in Settings while Bob runs | Pass. Its next turn sent no hook and had no hive tool, without a restart |
 | Mail after that | Pass. Typed into the terminal and answered |
 
+### Sixth run: Michael on Bob
+
+Bob 2.2.0, set up as before, with Michael, one agent and one temp all on Bob. 2.93 Bobcoins, about 2.1 of them
+Michael's.
+
+| Test | Result |
+|---|---|
+| Start, then resume after an app restart | Pass. The orientation prompt typed during his first turn is taken |
+| A request with two parts: one for an agent, one for a temp | Pass. Board line, two cards, mail, temp, both answers on the cards, report. About a minute, no approval prompt |
+| Cards the app gave keys to in between | Pass. His later edits kept the keys and times |
+| A new folder under `projects/` | Pass, with Bob's own shell and no prompt (sandbox off) |
+
 **Not tested:** the licence screen, Windows and Linux.
 
 Beyond the spike, this assessment read `--help`, IBM's docs, and the installed `dist/bob.js`. Bob's internals can change
@@ -132,7 +144,12 @@ between releases.
 - The Bob brief must name these tools in place of the file paths in the standard protocol text.
 
 Bob tells the model that the call "was changed before execution" and shows the changed value, so the token is visible
-to that agent. It must therefore grant nothing beyond the agent's own folder.
+to that agent. It must therefore grant nothing the agent may not do anyway.
+
+**Michael's token** opens more, because he keeps shared files: he may change `board.md`, `tasks.json` and the request
+folders, and read the other agents' folders. The app changes `tasks.json` too, so he changes it one piece at a time with
+`edit_file`, on the file as it is at that moment. A result that isn't a valid board is refused, and so is an edit while
+the app writes. His folder is the harness home, so Bob's own tools reach `projects/` without the hive tools.
 
 ### R2. Automatic typing can approve a permission prompt
 

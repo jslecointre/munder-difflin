@@ -1048,9 +1048,7 @@
       "workersOnly": "SÓ TEMPORÁRIOS",
       "workersOnlyHint": "Ainda não consegue processar o correio da colmeia, então não pode ser o motor do seu clone. Continua disponível ao contratar temporários.",
       "model": "Modelo",
-      "modelNote": "Isto só define o motor de {{godName}}. Depois você pode usar outros provedores em cada agente.",
-      "teamOnly": "SÓ EQUIPE",
-      "teamOnlyHint": "Ainda não pode ser o motor do seu clone. Você pode contratá-lo para a sua equipe."
+      "modelNote": "Isto só define o motor de {{godName}}. Depois você pode usar outros provedores em cada agente."
     },
     "repos": {
       "descPlain": "Adicione seus projetos. Um projeto é simplesmente uma pasta: pode ter código, documentos, notas ou qualquer arquivo com que você queira que seus agentes trabalhem. Você pode criar uma pasta nova ou escolher uma existente, e adicionar mais quando quiser.",
