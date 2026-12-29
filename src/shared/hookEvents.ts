@@ -3,6 +3,8 @@ export interface HookEvent {
   agentId?: string;
   event: string;
   tool?: string;
+  /** The engine's id for this tool call: tells one approval prompt from another. */
+  toolUseId?: string;
   notificationType?: string;
   source?: string;
   message?: string;
@@ -14,7 +16,7 @@ export interface HookEvent {
   promptTail?: string;
 }
 
-const OPTIONAL_STRING_FIELDS = ['tool', 'notificationType', 'source', 'message', 'promptTail'] as const;
+const OPTIONAL_STRING_FIELDS = ['tool', 'toolUseId', 'notificationType', 'source', 'message', 'promptTail'] as const;
 
 /** Validate an untrusted payload before it crosses the Electron IPC boundary. */
 export function validateHookEvent(value: unknown): value is HookEvent {

@@ -36,7 +36,7 @@ interface AgentHooks {
 /**
  * A PROMPT THAT ASKS THE PERSON IS OPEN (trigger-prompt-058, god, 9 Nov 2026: a launch desk trigger's Enter approved a
  * subagent's permission prompt that had waited 3 hours, and its own text was lost). Opened by a Notification that needs
- * the person or by the AskUserQuestion tool. A known Claude notification_type decides; without one, the shared
+ * the person or by the AskUserQuestion tool (Bob: ask_followup_question). A known Claude notification_type decides; without one, the shared
  * HITL-first message rule in hookClassify.ts decides.
  * Closed only by what answers it: the tool running or failing (PostToolUse, PostToolUseFailure), the engine saying so (PermissionResolved; a second prompt is held by openQuestion.ts), a prompt sent
  * (UserPromptSubmit), or a session that ends or begins (SessionEnd, SessionStart). Not by a Stop: a background subagent's prompt stays open after
@@ -67,7 +67,7 @@ export class HookProofRecord {
     a.lastAt.set(event, at);
     if (TURN_EVENTS.has(event)) a.turnAt = at;
     if (classifyHook(event, extra?.message, extra?.notificationType) === 'needsHuman') a.askOpenAt = at;
-    else if (event === 'PreToolUse' && extra?.tool === 'AskUserQuestion') a.askOpenAt = at;
+    else if (event === 'PreToolUse' && (extra?.tool === 'AskUserQuestion' || extra?.tool === 'ask_followup_question')) a.askOpenAt = at;
     else if (ASK_CLOSED.has(event)) a.askOpenAt = 0;
     if (event === 'UserPromptSubmit' && typeof prompt === 'string') {
       a.prompts.push({ at, tail: promptTail(prompt) });

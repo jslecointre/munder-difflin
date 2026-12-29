@@ -59,10 +59,11 @@ test('HookServer.handle hands onEvent each field in its own slot', () => {
     message: 'msg-value',
     tool_name: 'tool-value',
     source: 'source-value',
-    notification_type: 'type-value'
+    notification_type: 'type-value',
+    tool_use_id: 'id-value'
   });
   assert.equal(calls.length, 1);
-  assert.deepEqual(calls[0], ['alice', 'Notification', 'msg-value', 'tool-value', 'source-value', 'type-value']);
+  assert.deepEqual(calls[0], ['alice', 'Notification', 'msg-value', 'tool-value', 'source-value', 'type-value', 'id-value']);
 });
 
 test('a permission_prompt through HookServer.handle arms the HITL hold despite idle wording', () => {

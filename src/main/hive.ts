@@ -22,6 +22,7 @@ import { officePaths } from '../core/paths';
 import { agentIdentity, HIVE_IDENTITY_FILE, writeCursorIdentity } from '../core/agentIdentity';
 import { hookSockTooLong, shortHookSockPath } from '../core/hookSockPlace';
 import { PendingNotices, type DegradedNotice } from './degradedPending';
+import { bobGlobalHooksOff, bobHookCommand, bobTrustsFolder, installBobPlugin } from './bobPlugin';
 import {
   existsSync, mkdirSync, readFileSync, writeFileSync, renameSync,
   readdirSync, statSync, lstatSync, realpathSync, rmSync, appendFileSync,
@@ -697,6 +698,11 @@ export class HiveManager {
   }
 
   /** Every needs a fix notice: kept until a floor takes it (degradedPending.ts), then pushed to the window. */
+  /** Agents started without the hooks their engine has. A hook that arrives ends it:
+   *  the person may trust the folder while the agent runs. */
+  private readonly hooksOff = new Set<string>();
+  agentsWithoutHooks(): string[] { return [...this.hooksOff]; }
+
   private degraded(n: DegradedNotice): void {
     this.pendingDegraded.add(n);
     this.emit?.('hive:degraded', n);
@@ -1350,7 +1356,8 @@ export class HiveManager {
 
   /**
    * The FLOOR INDEPENDENT home of the hook shims that live in a user's GLOBAL
-   * CLI config (agy's `~/.gemini/…/hooks.json`, Grok's `~/.grok/hooks/`). Set by
+   * CLI config (agy's `~/.gemini/…/hooks.json`, Grok's `~/.grok/hooks/`, Bob's
+   * plugin). Set by
    * the main process to `app.getPath('appData')/munder-difflin/shared/bin`;
    * hive.ts deliberately does not import electron. null (tests, headless) keeps
    * the legacy per floor path.
@@ -1385,7 +1392,7 @@ export class HiveManager {
   }
 
   /**
-   * Write the shared shim bundle (both global config shims plus the bundled
+   * Write the shared shim bundle (the global config shims plus the bundled
    * node launcher they run under) into the shared bin under ONE content hashed
    * directory and return the paths a hook command for `name` should name.
    * Idempotent: an identical bundle is left untouched, a different text lands
@@ -1393,7 +1400,7 @@ export class HiveManager {
    * configured or the write failed, and the caller stays on the legacy per
    * floor paths (exactly the pre fix behaviour).
    */
-  private installSharedShim(name: 'agy-hook.cjs' | 'grok-hook.cjs'): { shim: string; launcher: string } | null {
+  private installSharedShim(name: 'agy-hook.cjs' | 'grok-hook.cjs' | 'bob-hook.cjs'): { shim: string; launcher: string } | null {
     const base = this._sharedBinDir;
     if (!base) return null;
     try {
@@ -1401,7 +1408,8 @@ export class HiveManager {
       const files: Record<string, string> = {
         [launcherName]: this.nodeLauncherText(),
         'agy-hook.cjs': AGY_HOOK_SHIM,
-        'grok-hook.cjs': GROK_HOOK_SHIM
+        'grok-hook.cjs': GROK_HOOK_SHIM,
+        'bob-hook.cjs': BOB_HOOK_SHIM
       };
       const dir = join(base, shimBundleHash(files));
       mkdirSync(dir, { recursive: true });
@@ -1588,6 +1596,8 @@ export class HiveManager {
        *  decided by the caller (hookTransport.ts chooseHookTransport). Undefined
        *  means nobody decided, so the command hooks are written as before. */
       hookTransport?: HookTransport;
+      /** The arguments the CLI starts with, before the ones added here. */
+      launchArgs?: readonly string[];
     } = {}
   ): Promise<SpawnInjection> {
     const root = this.root();
@@ -1828,6 +1838,17 @@ export class HiveManager {
             }
             else if (desc.shim === 'grok') {
               this.installGrokHooks();
+            }
+            else if (desc.shim === 'bob') {
+              const problem = this.installBobHooks(meta, opts.launchArgs ?? []);
+              env.HIVE_BOB = '1';
+              env.BOBSHELL_CLI = ''; // set when the app itself was started from a Bob shell
+              if (problem) {
+                this.hooksOff.add(meta.id);
+                degraded = `${meta.name} has no live status, goal, response style, steering or pause: ${problem}`;
+                this.appendLog({ kind: 'bob-hooks-off', agentId: meta.id, name: meta.name });
+                this.degraded({ agentId: meta.id, name: meta.name, reason: 'bob-hooks', message: degraded });
+              }
             }
           } else if (desc.kind === 'proxy') {
             // Stable per-spawn session id, stamped on every synthesized payload so
@@ -2239,6 +2260,7 @@ export class HiveManager {
    * samples. Best-effort — never throws into a hook handler.
    */
   recordSession(agentId: string, sessionId: string): void {
+    this.hooksOff.delete(agentId);
     const root = this.root();
     if (!root || !sessionId) return;
     try {
@@ -4206,6 +4228,32 @@ export class HiveManager {
     } catch (e) { console.error('[hive] installGrokHooks failed:', e); }
   }
 
+  /** Bob's hooks, as a plugin of ours in `~/.bob/plugins/` (bobPlugin.ts). Returns
+   *  why this agent will run without them, in words for the person, or null. */
+  private installBobHooks(meta: AgentMeta, args: readonly string[]): string | null {
+    try {
+      const shared = this.installSharedShim('bob-hook.cjs');
+      const shim = shared?.shim ?? join(this.root()!, 'bin', 'bob-hook.cjs');
+      if (!shared) {
+        mkdirSync(dirname(shim), { recursive: true });
+        writeFileSync(shim, BOB_HOOK_SHIM, 'utf8');
+      }
+      if (!installBobPlugin(bobHookCommand(shared?.launcher ?? this.nodeCommand(), shim))) {
+        return 'the Munder Difflin plugin is switched off in Bob. Switch it on with "bob plugin enable munder-difflin", then restart the agent.';
+      }
+    } catch (e) {
+      console.error('[hive] installBobHooks failed:', e);
+      return `the Bob plugin could not be written (${(e as Error).message}). Fix that, then restart the agent.`;
+    }
+    if (bobGlobalHooksOff()) {
+      return 'global hooks are switched off in Bob. Set "disableGlobalHooks" to false in ~/.bob/settings/settings.json, then restart the agent.';
+    }
+    if (meta.cwd && !bobTrustsFolder(meta.cwd, args)) {
+      return `Bob runs hooks only in a folder it trusts. Trust ${meta.cwd} when Bob asks, or with /permissions in its terminal.`;
+    }
+    return null;
+  }
+
   /** Write the live fleet snapshot Michael reads (`fleet.json`, gitignored).
    *  Best-effort — called from a timer, must never throw. */
   writeFleetSnapshot(snapshot: unknown): void {
@@ -5149,7 +5197,7 @@ readHookStdin(isStatus ? ${HOOK_STATUS_PHASE_TIMEOUT_MS} : ${HOOK_PHASE_TIMEOUT_
 // it is set into template strings.
 export const HOOK_FRAME_FIT = `// Under the listener's 256 KB frame limit (core/hookServer.ts MAX_HOOK_FRAME_BYTES), with room for the office token.
 const HOOK_FRAME_ROOM = 200 * 1024;
-const HOOK_FRAME_KEEP = ['ping', 'hive_launch_agent', 'hive_hook_token', 'hook_event_name', 'agent_id', 'session_id', 'transcript_path', 'context_window', 'rate_limits', 'cwd', 'tool_name', 'stop_hook_active', 'prompt', 'source', 'notification_type', 'message', 'model', 'agent_type', 'input', 'output', 'cache_read', 'cache_creation'];
+const HOOK_FRAME_KEEP = ['ping', 'hive_launch_agent', 'hive_hook_token', 'hook_event_name', 'agent_id', 'session_id', 'transcript_path', 'context_window', 'rate_limits', 'cwd', 'tool_name', 'tool_use_id', 'stop_hook_active', 'prompt', 'source', 'notification_type', 'message', 'model', 'agent_type', 'input', 'output', 'cache_read', 'cache_creation'];
 // UTF-8 bytes of the frame; counted by hand where a host gives no Buffer (an extension run in a bare context). A
 // payload that cannot be written as JSON counts 0: it is left as it is, and its sender drops it as before.
 function hookFrameBytes(p) {
@@ -5738,5 +5786,46 @@ readHookStdin(${HOOK_PHASE_TIMEOUT_MS}, (data) => {
     c.on('error', () => process.exit(0));
     setTimeout(() => process.exit(0), ${HOOK_PHASE_TIMEOUT_MS}).unref();
   } catch (_) { process.exit(0); }
+});
+`;
+
+// ─── bob-hook shim (written to the shared bin, named by the Bob plugin) ───────
+// Bob's events and replies already have the hook server's shape, so both pass
+// through. Bob has no `continue: false`, so a halt becomes the refusal it does know.
+// Inert without AGENT_ID and HIVE_SOCK: the plugin loads in every Bob session.
+export const BOB_HOOK_SHIM = `#!/usr/bin/env node
+'use strict';
+const net = require('net');
+${HOOK_FRAME_FIT}
+${HOOK_STDIN_READER}
+const agentId = process.env.AGENT_ID;
+const sock = process.env.HIVE_SOCK;
+if (!agentId || !sock) process.exit(0);
+function halted(event, reason) {
+  if (event === 'PreToolUse') return { hookSpecificOutput: { hookEventName: event, permissionDecision: 'deny', permissionDecisionReason: reason } };
+  if (event === 'UserPromptSubmit') return { decision: 'block', reason: reason };
+  return null;
+}
+readHookStdin(${HOOK_PHASE_TIMEOUT_MS}, (data) => {
+  let payload;
+  try { payload = JSON.parse(data); } catch (_) { process.exit(0); }
+  payload.agent_id = agentId;
+  fitFrame(payload);
+  let resp = '';
+  const done = () => {
+    let out = null;
+    try {
+      const r = JSON.parse(resp);
+      out = r.continue === false ? halted(payload.hook_event_name, r.stopReason) : r.hookSpecificOutput ? r : null;
+    } catch (_) {}
+    if (out) process.stdout.write(JSON.stringify(out), () => process.exit(0));
+    else process.exit(0);
+  };
+  const c = net.createConnection(sock, () => c.write(JSON.stringify(payload) + '\\n'));
+  c.setEncoding('utf8');
+  c.on('data', (d) => { resp += d; });
+  c.on('end', done);
+  c.on('error', () => process.exit(0));
+  setTimeout(() => process.exit(0), ${HOOK_PHASE_TIMEOUT_MS}).unref();
 });
 `;
