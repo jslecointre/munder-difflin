@@ -54,7 +54,7 @@ test('it speaks the protocol', async (t) => {
   assert.equal((await request('initialize', { protocolVersion: '1999-01-01' })).result.protocolVersion, '2025-06-18');
   child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' })}\n`);
   const { tools } = (await request('tools/list')).result;
-  assert.deepEqual(tools.map((x) => x.name), ['list_files', 'read_file', 'write_file', 'append_file', 'move_file']);
+  assert.deepEqual(tools.map((x) => x.name), ['list_files', 'read_file', 'write_file', 'append_file', 'edit_file', 'move_file']);
   assert.doesNotMatch(JSON.stringify(tools), /token/i, 'the model is not told about the token');
   assert.equal((await raw('{not json', null)).error.code, -32700);
   assert.equal((await request('nope')).error.code, -32601);
@@ -199,6 +199,92 @@ test('there is no way out of the folder, and the files of the app stay its own',
   const listed = (await call(token, 'list_files')).text;
   assert.doesNotMatch(listed, /broker|settings|way-out|nowhere|link\.txt/);
   assert.equal((await call(token, 'list_files', { path: '..' })).refused, true);
+});
+
+test('a piece of a file is replaced, when it is there exactly once', async (t) => {
+  const { grants, root, dir, call } = await office(t);
+  const token = grants.issue(root, 'bob-1');
+  const edit = (path_, old_text, new_text) => call(token, 'edit_file', { path: path_, old_text, new_text });
+  const now = () => fs.readFileSync(dir('bob-1', 'handoff.md'), 'utf8');
+  fs.writeFileSync(dir('bob-1', 'handoff.md'), 'State: open\nNext: count\nNext: sort\n');
+  assert.equal((await edit('handoff.md', 'open', "$& costs $1, $' too")).refused, false);
+  assert.equal(now(), "State: $& costs $1, $' too\nNext: count\nNext: sort\n", 'taken as it is');
+  assert.match((await edit('handoff.md', 'Next: ', '')).text, /more than once/);
+  assert.match((await edit('handoff.md', 'gone', 'x')).text, /not in the file as it is now/);
+  for (const bad of ['', undefined]) assert.equal((await edit('handoff.md', bad, 'x')).refused, true);
+  assert.equal((await edit('handoff.md', 'count', undefined)).refused, true);
+  assert.equal((await edit('handoff.md', '\nNext: sort', '')).refused, false);
+  assert.equal(now(), "State: $& costs $1, $' too\nNext: count\n");
+  fs.writeFileSync(dir('bob-1', 'outbox', 'm.json'), '{"n":1}');
+  for (const p of ['outbox/m.json', 'identity.md', path.join(root, 'board.md'), path.join(root, 'tasks.json'), dir('pam-1', 'memory.md')]) {
+    assert.equal((await edit(p, 'e', 'x')).refused, true, p);
+  }
+  assert.equal((await edit('nope.md', 'a', 'b')).text, 'There is no such file.');
+});
+
+test('the orchestrator changes the plan, the cards and new requests, and nothing more', async (t) => {
+  const { grants, root, dir, call } = await office(t);
+  const god = grants.issue(root, 'god', true);
+  const bob = grants.issue(root, 'bob-1');
+  const at = (...p) => path.join(root, ...p);
+  const write = (token, p, content = '{}') => call(token, 'write_file', { path: p, content });
+  fs.writeFileSync(at('board.md'), 'old');
+  fs.writeFileSync(dir('bob-1', 'memory.md'), "Bob's");
+  fs.writeFileSync(dir('bob-1', '.broker'), 'key');
+  fs.writeFileSync(dir('bob-1', 'settings.json'), 'key');
+  fs.mkdirSync(at('projects', 'paper'), { recursive: true });
+
+  const queues = ['spawn-requests', 'compact-requests', 'clear-requests', 'archive-requests'];
+  for (const p of ['board.md', ...queues.map((q) => `${q}/one.json`)]) {
+    assert.equal((await write(bob, at(p))).refused, true, `an agent: ${p}`);
+    assert.equal((await write(god, at(p))).refused, false, p);
+    assert.equal(fs.readFileSync(at(p), 'utf8'), '{}');
+  }
+  assert.equal((await call(god, 'append_file', { path: at('board.md'), content: ' more' })).refused, false);
+  for (const q of queues) {
+    assert.equal((await write(god, at(q, 'one.json'), 'x')).refused, true, 'still waiting');
+    for (const p of [at(q), at(q, 'two.txt'), at(q, '.two.json'), at(q, '.done', 'two.json')]) assert.equal((await write(god, p)).refused, true, p);
+    assert.match((await call(god, 'list_files', { path: at(q) })).text, /one\.json/);
+    assert.equal((await call(bob, 'list_files', { path: at(q) })).refused, true);
+  }
+
+  assert.equal((await call(god, 'read_file', { path: dir('bob-1', 'memory.md') })).text, "Bob's");
+  assert.match((await call(god, 'list_files', { path: at('agents') })).text, /bob-1\/$/m);
+  assert.doesNotMatch((await call(god, 'list_files', { path: dir('bob-1') })).text, /broker|settings/);
+  for (const p of [dir('bob-1', '.broker'), dir('bob-1', 'settings.json'), at('.git', 'config'), at('hooks.sock'), at('bin'), root, at('projects', 'paper')]) {
+    assert.equal((await call(god, 'read_file', { path: p })).refused, true, `read ${p}`);
+    assert.equal((await call(god, 'list_files', { path: p })).refused, true, `list ${p}`);
+  }
+  for (const p of [dir('bob-1', 'memory.md'), dir('bob-1', 'inbox', 'm.json'), at('registry.json'), at('PROTOCOL.md'), at('log.jsonl'), at('fleet.json'), at('projects', 'paper', 'x.json'), at('new.md'), dir('god', 'identity.md')]) {
+    assert.equal((await write(god, p)).refused, true, `write ${p}`);
+  }
+  for (const [from, to] of [[at('board.md'), 'b.md'], ['memory.md', at('spawn-requests', 'm.json')], [at('spawn-requests', 'one.json'), 'o.json']]) {
+    assert.equal((await call(god, 'move_file', { from, to })).refused, true, `move ${from}`);
+  }
+});
+
+test('a card is changed on the board as it is now, and a broken board is refused', async (t) => {
+  const { hive, grants, root, call } = await office(t);
+  const god = grants.issue(root, 'god', true);
+  const file = path.join(root, 'tasks.json');
+  const edit = (old_text, new_text) => call(god, 'edit_file', { path: file, old_text, new_text });
+  const card = (id, title) => ({ id, title, status: 'todo', dependsOn: [], priority: 1, createdAt: '2026-12-29T00:00:00Z' });
+  hive.writeTasks([card('a', 'Count the paper')]);
+  await call(god, 'read_file', { path: file });
+  hive.addTask(card('b', 'From the app')); // after he read it
+  assert.equal((await edit('"title": "Count the paper"', '"title": "Count it twice"')).refused, false);
+  assert.deepEqual(hive.tasks().tasks.map((c) => c.title), ['Count it twice', 'From the app']);
+
+  const before = fs.readFileSync(file, 'utf8');
+  assert.match((await edit('"title": "Count it twice",', '"title": "Count it twice"')).text, /no longer be valid JSON/);
+  assert.match((await edit('"tasks":', '"cards":')).text, /list of cards/);
+  assert.match((await call(god, 'write_file', { path: file, content: '{"tasks":[]}' })).text, /Use edit_file/);
+  assert.equal((await call(god, 'append_file', { path: file, content: ' ' })).refused, true);
+  assert.equal(fs.readFileSync(file, 'utf8'), before);
+
+  fs.writeFileSync(file, before.replace(/\}\s*$/, '')); // damaged by something else: he can repair it
+  assert.equal((await edit(before.trimEnd().slice(-20, -1), `${before.trimEnd().slice(-20, -1)}}`)).refused, false);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), JSON.parse(before));
 });
 
 test('a message written through it is delivered', async (t) => {

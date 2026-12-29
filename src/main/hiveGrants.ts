@@ -1,7 +1,7 @@
 /**
  * The tokens that open an agent's hive folder to it through the hive tools
- * (resources/hive-mcp.cjs). One per start: it opens that agent's folder only, and stops
- * working when the agent stops.
+ * (resources/hive-mcp.cjs). One per start: it opens that agent's folder, for the orchestrator
+ * also the shared files he keeps, and stops working when the agent stops.
  *
  * A grant is a file named after the token's hash, in a folder outside every
  * hive: no token is ever on disk, and none can reach the hive's git history.
@@ -13,6 +13,7 @@ import { join } from 'node:path';
 interface Grant {
   root: string;
   agentId: string;
+  orchestrator: boolean;
   /** The app's process: a grant that outlived it (a crash) opens nothing. */
   pid: number;
 }
@@ -28,11 +29,11 @@ export class HiveGrants {
   constructor(readonly dir: string, private pid: number = process.pid) {}
 
   /** A token for this start of the agent. The one before it stops working. */
-  issue(root: string, agentId: string): string {
+  issue(root: string, agentId: string, orchestrator = false): string {
     this.revoke(this.tokens.get(agentId));
     this.sweep();
     const token = randomBytes(32).toString('base64url');
-    const grant: Grant = { root, agentId, pid: this.pid };
+    const grant: Grant = { root, agentId, orchestrator, pid: this.pid };
     mkdirSync(this.dir, { recursive: true, mode: 0o700 });
     writeFileSync(this.file(token), JSON.stringify(grant), { encoding: 'utf8', mode: 0o600 });
     this.tokens.set(agentId, token);

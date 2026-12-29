@@ -1048,9 +1048,7 @@
       "workersOnly": "TEMPS ONLY",
       "workersOnlyHint": "Cannot drain hive mail yet, so it cannot run your clone. Still available when hiring temps.",
       "model": "Model",
-      "modelNote": "This only sets {{godName}}'s engine. You can run other providers per agent later.",
-      "teamOnly": "TEAM ONLY",
-      "teamOnlyHint": "Cannot run your clone yet. You can hire it for your team."
+      "modelNote": "This only sets {{godName}}'s engine. You can run other providers per agent later."
     },
     "repos": {
       "descPlain": "Add your projects. A project is simply a folder — it can hold code, documents, notes, or any files you want your agents to work with. You can create a brand-new folder or pick an existing one, and add more anytime.",

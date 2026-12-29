@@ -1048,9 +1048,7 @@
       "workersOnly": "NUR AUSHILFEN",
       "workersOnlyHint": "Kann die hive-Post noch nicht abarbeiten und deshalb deinen Klon nicht betreiben. Beim Einstellen von Aushilfen weiterhin verfügbar.",
       "model": "Modell",
-      "modelNote": "Das legt nur die Engine von {{godName}} fest. Andere Anbieter kannst du später pro Agent nutzen.",
-      "teamOnly": "NUR IM TEAM",
-      "teamOnlyHint": "Kann deinen Klon noch nicht betreiben. Du kannst ihn für dein Team einstellen."
+      "modelNote": "Das legt nur die Engine von {{godName}} fest. Andere Anbieter kannst du später pro Agent nutzen."
     },
     "repos": {
       "descPlain": "Füge deine Projekte hinzu. Ein Projekt ist einfach ein Ordner: Er kann Code, Dokumente, Notizen oder beliebige Dateien enthalten, mit denen deine Agenten arbeiten sollen. Du kannst einen ganz neuen Ordner anlegen oder einen bestehenden wählen und jederzeit weitere hinzufügen.",

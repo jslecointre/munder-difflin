@@ -2,7 +2,7 @@
 
 /**
  * The hive tools: an MCP server over stdio through which an agent reads and
- * writes its own hive folder. For an engine whose file tools stop for approval
+ * writes its own hive folder, and the orchestrator the shared files he keeps. For an engine whose file tools stop for approval
  * there and whose sandbox blocks the shell (IBM Bob).
  *
  *   node hive-mcp.cjs <grants dir>
@@ -10,7 +10,7 @@
  * One server may serve any agent, so each call carries a token (`_token`). The
  * app issues it per start (src/main/hiveGrants.ts) and the engine's hook adds it: the
  * model never needs to know about it, so the tool descriptions don't name it.
- * A token opens one agent's folder, and nothing without one.
+ * A token opens one agent's folder, and nothing without one. The orchestrator's says so in its grant.
  *
  * Runs as its own process on the app's Node: no dependency, no Electron, and
  * stdout is the protocol, so nothing else is printed there.
@@ -36,6 +36,10 @@ const REQUEST_FOLDERS = ['outbox', 'spawn-requests', 'connections/requests'];
 /** The dot folders the protocol names. Any other dot file is the app's (.broker holds a key). */
 const DOT_FOLDERS = ['inbox/.done', 'outbox/.sent', 'spawn-requests/.done', 'spawn-requests/.failed'];
 const SKILLS = '.claude/skills';
+/** What the orchestrator alone may change in the hive root: the plan, the cards, and new requests. */
+const BOARD = 'board.md';
+const TASKS = 'tasks.json';
+const ORCHESTRATOR_REQUESTS = ['spawn-requests', 'compact-requests', 'clear-requests', 'archive-requests'];
 /** Never a file: the app reads each as a folder. */
 const FOLDERS = ['inbox', 'connections', 'connections/results', ...REQUEST_FOLDERS, ...DOT_FOLDERS];
 
@@ -59,7 +63,10 @@ function agentFor(grantsDir, token) {
   }
   const root = fs.realpathSync.native(grant.root);
   const dir = fs.realpathSync.native(path.join(grant.root, 'agents', grant.agentId));
-  return { root, dir, givenRoot: path.resolve(grant.root), start: path.join(path.resolve(grant.root), 'agents', grant.agentId) };
+  return {
+    root, dir, givenRoot: path.resolve(grant.root), start: path.join(path.resolve(grant.root), 'agents', grant.agentId),
+    orchestrator: grant.orchestrator === true
+  };
 }
 
 /** `p` with its links resolved, as far as it exists. The native call also gives
@@ -75,39 +82,68 @@ function realish(p) {
   return path.join(realish(path.dirname(p)), path.basename(p));
 }
 
-const outside = (use) => new Refused(use === 'read'
-  ? `Only your own hive folder is open, and these shared files: ${SHARED_FILES.join(', ')}.`
-  : 'Only your own hive folder can be changed.');
+const outside = (agent, use) => {
+  if (use === 'read') {
+    return new Refused(`Only ${agent.orchestrator ? 'the folders in agents/ and the request folders are' : 'your own hive folder is'} open, and these shared files: ${SHARED_FILES.join(', ')}.`);
+  }
+  return new Refused(agent.orchestrator && use === 'write'
+    ? `Only your own hive folder, ${BOARD}, ${TASKS} and new .json files in ${ORCHESTRATOR_REQUESTS.join(', ')} can be changed.`
+    : 'Only your own hive folder can be changed.');
+};
 
 /** `rel` is `folder` or in it. */
 const under = (rel, folder) => rel === folder || rel.startsWith(`${folder}/`);
+
+/** `file` from `base`, with `/` on every system. */
+const relFrom = (base, file) => path.relative(base, file).split(path.sep).join('/');
+
+/** Throws for what belongs to the app in an agent's folder. `rel` is the path in it. */
+function checkNotTheApps(rel, use) {
+  // Windows and macOS disks ignore case.
+  const low = rel.toLowerCase();
+  const known = [...DOT_FOLDERS, ...(use === 'read' ? [SKILLS] : [])].find((d) => under(low, d));
+  const plain = known ? low.slice(known.length) : low;
+  if (plain.split('/').some((s) => s.startsWith('.')) || (process.platform === 'win32' && rel.includes(':'))
+    || (use === 'read' ? UNREADABLE : APP_FILES).includes(low)) throw new Refused('That file belongs to the app.');
+}
+
+/** May the orchestrator use this path outside his own folder? `shared` is the path in the hive root. */
+function orchestratorMay(shared, use) {
+  const [top, second, ...rest] = shared.split('/');
+  if (use === 'write') {
+    return shared === BOARD || shared === TASKS
+      || (ORCHESTRATOR_REQUESTS.includes(top) && !!second && !rest.length && /^[^.:][^:]*\.json$/i.test(second));
+  }
+  if (use !== 'read') return false;
+  if (ORCHESTRATOR_REQUESTS.includes(top)) return true;
+  if (top !== 'agents' || second?.startsWith('.')) return false;
+  checkNotTheApps(rest.join('/'), use);
+  return true;
+}
 
 /**
  * The real path the agent means. Relative paths start at its own folder; the
  * protocol also names files by their full path. Checked after links are
  * resolved, so `..`, a link and an absolute path all meet the same test.
+ * `use` is 'read', 'write', or 'move' for either end of a move.
  */
 function locate(agent, given, use) {
   if (typeof given !== 'string' || !given.trim() || given.includes('\0')) throw new Refused('A path is needed.');
   const asked = path.resolve(agent.start, given.trim());
   // Before the disk is touched: on Windows, looking at `\\host\share` signs in to that host.
-  if (!inside(agent.givenRoot, asked) && !inside(agent.root, asked)) throw outside(use);
+  if (!inside(agent.givenRoot, asked) && !inside(agent.root, asked)) throw outside(agent, use);
   const real = realish(asked);
   if (!inside(agent.dir, real)) {
-    const shared = path.relative(agent.root, real).split(path.sep).join('/');
+    // A link can lead out of the hive altogether.
+    if (!inside(agent.root, real)) throw outside(agent, use);
+    const shared = relFrom(agent.root, real);
     if (use === 'read' && SHARED_FILES.includes(shared)) return real;
-    throw outside(use);
+    if (agent.orchestrator && orchestratorMay(shared, use)) return real;
+    throw outside(agent, use);
   }
-  const rel = path.relative(agent.dir, real).split(path.sep).join('/');
-  // Windows and macOS disks ignore case.
-  const low = rel.toLowerCase();
-  const known = [...DOT_FOLDERS, ...(use === 'read' ? [SKILLS] : [])].find((d) => under(low, d));
-  const plain = known ? low.slice(known.length) : low;
-  if (plain.split('/').some((s) => s.startsWith('.')) || (process.platform === 'win32' && rel.includes(':'))) {
-    throw new Refused('That file belongs to the app.');
-  }
-  if ((use === 'read' ? UNREADABLE : APP_FILES).includes(low)) throw new Refused('That file belongs to the app.');
-  if (use === 'write' && !rel) throw new Refused('That is your hive folder itself.');
+  const rel = relFrom(agent.dir, real);
+  checkNotTheApps(rel, use);
+  if (use !== 'read' && !rel) throw new Refused('That is your hive folder itself.');
   return real;
 }
 
@@ -117,7 +153,22 @@ function textOf(args) {
   return args.content;
 }
 
-const relTo = (agent, file) => path.relative(agent.dir, file).split(path.sep).join('/');
+const relTo = (agent, file) => relFrom(agent.dir, file);
+
+/** In a folder where the app picks files up, the agent's own or the orchestrator's. */
+const isRequest = (agent, file) => REQUEST_FOLDERS.some((d) => under(relTo(agent, file).toLowerCase(), d))
+  || ORCHESTRATOR_REQUESTS.some((d) => under(relFrom(agent.root, file), d));
+
+const isTasks = (agent, file) => relFrom(agent.root, file) === TASKS;
+
+/** The app keeps no board it can't read, so none is written. */
+function checkTasks(text) {
+  let board;
+  try { board = JSON.parse(text); } catch (e) { throw new Refused(`Not changed: ${TASKS} would no longer be valid JSON (${e.message}).`); }
+  if (!Array.isArray(board?.tasks) || board.tasks.some((c) => !c || typeof c !== 'object' || Array.isArray(c))) {
+    throw new Refused(`Not changed: ${TASKS} must stay an object whose "tasks" is a list of cards.`);
+  }
+}
 
 /** A new file may be created here: not where a folder is meant. */
 function checkFileName(agent, file, given) {
@@ -149,7 +200,7 @@ const TOOLS = {
     run(agent, args) {
       const dir = locate(agent, args.path ?? '.', 'read');
       if (!fs.statSync(dir).isDirectory()) throw new Refused('That is a file. Use read_file.');
-      const rel = path.relative(agent.dir, dir).split(path.sep).join('/');
+      const rel = relTo(agent, dir);
       const rows = [];
       for (const name of fs.readdirSync(dir).sort()) {
         const child = rel ? `${rel}/${name}` : name;
@@ -184,7 +235,8 @@ const TOOLS = {
       const text = textOf(args);
       const file = locate(agent, args.path, 'write');
       checkFileName(agent, file, args.path);
-      if (REQUEST_FOLDERS.some((d) => under(relTo(agent, file).toLowerCase(), d)) && fs.existsSync(file)) {
+      if (isTasks(agent, file)) throw new Refused(`The app changes ${TASKS} too. Use edit_file, which keeps what it wrote.`);
+      if (isRequest(agent, file) && fs.existsSync(file)) {
         throw new Refused('A file with that name is still waiting there. Use another name.');
       }
       writeWhole(file, text);
@@ -199,10 +251,34 @@ const TOOLS = {
       const text = textOf(args);
       const file = locate(agent, args.path, 'write');
       checkFileName(agent, file, args.path);
-      if (REQUEST_FOLDERS.some((d) => under(relTo(agent, file).toLowerCase(), d))) throw new Refused('The app may read that file at any moment. Write it whole with write_file.');
+      if (isRequest(agent, file)) throw new Refused('The app may read that file at any moment. Write it whole with write_file.');
+      if (isTasks(agent, file)) throw new Refused(`Use edit_file for ${TASKS}.`);
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.appendFileSync(file, text, 'utf8');
       return `Added to ${path.relative(agent.dir, file)}`;
+    }
+  },
+  edit_file: {
+    description: 'Replace one piece of text in a file of your hive folder, such as a section of `handoff.md`. The rest of the file stays as it is now.',
+    properties: {
+      path: PATH,
+      old_text: { type: 'string', description: 'The text to replace, exactly as in the file. It must be there once: add the lines around it if needed.' },
+      new_text: { type: 'string', description: 'The text to put there. Empty removes it.' }
+    },
+    required: ['path', 'old_text', 'new_text'],
+    run(agent, args) {
+      const text = textOf({ content: args.new_text });
+      if (typeof args.old_text !== 'string' || !args.old_text) throw new Refused('`old_text` must be the text to replace.');
+      const file = locate(agent, args.path, 'write');
+      if (isRequest(agent, file)) throw new Refused('The app may read that file at any moment. Write a new one with write_file.');
+      const now = fs.readFileSync(file, 'utf8');
+      const at = now.indexOf(args.old_text);
+      if (at < 0) throw new Refused('`old_text` is not in the file as it is now. Read it again.');
+      if (now.includes(args.old_text, at + 1)) throw new Refused('`old_text` is there more than once. Add the lines around it.');
+      const next = now.slice(0, at) + text + now.slice(at + args.old_text.length);
+      if (isTasks(agent, file)) checkTasks(next);
+      writeWhole(file, next);
+      return `Changed: ${path.relative(agent.dir, file)}`;
     }
   },
   move_file: {
@@ -210,12 +286,12 @@ const TOOLS = {
     properties: { from: PATH, to: PATH },
     required: ['from', 'to'],
     run(agent, args) {
-      const from = locate(agent, args.from, 'write');
-      let to = locate(agent, args.to, 'write');
+      const from = locate(agent, args.from, 'move');
+      let to = locate(agent, args.to, 'move');
       if (!fs.statSync(from).isFile()) throw new Refused('Only a file can be moved.');
       const folder = /[\\/]$/.test(args.to.trim()) || FOLDERS.includes(relTo(agent, to).toLowerCase())
         || (fs.existsSync(to) && fs.statSync(to).isDirectory());
-      if (folder) to = locate(agent, path.join(to, path.basename(from)), 'write');
+      if (folder) to = locate(agent, path.join(to, path.basename(from)), 'move');
       if (fs.existsSync(to)) throw new Refused('There is already a file with that name.');
       fs.mkdirSync(path.dirname(to), { recursive: true });
       fs.renameSync(from, to);

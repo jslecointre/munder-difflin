@@ -173,9 +173,36 @@ test('mail goes to the inbox, or to the terminal while Bob runs no hooks', async
   assert.deepEqual([mail(), typed.length], [2, 1]);
 });
 
-test('Bob is still not offered for Michael', () => {
+test('Bob is offered for Michael', () => {
   const bob = orchestratorEngineOptions('cannot run him').find((o) => o.value === 'bob');
-  assert.equal(bob.disabled, true);
+  assert.deepEqual([bob.label, bob.disabled], ['IBM Bob', undefined]);
+});
+
+test('Michael on Bob changes the board and the cards, and loses that with the role', async (t) => {
+  const { base, hive, plugin, dir } = await office(t);
+  const root = path.join(base, 'harness', 'hive');
+  const start = (id, isGod) => hive.ensureAgent({ id, name: id, provider: 'bob', cwd: base, isGod }, { launchArgs: ['--trust'], ptyId: `pty-${id}` });
+  const board = (env) => bobCalls(plugin, env, 'write_file', { path: path.join(root, 'board.md'), content: '# Plan' });
+  const { env, args } = await start('god', true);
+  assert.match(args.at(-1), /HIVE FILES: .*edit_file.*For .*projects and every other project, use your own tools/);
+  assert.match(args.at(-1), /Shared memory:/, "the others' memory is open to him");
+  assert.match(hive.sessionIdentity('god'), /Change tasks\.json only with edit_file/);
+  assert.equal((await board(env)).ok, true);
+  const added = await bobCalls(plugin, env, 'edit_file', { path: path.join(root, 'tasks.json'), old_text: '[]', new_text: '[{"title":"Count the paper","status":"todo"}]' });
+  assert.equal(added.ok, true, added.text);
+  assert.equal(hive.tasks().tasks[0].title, 'Count the paper');
+  assert.equal((await bobCalls(plugin, env, 'read_file', { path: dir('god', 'memory.md') })).ok, true);
+
+  // Another agent has the role at the next start of the same terminal.
+  const file = path.join(root, 'registry.json');
+  const registry = JSON.parse(fs.readFileSync(file, 'utf8'));
+  registry.godId = 'pam';
+  registry.agents.god.isGod = false;
+  fs.writeFileSync(file, JSON.stringify(registry));
+  const after = await start('god', false);
+  assert.equal((await board(after.env)).ok, false);
+  assert.equal((await board(env)).ok, false, 'nor with the token he had');
+  assert.equal((await bobCalls(plugin, after.env, 'write_file', { path: 'memory.md', content: 'x' })).ok, true);
 });
 
 test('a Bob temp is not sent to memory files it cannot open', () => {

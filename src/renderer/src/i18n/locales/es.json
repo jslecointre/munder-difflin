@@ -1048,9 +1048,7 @@
       "workersOnly": "SOLO TEMPORALES",
       "workersOnlyHint": "Aún no puede procesar el correo de la colmena, así que no puede mover a tu clon. Sigue disponible al contratar agentes temporales.",
       "model": "Modelo",
-      "modelNote": "Esto solo define el motor de {{godName}}. Más adelante puedes usar otros proveedores en cada agente.",
-      "teamOnly": "SOLO EQUIPO",
-      "teamOnlyHint": "Aún no puede mover a tu clon. Puedes contratarlo para tu equipo."
+      "modelNote": "Esto solo define el motor de {{godName}}. Más adelante puedes usar otros proveedores en cada agente."
     },
     "repos": {
       "descPlain": "Añade tus proyectos. Un proyecto es simplemente una carpeta: puede contener código, documentos, notas o cualquier archivo con el que quieras que trabajen tus agentes. Puedes crear una carpeta nueva o elegir una existente, y añadir más cuando quieras.",

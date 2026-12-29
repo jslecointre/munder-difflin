@@ -1048,9 +1048,7 @@
       "workersOnly": "INTÉRIMAIRES UNIQUEMENT",
       "workersOnlyHint": "Ne sait pas encore traiter le courrier de la hive, il ne peut donc pas faire tourner votre clone. Reste disponible pour embaucher des intérimaires.",
       "model": "Modèle",
-      "modelNote": "Ceci ne définit que le moteur de {{godName}}. Vous pourrez utiliser d'autres fournisseurs par agent plus tard.",
-      "teamOnly": "ÉQUIPE UNIQUEMENT",
-      "teamOnlyHint": "Ne peut pas encore faire tourner votre clone. Vous pouvez l'embaucher dans votre équipe."
+      "modelNote": "Ceci ne définit que le moteur de {{godName}}. Vous pourrez utiliser d'autres fournisseurs par agent plus tard."
     },
     "repos": {
       "descPlain": "Ajoutez vos projets. Un projet, c'est simplement un dossier : il peut contenir du code, des documents, des notes ou tout fichier sur lequel vos agents doivent travailler. Vous pouvez créer un tout nouveau dossier ou en choisir un existant, et en ajouter d'autres à tout moment.",

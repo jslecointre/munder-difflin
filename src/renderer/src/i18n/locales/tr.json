@@ -1048,9 +1048,7 @@
       "workersOnly": "YALNIZCA GEÇİCİ AJANLAR",
       "workersOnlyHint": "Henüz kovan postasını işleyemediği için klonunuzu çalıştıramaz. Geçici ajan alırken yine de kullanılabilir.",
       "model": "Model",
-      "modelNote": "Bu yalnızca {{godName}} için motoru ayarlar. Diğer sağlayıcıları daha sonra ajan başına çalıştırabilirsiniz.",
-      "teamOnly": "YALNIZCA EKİP",
-      "teamOnlyHint": "Klonunuzu henüz çalıştıramaz. Ekibinize alabilirsiniz."
+      "modelNote": "Bu yalnızca {{godName}} için motoru ayarlar. Diğer sağlayıcıları daha sonra ajan başına çalıştırabilirsiniz."
     },
     "repos": {
       "descPlain": "Projelerinizi ekleyin. Proje yalnızca bir klasördür: kod, belgeler, notlar veya ajanlarınızın üzerinde çalışmasını istediğiniz her türlü dosyayı içerebilir. Yepyeni bir klasör oluşturabilir veya var olan birini seçebilir, istediğiniz zaman daha fazlasını ekleyebilirsiniz.",

@@ -132,7 +132,12 @@ between releases.
 - The Bob brief must name these tools in place of the file paths in the standard protocol text.
 
 Bob tells the model that the call "was changed before execution" and shows the changed value, so the token is visible
-to that agent. It must therefore grant nothing beyond the agent's own folder.
+to that agent. It must therefore grant nothing the agent may not do anyway.
+
+**Michael's token** opens more, because he keeps shared files: he may change `board.md`, `tasks.json` and the request
+folders, and read the other agents' folders. The app changes `tasks.json` too, so he changes it one piece at a time with
+`edit_file`, on the file as it is at that moment, and a result that isn't a valid board is refused. His folder is the
+harness home, so Bob's own tools reach `projects/` without the hive tools.
 
 ### R2. Automatic typing can approve a permission prompt
 

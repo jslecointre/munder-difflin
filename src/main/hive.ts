@@ -2722,8 +2722,8 @@ export class HiveManager {
     // memories". The index is written by main when a temp starts; every agent is
     // told, because the same reading pays whenever a task touches another agent's work.
     const toolsLine = this.hiveToolsLine(meta.id, root);
-    // The hive tools open an agent's own folder only, not another agent's memory.
-    const sharedMemoryLine = toolsLine ? '' : `Shared memory: every agent that has been on this floor keeps its durable notes at ${inRoot('agents')}/<id>/memory.md, and ${inRoot('memory-index.md')} (written by the harness when a temp starts) lists them with path, size and last update. Read any of them when a task names another agent or touches their work. Write only your own memory.md.`;
+    // The hive tools open another agent's memory only to the orchestrator.
+    const sharedMemoryLine = toolsLine && !meta.isGod ? '' : `Shared memory: every agent that has been on this floor keeps its durable notes at ${inRoot('agents')}/<id>/memory.md, and ${inRoot('memory-index.md')} (written by the harness when a temp starts) lists them with path, size and last update. Read any of them when a task names another agent or touches their work. Write only your own memory.md.`;
     // Enterprise Knowledge Graph (opt-in). Volatile-free: the bundled-node launcher
     // and the KG CLI are both fixed absolute paths for an install.
     const knowledgeLine = knowledgeGraph
@@ -4307,7 +4307,7 @@ export class HiveManager {
   }
   private _hiveGrants: HiveGrants | null = null;
   /** ptyId to the token its agent was started with. An entry lasts as long as the terminal. */
-  private readonly hiveTokens = new Map<string, { agentId: string; root: string; token: string }>();
+  private readonly hiveTokens = new Map<string, { agentId: string; root: string; orchestrator: boolean; token: string }>();
 
   /** Can this agent use its hive files without a person approving each one? Bob only
    *  through the hive tools; every other engine with its own. */
@@ -4324,8 +4324,10 @@ export class HiveManager {
     try {
       // The terminal may still run, and refuse this start: its token has to keep working.
       const open = this.hiveTokens.get(ptyId);
-      const token = open?.agentId === agentId && open.root === root ? open.token : this.hiveGrants().issue(root, agentId);
-      this.hiveTokens.set(ptyId, { agentId, root, token });
+      const orchestrator = this.isGod(agentId);
+      const same = open?.agentId === agentId && open.root === root && open.orchestrator === orchestrator;
+      const token = same ? open.token : this.hiveGrants().issue(root, agentId, orchestrator);
+      this.hiveTokens.set(ptyId, { agentId, root, orchestrator, token });
       env.HIVE_TOOLS_TOKEN = token;
       return null;
     } catch (e) {
@@ -4337,7 +4339,10 @@ export class HiveManager {
    *  brief and in the identity, which is all that is left after a clear. */
   private hiveToolsLine(agentId: string, root: string): string | null {
     if (this.registry().agents[agentId]?.provider !== 'bob' || !this.canUseHiveFiles(agentId)) return null;
-    return `HIVE FILES: for every file under ${root}, use the tools of the "hive" MCP server (list_files, read_file, write_file, append_file, move_file), never your own file tools or the shell: those stop and wait for an approval there. They take the full paths given here, and open only your private workspace and the shared files the protocol names. They can't change a shared file: for your card in tasks.json, or a compact, message god. For the project, use your own tools.`;
+    if (this.isGod(agentId)) {
+      return `HIVE FILES: for every file under ${root} but the project folders, use the tools of the "hive" MCP server (list_files, read_file, write_file, edit_file, append_file, move_file), never your own file tools or the shell. They take the full paths given here. Change tasks.json only with edit_file, one card at a time: it works on the file as it is now, so nothing the app wrote meanwhile is lost. Write each request file with write_file, under a new name. For ${join(root, 'projects')} and every other project, use your own tools.`;
+    }
+    return `HIVE FILES: for every file under ${root}, use the tools of the "hive" MCP server (list_files, read_file, write_file, edit_file, append_file, move_file), never your own file tools or the shell: those stop and wait for an approval there. They take the full paths given here, and open only your private workspace and the shared files the protocol names. They can't change a shared file: for your card in tasks.json, or a compact, message god. For the project, use your own tools.`;
   }
 
   /** That terminal closed: its token opens nothing any more. */
@@ -5897,7 +5902,7 @@ const sock = process.env.HIVE_SOCK;
 if (!agentId || !sock) process.exit(0);
 // The hive tools (resources/hive-mcp.cjs), whatever prefix Bob puts before the server's name. By name, so
 // that another server called something_hive gets no token.
-const HIVE_TOOL = /^mcp__([A-Za-z0-9]+_)?hive__(list_files|read_file|write_file|append_file|move_file)$/;
+const HIVE_TOOL = /^mcp__([A-Za-z0-9]+_)?hive__(list_files|read_file|write_file|edit_file|append_file|move_file)$/;
 function halted(event, reason) {
   if (event === 'PreToolUse') return { hookSpecificOutput: { hookEventName: event, permissionDecision: 'deny', permissionDecisionReason: reason } };
   if (event === 'UserPromptSubmit') return { decision: 'block', reason: reason };
