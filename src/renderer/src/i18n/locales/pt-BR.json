@@ -741,6 +741,25 @@
           "empty": "Dê um nome."
         }
       }
+    },
+    "bob": {
+      "trust": "No modo automático, contratar o Bob em uma pasta marca essa pasta como confiável no Bob para sempre, mesmo que você a tenha recusado antes.",
+      "desc": "O app se conecta ao Bob com um pequeno plugin próprio do Bob. Ele leva o status ao vivo, as orientações e o correio da colmeia, e não faz nada em sessões do Bob iniciadas fora deste app.",
+      "notInstalled": "O Bob não está instalado neste computador. Contrate um agente Bob e o app oferece a instalação.",
+      "versionUnknown": "versão desconhecida",
+      "whichOne": "Os agentes iniciam este, mesmo que o computador tenha mais de um Bob.",
+      "connected": "Conectado. Os hooks e as ferramentas da colmeia estão no lugar.",
+      "notYet": "Ainda não conectado. O primeiro agente Bob que você contratar faz a conexão, ou conecte agora.",
+      "disconnected": "Desconectado. Os agentes Bob funcionam sem status ao vivo, orientações, pausa e ferramentas da colmeia até você conectar de novo.",
+      "pluginOff": "O plugin está desativado no Bob. Ative-o em um terminal com: bob plugin enable munder-difflin",
+      "hooksOff": "Os hooks globais estão desativados no Bob. Defina \"disableGlobalHooks\" como false em ~/.bob/settings/settings.json.",
+      "toolsOff": "O servidor \"hive\" está desativado no Bob, então os agentes Bob não conseguem responder ao correio. Ative-o com /mcp em um terminal do Bob.",
+      "connect": "conectar",
+      "disconnect": "desconectar",
+      "running": "Agentes Bob em execução: {{count}}. Eles perdem na hora o status ao vivo, as orientações, a pausa e as ferramentas da colmeia, e o correio passa a ser digitado nos terminais deles. Depois de conectar de novo, reinicie-os.",
+      "confirm": "desconectar mesmo assim",
+      "connectFailed": "Não foi possível conectar: {{error}}",
+      "disconnectFailed": "Não foi possível desconectar: {{error}}"
     }
   },
   "commandCenter": {
@@ -832,7 +851,9 @@
     "telemetryNote": "ao vivo pelo OpenTelemetry de cada agente · os limites de tokens por período são definidos na aba Orçamento e disjuntor do orquestrador",
     "deliveryResumeAria": "Retomar a entrega automática para o andar inteiro",
     "deliveryHoldAria": "Reter a entrega automática para o andar inteiro",
-    "openIdeAria": "Abrir o IDE"
+    "openIdeAria": "Abrir o IDE",
+    "usageUnknown": "uso não disponível",
+    "usageUnknownTitle": "{{label}} ainda não informa o uso ao app, então um limite de tokens não o interrompe."
   },
   "addAgent": {
     "title": "ADICIONAR AGENTE",
@@ -1003,7 +1024,8 @@
       "antigravity": "Antigravity (Google Gemini)",
       "qwen": "Qwen: roda um modelo Qwen local na sua máquina",
       "gemini": "Gemini CLI (Google Gemini)",
-      "cursor": "Cursor Agent CLI: usa seus créditos do Cursor (Luna, Composer, …)"
+      "cursor": "Cursor Agent CLI: usa seus créditos do Cursor (Luna, Composer, …)",
+      "bob": "IBM Bob: usa sua conta do IBM Bob"
     },
     "home": {
       "descPlain": "Crie uma pasta nova e vazia para ser a casa do app. Tudo o que o app lembra (as próprias configurações e a memória dos seus agentes) fica guardado aqui. Algo como ~/HarnessAgents funciona bem. Se ela não existir, nós a criamos para você.",
@@ -1023,7 +1045,9 @@
       "workersOnly": "SÓ TEMPORÁRIOS",
       "workersOnlyHint": "Ainda não consegue processar o correio da colmeia, então não pode ser o motor do seu clone. Continua disponível ao contratar temporários.",
       "model": "Modelo",
-      "modelNote": "Isto só define o motor de {{godName}}. Depois você pode usar outros provedores em cada agente."
+      "modelNote": "Isto só define o motor de {{godName}}. Depois você pode usar outros provedores em cada agente.",
+      "teamOnly": "SÓ EQUIPE",
+      "teamOnlyHint": "Ainda não pode ser o motor do seu clone. Você pode contratá-lo para a sua equipe."
     },
     "repos": {
       "descPlain": "Adicione seus projetos. Um projeto é simplesmente uma pasta: pode ter código, documentos, notas ou qualquer arquivo com que você queira que seus agentes trabalhem. Você pode criar uma pasta nova ou escolher uma existente, e adicionar mais quando quiser.",
@@ -2376,7 +2400,9 @@
       "retry": "Tentar de novo",
       "check": "Verificar de novo",
       "working": "Trabalhando…",
-      "docs": "Abrir a documentação"
+      "docs": "Abrir a documentação",
+      "oldNodeWhat": "{{label}} precisa do Node.js {{needed}} ou mais recente, e este computador tem {{found}}. Instalar primeiro instala o Node.js {{version}}, de nodejs.org e com checksum verificado, e depois executa isto. Se você usa um gerenciador de versões como o nvm, mude para um Node.js mais recente por ele.",
+      "manualOldNodeWhat": "{{label}} precisa do Node.js {{needed}} ou mais recente, e este computador tem {{found}}. Instale um Node.js mais recente pelo nodejs.org, execute a linha abaixo em um terminal e clique em Verificar de novo."
     },
     "cliLogin": {
       "title": "Entre para continuar",

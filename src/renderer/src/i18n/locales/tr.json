@@ -741,6 +741,25 @@
           "empty": "Bir ad verin."
         }
       }
+    },
+    "bob": {
+      "trust": "Otomatik modda Bob'u bir klasöre almak, daha önce reddetmiş olsanız bile o klasörü Bob'da kalıcı olarak güvenilir yapar.",
+      "desc": "Uygulama, Bob'a kendi küçük Bob eklentisiyle bağlanır. Eklenti canlı durumu, yönlendirmeyi ve kovan postasını taşır; bu uygulamanın dışında başlatılan Bob oturumlarında hiçbir şey yapmaz.",
+      "notInstalled": "Bob bu bilgisayarda yüklü değil. Bir Bob ajanı alın, uygulama yüklemeyi önersin.",
+      "versionUnknown": "sürüm bilinmiyor",
+      "whichOne": "Bilgisayarda birden fazla Bob olsa da ajanlar bunu başlatır.",
+      "connected": "Bağlı. Kancalar ve kovan araçları yerinde.",
+      "notYet": "Henüz bağlı değil. Alacağınız ilk Bob ajanı bağlantıyı kurar ya da şimdi bağlayın.",
+      "disconnected": "Bağlantı kesildi. Yeniden bağlayana kadar Bob ajanları canlı durum, yönlendirme, duraklatma ve kovan araçları olmadan çalışır.",
+      "pluginOff": "Eklenti Bob'da kapalı. Bir terminalde şu komutla açın: bob plugin enable munder-difflin",
+      "hooksOff": "Genel kancalar Bob'da kapalı. ~/.bob/settings/settings.json içinde \"disableGlobalHooks\" değerini false yapın.",
+      "toolsOff": "\"hive\" sunucusu Bob'da kapalı, bu yüzden Bob ajanları postayı yanıtlayamaz. Bir Bob terminalinde /mcp ile açın.",
+      "connect": "bağla",
+      "disconnect": "bağlantıyı kes",
+      "running": "Şu anda çalışan Bob ajanları: {{count}}. Canlı durumu, yönlendirmeyi, duraklatmayı ve kovan araçlarını hemen kaybederler; posta bunun yerine terminallerine yazılır. Yeniden bağladıktan sonra onları yeniden başlatın.",
+      "confirm": "yine de kes",
+      "connectFailed": "Bağlanamadı: {{error}}",
+      "disconnectFailed": "Bağlantı kesilemedi: {{error}}"
     }
   },
   "commandCenter": {
@@ -832,7 +851,9 @@
     "telemetryNote": "her ajanın OpenTelemetry verisinden canlı · dönem başına token sınırları orkestratörün Bütçe ve kesici sekmesinde ayarlanır",
     "deliveryResumeAria": "Tüm kat için otomatik teslimi sürdür",
     "deliveryHoldAria": "Tüm kat için otomatik teslimi beklet",
-    "openIdeAria": "IDE'yi aç"
+    "openIdeAria": "IDE'yi aç",
+    "usageUnknown": "kullanım bilgisi yok",
+    "usageUnknownTitle": "{{label}} kullanımını henüz uygulamaya bildirmiyor, bu yüzden token sınırı onu durdurmaz."
   },
   "addAgent": {
     "title": "AJAN EKLE",
@@ -1003,7 +1024,8 @@
       "antigravity": "Antigravity (Google Gemini)",
       "qwen": "Qwen: bilgisayarınızda yerel bir Qwen modeli çalıştırır",
       "gemini": "Gemini CLI (Google Gemini)",
-      "cursor": "Cursor Agent CLI: Cursor kredilerinizi kullanır (Luna, Composer, …)"
+      "cursor": "Cursor Agent CLI: Cursor kredilerinizi kullanır (Luna, Composer, …)",
+      "bob": "IBM Bob: IBM Bob hesabınızı kullanır"
     },
     "home": {
       "descPlain": "Uygulamanın ana klasörü olacak yeni, boş bir klasör oluşturun. Uygulamanın hatırladığı her şey (kendi ayarları ve ajanlarınızın hafızası) burada saklanır. ~/HarnessAgents gibi bir klasör iyi olur. Yoksa sizin için oluştururuz.",
@@ -1023,7 +1045,9 @@
       "workersOnly": "YALNIZCA GEÇİCİ AJANLAR",
       "workersOnlyHint": "Henüz kovan postasını işleyemediği için klonunuzu çalıştıramaz. Geçici ajan alırken yine de kullanılabilir.",
       "model": "Model",
-      "modelNote": "Bu yalnızca {{godName}} için motoru ayarlar. Diğer sağlayıcıları daha sonra ajan başına çalıştırabilirsiniz."
+      "modelNote": "Bu yalnızca {{godName}} için motoru ayarlar. Diğer sağlayıcıları daha sonra ajan başına çalıştırabilirsiniz.",
+      "teamOnly": "YALNIZCA EKİP",
+      "teamOnlyHint": "Klonunuzu henüz çalıştıramaz. Ekibinize alabilirsiniz."
     },
     "repos": {
       "descPlain": "Projelerinizi ekleyin. Proje yalnızca bir klasördür: kod, belgeler, notlar veya ajanlarınızın üzerinde çalışmasını istediğiniz her türlü dosyayı içerebilir. Yepyeni bir klasör oluşturabilir veya var olan birini seçebilir, istediğiniz zaman daha fazlasını ekleyebilirsiniz.",
@@ -2376,7 +2400,9 @@
       "retry": "Yeniden dene",
       "check": "Tekrar kontrol et",
       "working": "Çalışıyor…",
-      "docs": "Belgeleri aç"
+      "docs": "Belgeleri aç",
+      "oldNodeWhat": "{{label}} için Node.js {{needed}} veya üstü gerekir; bu bilgisayarda {{found}} var. Yükle düğmesi önce Node.js {{version}} sürümünü nodejs.org üzerinden indirip sağlama toplamını doğrulayarak kurar, ardından bunu çalıştırır. nvm gibi bir sürüm yöneticisi kullanıyorsanız bunun yerine orada daha yeni bir Node.js sürümüne geçin.",
+      "manualOldNodeWhat": "{{label}} için Node.js {{needed}} veya üstü gerekir; bu bilgisayarda {{found}} var. nodejs.org üzerinden daha yeni bir Node.js yükleyin, aşağıdaki satırı bir terminalde çalıştırın, ardından Tekrar kontrol et düğmesine basın."
     },
     "cliLogin": {
       "title": "Devam etmek için giriş yapın",

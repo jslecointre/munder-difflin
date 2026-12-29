@@ -201,3 +201,11 @@ test('an approval whose end was never reported is cleared by the prompt after th
   t.note('jim', 'PermissionResolved', 'write_file', undefined, 'b');
   assert.equal(t.needsApproval('jim'), false, 'reported twice, answered once');
 });
+
+test('an agent whose hooks are gone no longer waits on the person, as far as the app knows', () => {
+  const wake = new WorkerWakeWatchdog();
+  wake.noteHook('bob', 'PermissionRequest', undefined, 1_000_000, 'write_file');
+  wake.noteHook('bob', 'Notification', 'Bob needs your approval', 1_000_001);
+  wake.forgetMenu('bob');
+  assert.deepEqual([wake.waitsOnPerson('bob'), wake.holdsInput('bob', 1_000_002)], [false, false]);
+});

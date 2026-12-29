@@ -7,7 +7,7 @@
  */
 import type { AgentProvider, ProviderInstallInfo } from '../shared/agentProvider';
 import { installInfoForProvider } from '../shared/agentProvider';
-import type { CliMissingState } from '../shared/cliMissing';
+import type { CliMissingState, OldNode } from '../shared/cliMissing';
 import type { NodeInstaller } from './nodeInstall';
 import { buildNodeInstallScript } from './nodeInstall';
 
@@ -21,7 +21,8 @@ export function describeMissingCli(
   bin: string,
   npmAvailable: boolean,
   platform: string = process.platform,
-  nodeInstaller?: NodeInstaller | null
+  nodeInstaller?: NodeInstaller | null,
+  oldNode?: OldNode
 ): CliMissingState {
   const info = installInfoForProvider(provider, platform);
   const rung = chooseInstallRung(info, npmAvailable, nodeInstaller);
@@ -34,6 +35,7 @@ export function describeMissingCli(
     command: rung.command ?? null,
     manualCommand: rung.kind === 'manual' ? (info.command ?? null) : null,
     nodeMissing: rung.nodeMissing,
+    ...(rung.nodeMissing && oldNode ? { oldNode } : {}),
     ...(rung.kind === 'node-then-npm' && nodeInstaller ? { nodeVersion: nodeInstaller.version } : {}),
     ...(info.docsUrl ? { docsUrl: info.docsUrl } : {})
   };
@@ -84,7 +86,8 @@ export function buildMissingCliScript(
   provider: AgentProvider,
   npmAvailable: boolean,
   platform: string = process.platform,
-  nodeInstaller?: NodeInstaller | null
+  nodeInstaller?: NodeInstaller | null,
+  oldNode?: OldNode
 ): string {
   const info: ProviderInstallInfo = installInfoForProvider(provider, platform);
   const safeBin = (bin || provider).replace(/[^A-Za-z0-9._-]/g, '') || provider;
@@ -97,8 +100,12 @@ export function buildMissingCliScript(
   const label = info.label;
   const docs = info.docsUrl;
   const rule = '------------------------------------------------------------';
+  const nodeGap = oldNode
+    ? `Node.js ${oldNode.found} is too old here (${oldNode.needed} or later is needed), so the usual`
+    : 'Node.js is not installed on this machine, so the usual';
 
   if (platform === 'win32') {
+    const winNodeGap = nodeGap.replace(/[()]/g, '^$&');
     // ONE cmd.exe line: `&` chains steps, `^&` prints a literal ampersand, and the
     // script carries NO double-quotes (it is wrapped verbatim in `/d /s /c "..."`).
     // We avoid `if errorlevel` branching (untestable here) — a combined success/
@@ -106,7 +113,7 @@ export function buildMissingCliScript(
     const parts: string[] = ['echo.', `echo ${rule}`, `echo   Engine CLI not found:  ${safeBin}`, 'echo.'];
     if (nodeSteps && nodeInstaller) {
       parts.push(
-        'echo   Node.js is not installed on this machine, so the usual npm',
+        `echo   ${winNodeGap} npm`,
         `echo   installer cannot run yet. Installing Node ${nodeInstaller.version} ^(+ npm^) first,`,
         'echo   straight from nodejs.org, checksum-verified.',
         'echo.',
@@ -114,7 +121,7 @@ export function buildMissingCliScript(
         'echo.'
       );
     } else if (rung.nodeMissing) {
-      parts.push('echo   Node.js is not installed on this machine, so the usual', 'echo   npm installer cannot run here.', 'echo.');
+      parts.push(`echo   ${winNodeGap}`, 'echo   npm installer cannot run here.', 'echo.');
     }
     if (cmd) {
       if (rung.kind === 'native') parts.push(`echo   Using the self-contained ${label} installer instead ^(no Node needed^):`);
@@ -162,7 +169,7 @@ export function buildMissingCliScript(
     // step aborts the whole script on failure, so the npm install below only
     // ever runs against a Node that actually landed.
     lines.push(
-      `echo '  Node.js is not installed on this machine, so the usual npm'`,
+      `echo '  ${nodeGap} npm'`,
       `echo '  installer cannot run yet. Installing Node ${nodeInstaller.version} (+ npm) first,'`,
       `echo '  straight from nodejs.org, checksum-verified.'`,
       `echo ''`,
@@ -171,7 +178,7 @@ export function buildMissingCliScript(
     );
   } else if (rung.nodeMissing) {
     lines.push(
-      `echo '  Node.js is not installed on this machine, so the usual npm'`,
+      `echo '  ${nodeGap} npm'`,
       `echo '  installer cannot run here.'`,
       `echo ''`
     );

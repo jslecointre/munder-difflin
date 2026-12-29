@@ -741,6 +741,25 @@
           "empty": "Gib einen Namen ein."
         }
       }
+    },
+    "bob": {
+      "trust": "Im Auto-Modus markiert das Einstellen von Bob den Ordner in Bob dauerhaft als vertrauenswürdig, auch wenn du das früher abgelehnt hast.",
+      "desc": "Die App verbindet sich über ein kleines eigenes Bob-Plugin mit Bob. Es überträgt Live-Status, Lenken und hive-Post und tut nichts in Bob-Sitzungen, die außerhalb dieser App gestartet werden.",
+      "notInstalled": "Bob ist nicht auf diesem Computer installiert. Stell einen Bob-Agenten ein, dann bietet die App die Installation an.",
+      "versionUnknown": "Version unbekannt",
+      "whichOne": "Agenten starten diesen, auch wenn es auf dem Computer mehrere Bobs gibt.",
+      "connected": "Verbunden. Die Hooks und hive-Werkzeuge sind eingerichtet.",
+      "notYet": "Noch nicht verbunden. Der erste Bob-Agent, den du einstellst, stellt die Verbindung her, oder du verbindest jetzt.",
+      "disconnected": "Getrennt. Bob-Agenten laufen ohne Live-Status, Lenken, Pause und hive-Werkzeuge, bis du wieder verbindest.",
+      "pluginOff": "Das Plugin ist in Bob ausgeschaltet. Schalte es in einem Terminal ein mit: bob plugin enable munder-difflin",
+      "hooksOff": "Globale Hooks sind in Bob ausgeschaltet. Setze \"disableGlobalHooks\" in ~/.bob/settings/settings.json auf false.",
+      "toolsOff": "Der Server \"hive\" ist in Bob ausgeschaltet, deshalb können Bob-Agenten keine Post beantworten. Schalte ihn mit /mcp in einem Bob-Terminal ein.",
+      "connect": "verbinden",
+      "disconnect": "trennen",
+      "running": "Gerade laufende Bob-Agenten: {{count}}. Sie verlieren sofort Live-Status, Lenken, Pause und ihre hive-Werkzeuge, und Post wird stattdessen in ihre Terminals getippt. Starte sie nach dem erneuten Verbinden neu.",
+      "confirm": "trotzdem trennen",
+      "connectFailed": "Verbinden fehlgeschlagen: {{error}}",
+      "disconnectFailed": "Trennen fehlgeschlagen: {{error}}"
     }
   },
   "commandCenter": {
@@ -832,7 +851,9 @@
     "telemetryNote": "live aus der OpenTelemetry jedes Agenten · Token-Limits pro Zeitraum legst du im Tab Budget und Sicherung des Orchestrators fest",
     "deliveryResumeAria": "Automatische Zustellung für die ganze Etage fortsetzen",
     "deliveryHoldAria": "Automatische Zustellung für die ganze Etage anhalten",
-    "openIdeAria": "IDE öffnen"
+    "openIdeAria": "IDE öffnen",
+    "usageUnknown": "Verbrauch nicht verfügbar",
+    "usageUnknownTitle": "{{label}} meldet der App noch keinen Verbrauch, deshalb hält ein Token-Limit ihn nicht an."
   },
   "addAgent": {
     "title": "AGENT HINZUFÜGEN",
@@ -1003,7 +1024,8 @@
       "antigravity": "Antigravity (Google Gemini)",
       "qwen": "Qwen: führt ein lokales Qwen-Modell auf deinem Rechner aus",
       "gemini": "Gemini CLI (Google Gemini)",
-      "cursor": "Cursor Agent CLI: nutzt deine Cursor-Credits (Luna, Composer, …)"
+      "cursor": "Cursor Agent CLI: nutzt deine Cursor-Credits (Luna, Composer, …)",
+      "bob": "IBM Bob: nutzt dein IBM-Bob-Konto"
     },
     "home": {
       "descPlain": "Lege einen neuen, leeren Ordner an, den die App ihr Zuhause nennen kann. Alles, was sich die App merkt (ihre eigenen Einstellungen und das Gedächtnis deiner Agenten), wird hier gespeichert. Etwas wie ~/HarnessAgents eignet sich gut. Falls der Ordner noch nicht existiert, legen wir ihn für dich an.",
@@ -1023,7 +1045,9 @@
       "workersOnly": "NUR AUSHILFEN",
       "workersOnlyHint": "Kann die hive-Post noch nicht abarbeiten und deshalb deinen Klon nicht betreiben. Beim Einstellen von Aushilfen weiterhin verfügbar.",
       "model": "Modell",
-      "modelNote": "Das legt nur die Engine von {{godName}} fest. Andere Anbieter kannst du später pro Agent nutzen."
+      "modelNote": "Das legt nur die Engine von {{godName}} fest. Andere Anbieter kannst du später pro Agent nutzen.",
+      "teamOnly": "NUR IM TEAM",
+      "teamOnlyHint": "Kann deinen Klon noch nicht betreiben. Du kannst ihn für dein Team einstellen."
     },
     "repos": {
       "descPlain": "Füge deine Projekte hinzu. Ein Projekt ist einfach ein Ordner: Er kann Code, Dokumente, Notizen oder beliebige Dateien enthalten, mit denen deine Agenten arbeiten sollen. Du kannst einen ganz neuen Ordner anlegen oder einen bestehenden wählen und jederzeit weitere hinzufügen.",
@@ -2376,7 +2400,9 @@
       "retry": "Erneut versuchen",
       "check": "Erneut prüfen",
       "working": "Läuft…",
-      "docs": "Doku öffnen"
+      "docs": "Doku öffnen",
+      "oldNodeWhat": "{{label}} braucht Node.js {{needed}} oder neuer, auf diesem Computer ist {{found}}. Installieren spielt zuerst Node.js {{version}} von nodejs.org auf, mit geprüfter Prüfsumme, und führt dann das hier aus. Wenn du einen Versionsmanager wie nvm nutzt, wechsle stattdessen dort zu einem neueren Node.js.",
+      "manualOldNodeWhat": "{{label}} braucht Node.js {{needed}} oder neuer, auf diesem Computer ist {{found}}. Installiere ein neueres Node.js von nodejs.org, führe die Zeile unten in einem Terminal aus und drücke dann auf Erneut prüfen."
     },
     "cliLogin": {
       "title": "Melde dich an, um fortzufahren",

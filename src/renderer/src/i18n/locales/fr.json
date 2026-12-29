@@ -741,6 +741,25 @@
           "empty": "Donnez-lui un nom."
         }
       }
+    },
+    "bob": {
+      "trust": "En mode auto, embaucher Bob dans un dossier marque définitivement ce dossier comme fiable dans Bob, même si vous l'aviez refusé auparavant.",
+      "desc": "L'application se connecte à Bob avec un petit plugin Bob à elle. Il transmet l'état en direct, les consignes et le courrier de la hive, et ne fait rien dans les sessions Bob lancées hors de cette application.",
+      "notInstalled": "Bob n'est pas installé sur cet ordinateur. Embauchez un agent Bob et l'application proposera de l'installer.",
+      "versionUnknown": "version inconnue",
+      "whichOne": "Les agents démarrent celui-ci, même si l'ordinateur a plusieurs Bob.",
+      "connected": "Connecté. Les hooks et les outils de la hive sont en place.",
+      "notYet": "Pas encore connecté. Le premier agent Bob embauché établira la connexion, ou connectez-le maintenant.",
+      "disconnected": "Déconnecté. Les agents Bob tournent sans état en direct, consignes, pause ni outils de la hive jusqu'à la prochaine connexion.",
+      "pluginOff": "Le plugin est désactivé dans Bob. Activez-le dans un terminal avec : bob plugin enable munder-difflin",
+      "hooksOff": "Les hooks globaux sont désactivés dans Bob. Mettez \"disableGlobalHooks\" à false dans ~/.bob/settings/settings.json.",
+      "toolsOff": "Le serveur \"hive\" est désactivé dans Bob, les agents Bob ne peuvent donc pas répondre au courrier. Activez-le avec /mcp dans un terminal Bob.",
+      "connect": "connecter",
+      "disconnect": "déconnecter",
+      "running": "Agents Bob en cours : {{count}}. Ils perdent aussitôt l'état en direct, les consignes, la pause et leurs outils de la hive, et le courrier est saisi dans leurs terminaux. Après la reconnexion, redémarrez-les.",
+      "confirm": "déconnecter quand même",
+      "connectFailed": "Connexion impossible : {{error}}",
+      "disconnectFailed": "Déconnexion impossible : {{error}}"
     }
   },
   "commandCenter": {
@@ -832,7 +851,9 @@
     "telemetryNote": "en direct depuis l'OpenTelemetry de chaque agent · les limites de tokens par période se règlent dans l'onglet Budget et disjoncteur de l'orchestrateur",
     "deliveryResumeAria": "Reprendre la distribution automatique pour tout l'étage",
     "deliveryHoldAria": "Suspendre la distribution automatique pour tout l'étage",
-    "openIdeAria": "Ouvrir l'IDE"
+    "openIdeAria": "Ouvrir l'IDE",
+    "usageUnknown": "consommation non disponible",
+    "usageUnknownTitle": "{{label}} ne transmet pas encore sa consommation à l'application, une limite de tokens ne l'arrête donc pas."
   },
   "addAgent": {
     "title": "AJOUTER UN AGENT",
@@ -1003,7 +1024,8 @@
       "antigravity": "Antigravity (Google Gemini)",
       "qwen": "Qwen : exécute un modèle Qwen local sur votre ordinateur",
       "gemini": "Gemini CLI (Google Gemini)",
-      "cursor": "Cursor Agent CLI : utilise vos crédits Cursor (Luna, Composer, …)"
+      "cursor": "Cursor Agent CLI : utilise vos crédits Cursor (Luna, Composer, …)",
+      "bob": "IBM Bob : utilise votre compte IBM Bob"
     },
     "home": {
       "descPlain": "Créez un nouveau dossier vide qui servira de base à l'app. Tout ce que l'app retient (ses propres paramètres et la mémoire de vos agents) y est stocké. Un dossier comme ~/HarnessAgents convient bien. Nous le créerons pour vous s'il n'existe pas.",
@@ -1023,7 +1045,9 @@
       "workersOnly": "INTÉRIMAIRES UNIQUEMENT",
       "workersOnlyHint": "Ne sait pas encore traiter le courrier de la hive, il ne peut donc pas faire tourner votre clone. Reste disponible pour embaucher des intérimaires.",
       "model": "Modèle",
-      "modelNote": "Ceci ne définit que le moteur de {{godName}}. Vous pourrez utiliser d'autres fournisseurs par agent plus tard."
+      "modelNote": "Ceci ne définit que le moteur de {{godName}}. Vous pourrez utiliser d'autres fournisseurs par agent plus tard.",
+      "teamOnly": "ÉQUIPE UNIQUEMENT",
+      "teamOnlyHint": "Ne peut pas encore faire tourner votre clone. Vous pouvez l'embaucher dans votre équipe."
     },
     "repos": {
       "descPlain": "Ajoutez vos projets. Un projet, c'est simplement un dossier : il peut contenir du code, des documents, des notes ou tout fichier sur lequel vos agents doivent travailler. Vous pouvez créer un tout nouveau dossier ou en choisir un existant, et en ajouter d'autres à tout moment.",
@@ -2376,7 +2400,9 @@
       "retry": "Réessayer",
       "check": "Vérifier à nouveau",
       "working": "En cours…",
-      "docs": "Ouvrir la documentation"
+      "docs": "Ouvrir la documentation",
+      "oldNodeWhat": "{{label}} a besoin de Node.js {{needed}} ou plus récent, et cet ordinateur a {{found}}. Installer met d'abord en place Node.js {{version}}, depuis nodejs.org avec vérification de la somme de contrôle, puis exécute ceci. Si vous utilisez un gestionnaire de versions comme nvm, passez plutôt à un Node.js plus récent avec celui-ci.",
+      "manualOldNodeWhat": "{{label}} a besoin de Node.js {{needed}} ou plus récent, et cet ordinateur a {{found}}. Installez un Node.js plus récent depuis nodejs.org, exécutez la ligne ci-dessous dans un terminal, puis appuyez sur Vérifier à nouveau."
     },
     "cliLogin": {
       "title": "Connectez-vous pour continuer",

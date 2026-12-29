@@ -772,7 +772,11 @@ export function useHive(config: HarnessConfig | null): void {
       openQuestions.restore(state.menus);
       for (const id of state.hooksOff) hooksOff.add(id);
     });
-    const stopDegraded = window.cth.onHiveDegraded?.((e) => { if (e.reason === 'bob-hooks') hooksOff.add(e.agentId); });
+    const stopDegraded = window.cth.onHiveDegraded?.((e) => {
+      if (e.reason !== 'bob-hooks') return;
+      hooksOff.add(e.agentId);
+      openQuestions.forget(e.agentId); // no hook will say when an open menu closes
+    });
     return () => { stop(); stopDegraded?.(); };
   }, []);
 

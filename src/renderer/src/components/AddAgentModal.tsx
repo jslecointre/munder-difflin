@@ -1064,18 +1064,13 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                       <input
                         value={command}
                         onChange={(e) => setCommand(e.target.value)}
-                        placeholder={
-                          provider === 'antigravity'
-                            ? 'agy'
-                            : provider === 'codex'
-                              ? 'codex'
-                              : provider === 'custom'
-                                ? 'your-agent-cli'
-                                : 'claude'
-                        }
+                        placeholder={preset.defaultCommand || 'your-agent-cli'}
                         style={{ ...inputStyle, fontFamily: 'var(--cth-font-mono)' }}
                       />
                     </Row>
+                    {provider === 'bob' && config.autoMode && (
+                      <div style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)' }}>{tr('settings.bob.trust')}</div>
+                    )}
                   </>
                 )}
 

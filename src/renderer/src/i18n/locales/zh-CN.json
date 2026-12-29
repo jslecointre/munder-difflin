@@ -741,6 +741,25 @@
           "empty": "请填写名称。"
         }
       }
+    },
+    "bob": {
+      "trust": "在自动模式下，在某个文件夹雇佣 Bob 会让该文件夹在 Bob 中永久受信任，即使你之前拒绝过。",
+      "desc": "应用通过自己的一个小型 Bob 插件连接 Bob。它负责实时状态、引导和蜂巢邮件，在此应用之外启动的 Bob 会话中不起任何作用。",
+      "notInstalled": "这台电脑上没有安装 Bob。雇佣一个 Bob 智能体，应用就会提供安装。",
+      "versionUnknown": "版本未知",
+      "whichOne": "即使电脑上有多个 Bob，智能体启动的也是这一个。",
+      "connected": "已连接。钩子和蜂巢工具已就位。",
+      "notYet": "尚未连接。你雇佣的第一个 Bob 智能体会建立连接，也可以现在连接。",
+      "disconnected": "已断开。在你重新连接之前，Bob 智能体运行时没有实时状态、引导、暂停和蜂巢工具。",
+      "pluginOff": "该插件已在 Bob 中关闭。请在终端中用此命令打开：bob plugin enable munder-difflin",
+      "hooksOff": "Bob 中的全局钩子已关闭。请在 ~/.bob/settings/settings.json 中将 \"disableGlobalHooks\" 设为 false。",
+      "toolsOff": "Bob 中的 \"hive\" 服务器已关闭，因此 Bob 智能体无法回复邮件。请在 Bob 终端中用 /mcp 打开。",
+      "connect": "连接",
+      "disconnect": "断开",
+      "running": "正在运行的 Bob 智能体：{{count}}。它们会立即失去实时状态、引导、暂停和蜂巢工具，邮件将改为输入到它们的终端。重新连接后请重启它们。",
+      "confirm": "仍要断开",
+      "connectFailed": "无法连接：{{error}}",
+      "disconnectFailed": "无法断开：{{error}}"
     }
   },
   "commandCenter": {
@@ -832,7 +851,9 @@
     "telemetryNote": "实时来自每个智能体的 OpenTelemetry · 按周期的 token 限额在编排者的“预算与熔断器”标签页中设置",
     "deliveryResumeAria": "恢复整个楼层的自动投递",
     "deliveryHoldAria": "暂停整个楼层的自动投递",
-    "openIdeAria": "打开 IDE"
+    "openIdeAria": "打开 IDE",
+    "usageUnknown": "用量不可用",
+    "usageUnknownTitle": "{{label}} 目前还不会向应用报告用量，因此令牌上限不会让它停下。"
   },
   "addAgent": {
     "title": "添加智能体",
@@ -1003,7 +1024,8 @@
       "antigravity": "Antigravity — Google Gemini",
       "qwen": "Qwen — 在你的机器上运行本地 Qwen 模型",
       "gemini": "Gemini CLI —— Google Gemini",
-      "cursor": "Cursor Agent CLI —— 使用你的 Cursor 额度（Luna、Composer 等）"
+      "cursor": "Cursor Agent CLI —— 使用你的 Cursor 额度（Luna、Composer 等）",
+      "bob": "IBM Bob —— 使用你的 IBM Bob 账户"
     },
     "home": {
       "descPlain": "为应用创建一个新的空文件夹作为家。应用记住的一切——它自己的设置和你智能体的记忆——都存放在这里。像 ~/HarnessAgents 这样的地方就很合适。如果它不存在，我们会为你创建。",
@@ -1023,7 +1045,9 @@
       "workersOnly": "仅限临时工",
       "workersOnlyHint": "暂时无法接收蜂巢邮件，因此不能运行你的分身。雇佣临时工时仍然可用。",
       "model": "模型",
-      "modelNote": "这只设置 {{godName}} 的引擎。之后你可以在每个智能体上运行其他提供商。"
+      "modelNote": "这只设置 {{godName}} 的引擎。之后你可以在每个智能体上运行其他提供商。",
+      "teamOnly": "仅限团队",
+      "teamOnlyHint": "暂时不能运行你的分身。可以雇佣到你的团队。"
     },
     "repos": {
       "descPlain": "添加你的项目。项目就是一个文件夹——可以放代码、文档、笔记，或任何你想让智能体处理的文件。你可以新建一个文件夹，也可以选现有的，随时还能再加。",
@@ -2376,7 +2400,9 @@
       "retry": "重试",
       "check": "再次检查",
       "working": "处理中…",
-      "docs": "打开文档"
+      "docs": "打开文档",
+      "oldNodeWhat": "{{label}} 需要 Node.js {{needed}} 或更高版本，而这台电脑上是 {{found}}。“安装”会先从 nodejs.org 安装 Node.js {{version}}（经校验和检查），然后运行这条命令。如果你使用 nvm 之类的版本管理器，请改为在其中切换到更新的 Node.js。",
+      "manualOldNodeWhat": "{{label}} 需要 Node.js {{needed}} 或更高版本，而这台电脑上是 {{found}}。请先从 nodejs.org 安装更新的 Node.js，在终端中运行下面这行命令，然后点击“再次检查”。"
     },
     "cliLogin": {
       "title": "登录后继续",

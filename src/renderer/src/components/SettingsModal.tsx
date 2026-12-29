@@ -11,6 +11,7 @@ import { Icon } from './Icon';
 import { useIntegrityIssues } from './integrityIssues';
 import { GraphicsSetting } from './GraphicsSetting';
 import { CodexFoldersSection } from './CodexFoldersSection';
+import { BobSection } from './BobSection';
 import { CodexMemorySwitches } from './settings/CodexMemorySwitches';
 import { ResponseStyleSection } from './ResponseStyleSection';
 import { AiEnginesSettings } from './AiEnginesSettings';
@@ -881,6 +882,8 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                       {/* The project Codex folders allowed so far, with withdraw. */}
                       <div style={{ height: 18 }} />
                       <CodexFoldersSection />
+                      <div style={{ height: 18 }} />
+                      <BobSection />
                     </>
                   )}
 

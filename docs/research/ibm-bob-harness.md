@@ -176,12 +176,15 @@ for a failed tool call.
 
 - Bob refuses to start inside another Bob session. Remove `BOB_SESSION` from the spawn environment.
 - First run shows a licence agreement. The user must accept it; the app must not pass `--accept-license` for them.
-- `--trust` permanently marks the project folder as trusted in Bob. Say so in the UI.
+- `--trust` permanently marks the project folder as trusted in Bob. The hire form and Settings say so.
+- A running Bob watches `~/.bob/plugins/` and reloads its hooks and servers when a plugin folder appears or goes (read in
+  the 2.2.0 code). So removing our plugin reaches running agents at once, and the app then types their mail.
+- Bob opens the browser itself to sign in, and prints the link only when that fails (read in the 2.2.0 code).
 - Sessions started by the app appear in the user's Bob history.
 - A computer can have two Bobs, for example from Homebrew and from npm. The app starts the first one on the login shell's
   `PATH`, which can be the older one, so show the version it found.
 - With `NODE_ENV=development`, as in this app's development build, Bob keeps its sessions in `~/.bob/dev-db`, not `db`.
-- Node: the package says 22.15 or later, IBM's docs say 24 or later. The app's own Node 22 guidance is borderline.
+- Node: the package says 22.15 or later, IBM's docs say 24 or later. The install step checks for 22.15.
 - The IBM logo is a trademark. Use a neutral drawn glyph unless IBM's terms clearly allow the mark.
 
 ## Implementation plan
@@ -199,7 +202,7 @@ Both runs are above. R4 is settled: a plugin.
 | `src/shared/providerAutomation.ts` | `/compact` and `/clear` with a space that closes Bob's menu, Enter once the text shows in the input box, empty-box hint |
 | `src/shared/bobCommands.ts` (new) | Command reference shown in the UI |
 | `src/shared/modelCatalog.json` | One entry with no id: "Bob chooses the model" |
-| `src/shared/cliLogin.ts` | Allowed sign-in host: `bob.ibm.com` |
+| `src/shared/cliLogin.ts` | Allowed sign-in address: `https://bob.ibm.com/login` |
 | `src/main/realtimeActions.ts`, `src/renderer/src/realtime/actions.ts` | Voice hiring |
 | `src/shared/hire.ts` | Allow `bob` in shared hire files, if wanted |
 | `src/core/spawnAgent.ts` | Drop `BOB_SESSION` for Bob |
@@ -255,7 +258,7 @@ Goal, response style, identity, roster and steering then arrive through the exis
 | Command Center, Michael's engine | Appears from the preset |
 | Onboarding | Appears from the preset. Add a `providerBlurb.bob` line |
 | Settings → Prerequisites | Row is derived from the preset. Check install and version |
-| Settings → Bob | Hook and hive tool status, with install and remove buttons |
+| Settings → Agents & Models, IBM Bob | Which Bob is started, hook and hive tool status, connect and disconnect. A disconnect lasts: starting an agent doesn't put the plugin back |
 | Agent card and monitor | "Needs your approval" while a Bob prompt is open. Show cost as unavailable, not $0.00 |
 | Agent terminal | Missing-CLI card works from the preset. Sign-in happens in Bob's own screen |
 | Logo | Add a `bob` path to `ProviderLogo.tsx`, and list it in `ATTRIBUTION.md` |

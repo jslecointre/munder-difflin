@@ -95,7 +95,8 @@ const PROVIDER_BLURB_KEYS: Partial<Record<AgentProvider, string>> = {
   codex: 'onboarding.providerBlurb.codex',
   antigravity: 'onboarding.providerBlurb.antigravity',
   qwen: 'onboarding.providerBlurb.qwen',
-  cursor: 'onboarding.providerBlurb.cursor'
+  cursor: 'onboarding.providerBlurb.cursor',
+  bob: 'onboarding.providerBlurb.bob'
 };
 
 export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
@@ -521,8 +522,12 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                   {/* Engines a WORKER can run but Michael cannot (issue #355): shown
                       disabled instead of hidden, so "Copilot is missing" reads as the
                       real constraint — no inbox drain path — not as "unsupported". */}
-                  {onboardingEngineChoices().workersOnly.map((p) => (
-                    <label key={p.id} aria-disabled title={t('onboarding.orchestrator.workersOnlyHint')} style={{
+                  {onboardingEngineChoices().workersOnly.map((p) => {
+                    // One that takes mail (Bob) can join the team, not only as a temp.
+                    const only = p.canReceiveInbox ? 'teamOnly' : 'workersOnly';
+                    const hint = t(`onboarding.orchestrator.${only}Hint`);
+                    return (
+                    <label key={p.id} aria-disabled title={hint} style={{
                       display: 'flex', alignItems: 'center', gap: 10,
                       padding: '8px 10px',
                       background: 'var(--cth-paper-100)',
@@ -542,7 +547,8 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                           {p.label.toUpperCase()}
                         </span>
                         <span style={{ display: 'block', fontSize: 11, color: 'var(--cth-ink-500)' }}>
-                          {t('onboarding.orchestrator.workersOnlyHint')}
+                          {PROVIDER_BLURB_KEYS[p.id] && <>{t(PROVIDER_BLURB_KEYS[p.id]!)}<br /></>}
+                          {hint}
                         </span>
                       </span>
                       <span style={{
@@ -550,9 +556,10 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                         background: 'var(--cth-paper-100)', color: 'var(--cth-ink-500)',
                         boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
                         fontFamily: 'var(--cth-font-display)', flexShrink: 0
-                      }}>{t('onboarding.orchestrator.workersOnly')}</span>
+                      }}>{t(`onboarding.orchestrator.${only}`)}</span>
                     </label>
-                  ))}
+                    );
+                  })}
                 </div>
                 {engineBlocked && (
                   <div style={{

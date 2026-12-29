@@ -741,6 +741,25 @@
           "empty": "名前を入力してください。"
         }
       }
+    },
+    "bob": {
+      "trust": "自動モードでフォルダーに Bob を採用すると、以前に拒否していても、そのフォルダーは Bob で永続的に信頼済みになります。",
+      "desc": "アプリは専用の小さな Bob プラグインで Bob に接続します。ライブ状態、指示、共有メールを扱い、このアプリの外で始めた Bob のセッションでは何もしません。",
+      "notInstalled": "このコンピューターには Bob がインストールされていません。Bob エージェントを採用すると、アプリがインストールを案内します。",
+      "versionUnknown": "バージョン不明",
+      "whichOne": "コンピューターに複数の Bob があっても、エージェントはこれを起動します。",
+      "connected": "接続済み。フックと共有ツールが導入されています。",
+      "notYet": "まだ接続されていません。最初の Bob エージェントを採用すると接続されます。今すぐ接続することもできます。",
+      "disconnected": "切断済み。再接続するまで、Bob エージェントはライブ状態、指示、一時停止、共有ツールなしで動きます。",
+      "pluginOff": "プラグインは Bob でオフになっています。ターミナルで次を実行してオンにしてください: bob plugin enable munder-difflin",
+      "hooksOff": "Bob でグローバルフックがオフになっています。~/.bob/settings/settings.json の \"disableGlobalHooks\" を false にしてください。",
+      "toolsOff": "Bob で \"hive\" サーバーがオフのため、Bob エージェントはメールに返信できません。Bob のターミナルで /mcp を使ってオンにしてください。",
+      "connect": "接続",
+      "disconnect": "切断",
+      "running": "実行中の Bob エージェント: {{count}}。ライブ状態、指示、一時停止、共有ツールがすぐに使えなくなり、メールは代わりにターミナルへ入力されます。再接続したら再起動してください。",
+      "confirm": "それでも切断",
+      "connectFailed": "接続できませんでした: {{error}}",
+      "disconnectFailed": "切断できませんでした: {{error}}"
     }
   },
   "commandCenter": {
@@ -832,7 +851,9 @@
     "telemetryNote": "各エージェントの OpenTelemetry からのライブデータ · 期間ごとのトークン上限は、オーケストレーターの「予算とブレーカー」タブで設定します",
     "deliveryResumeAria": "フロア全体で自動配信を再開",
     "deliveryHoldAria": "フロア全体で自動配信を保留",
-    "openIdeAria": "IDE を開く"
+    "openIdeAria": "IDE を開く",
+    "usageUnknown": "使用量は取得できません",
+    "usageUnknownTitle": "{{label}} はまだ使用量をアプリに報告しないため、トークン上限では停止しません。"
   },
   "addAgent": {
     "title": "エージェントを追加",
@@ -1003,7 +1024,8 @@
       "antigravity": "Antigravity · Google Gemini",
       "qwen": "Qwen · ローカルの Qwen モデルをこのマシンで実行",
       "gemini": "Gemini CLI · Google Gemini",
-      "cursor": "Cursor Agent CLI · Cursor のクレジットを使用（Luna、Composer、…）"
+      "cursor": "Cursor Agent CLI · Cursor のクレジットを使用（Luna、Composer、…）",
+      "bob": "IBM Bob · IBM Bob のアカウントを使用"
     },
     "home": {
       "descPlain": "アプリの拠点となる、新しい空のフォルダーを作成してください。アプリが覚えていること（アプリ自体の設定やエージェントのメモリ）はすべてここに保存されます。~/HarnessAgents のような場所がおすすめです。存在しない場合は自動で作成します。",
@@ -1023,7 +1045,9 @@
       "workersOnly": "臨時エージェントのみ",
       "workersOnlyHint": "まだ共有メールボックスを処理できないため、クローンには使えません。臨時エージェントの採用には使えます。",
       "model": "モデル",
-      "modelNote": "ここで設定するのは {{godName}} のエンジンだけです。ほかのプロバイダーは後からエージェントごとに使えます。"
+      "modelNote": "ここで設定するのは {{godName}} のエンジンだけです。ほかのプロバイダーは後からエージェントごとに使えます。",
+      "teamOnly": "チーム専用",
+      "teamOnlyHint": "まだクローンには使えません。チームのエージェントとして採用できます。"
     },
     "repos": {
       "descPlain": "プロジェクトを追加します。プロジェクトはただのフォルダーで、コード、文書、メモなど、エージェントに扱わせたいファイルを何でも入れられます。新しいフォルダーを作るか、既存のフォルダーを選んでください。いつでも追加できます。",
@@ -2376,7 +2400,9 @@
       "retry": "もう一度試す",
       "check": "再確認",
       "working": "処理中…",
-      "docs": "ドキュメントを開く"
+      "docs": "ドキュメントを開く",
+      "oldNodeWhat": "{{label}} には Node.js {{needed}} 以降が必要ですが、このコンピューターにあるのは {{found}} です。「インストール」を押すと、まず nodejs.org から Node.js {{version}} を入れて（チェックサム確認済み）、その後これを実行します。nvm などのバージョン管理ツールを使っている場合は、そちらで新しい Node.js に切り替えてください。",
+      "manualOldNodeWhat": "{{label}} には Node.js {{needed}} 以降が必要ですが、このコンピューターにあるのは {{found}} です。nodejs.org から新しい Node.js をインストールし、下の行をターミナルで実行してから「再確認」を押してください。"
     },
     "cliLogin": {
       "title": "サインインして続行",

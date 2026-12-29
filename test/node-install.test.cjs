@@ -17,7 +17,7 @@ const {
   pickLatestLts, nodeArtifactFor, shaFor, distUrl,
   resolveNodeInstaller, buildNodeInstallScript
 } = load('src/main/nodeInstall.ts');
-const { chooseInstallRung, buildMissingCliScript } = load('src/main/cliInstall.ts');
+const { chooseInstallRung, buildMissingCliScript, describeMissingCli } = load('src/main/cliInstall.ts');
 
 const SHA = 'a'.repeat(64);
 const SHA2 = 'b'.repeat(64);
@@ -232,4 +232,28 @@ test('the Windows node-then-npm script is still one quote-free line', () => {
   assert.ok(!s.includes('"'), 'double quote would end the command line early');
   assert.ok(s.indexOf('msiexec') < s.lastIndexOf('npm install -g'), 'Node must land before the CLI install');
   assert.match(s, /set PATH=%ProgramFiles%\\nodejs;%PATH%/);
+});
+
+test('an engine can need a newer Node than the app: Bob, 22.15', () => {
+  const { providerPreset } = load('src/shared/agentProvider.ts');
+  const needed = providerPreset('bob').minNode;
+  assert.equal(needed, '22.15');
+  for (const [version, ok] of [['v20.18.1', false], ['v22.14.0', false], ['v22.15.0', true], ['v24.0.0', true], [null, false]]) {
+    assert.equal(nodeIsUsable(version, needed), ok, String(version));
+  }
+  assert.equal(nodeIsUsable('v20.18.1', providerPreset('codex').minNode), true, 'the others keep the app floor');
+});
+
+test('a Node that is there but too old is named, not called missing', () => {
+  const old = { found: 'v20.18.1', needed: '22.15' };
+  const card = describeMissingCli('bob', 'bob', false, 'darwin', INSTALLER, old);
+  assert.deepEqual([card.rung, card.oldNode], ['node-then-npm', old]);
+  assert.deepEqual(describeMissingCli('bob', 'bob', false, 'darwin', null, old).oldNode, old, 'offline too');
+  assert.equal(describeMissingCli('bob', 'bob', true, 'darwin', null).oldNode, undefined);
+
+  for (const platform of ['darwin', 'win32']) {
+    const script = buildMissingCliScript('bob', 'bob', false, platform, platform === 'win32' ? WIN_INSTALLER : INSTALLER, old);
+    assert.match(script, /Node\.js v20\.18\.1 is too old here \^?\(22\.15 or later is needed\^?\)/);
+    assert.doesNotMatch(script, /not installed on this machine/);
+  }
 });

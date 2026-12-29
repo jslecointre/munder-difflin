@@ -741,6 +741,25 @@
           "empty": "Ponle un nombre."
         }
       }
+    },
+    "bob": {
+      "trust": "En modo automático, contratar a Bob en una carpeta la marca para siempre como de confianza en Bob, aunque antes la hubieras rechazado.",
+      "desc": "La app se conecta con Bob mediante un pequeño plugin propio de Bob. Lleva el estado en vivo, las indicaciones y el correo de la colmena, y no hace nada en las sesiones de Bob iniciadas fuera de esta app.",
+      "notInstalled": "Bob no está instalado en esta computadora. Contrata un agente de Bob y la app te ofrecerá instalarlo.",
+      "versionUnknown": "versión desconocida",
+      "whichOne": "Los agentes inician este, aunque la computadora tenga más de un Bob.",
+      "connected": "Conectado. Los hooks y las herramientas de la colmena están instalados.",
+      "notYet": "Aún no está conectado. Lo conectará el primer agente de Bob que contrates, o conéctalo ahora.",
+      "disconnected": "Desconectado. Los agentes de Bob funcionan sin estado en vivo, indicaciones, pausa ni herramientas de la colmena hasta que lo conectes de nuevo.",
+      "pluginOff": "El plugin está desactivado en Bob. Actívalo en una terminal con: bob plugin enable munder-difflin",
+      "hooksOff": "Los hooks globales están desactivados en Bob. Pon \"disableGlobalHooks\" en false en ~/.bob/settings/settings.json.",
+      "toolsOff": "El servidor \"hive\" está desactivado en Bob, así que los agentes de Bob no pueden responder el correo. Actívalo con /mcp en una terminal de Bob.",
+      "connect": "conectar",
+      "disconnect": "desconectar",
+      "running": "Agentes de Bob en ejecución: {{count}}. Pierden de inmediato el estado en vivo, las indicaciones, la pausa y sus herramientas de la colmena, y el correo se escribe en sus terminales. Cuando vuelvas a conectar, reinícialos.",
+      "confirm": "desconectar igualmente",
+      "connectFailed": "No se pudo conectar: {{error}}",
+      "disconnectFailed": "No se pudo desconectar: {{error}}"
     }
   },
   "commandCenter": {
@@ -832,7 +851,9 @@
     "telemetryNote": "en vivo desde el OpenTelemetry de cada agente · los límites de tokens por periodo se configuran en la pestaña Presupuesto y disyuntor del orquestador",
     "deliveryResumeAria": "Reanudar la entrega automática en toda la planta",
     "deliveryHoldAria": "Retener la entrega automática en toda la planta",
-    "openIdeAria": "Abrir el IDE"
+    "openIdeAria": "Abrir el IDE",
+    "usageUnknown": "uso no disponible",
+    "usageUnknownTitle": "{{label}} aún no informa su uso a la app, así que un límite de tokens no lo detiene."
   },
   "addAgent": {
     "title": "AÑADIR AGENTE",
@@ -1003,7 +1024,8 @@
       "antigravity": "Antigravity (Google Gemini)",
       "qwen": "Qwen: ejecuta un modelo Qwen local en tu máquina",
       "gemini": "Gemini CLI (Google Gemini)",
-      "cursor": "Cursor Agent CLI: usa tus créditos de Cursor (Luna, Composer, …)"
+      "cursor": "Cursor Agent CLI: usa tus créditos de Cursor (Luna, Composer, …)",
+      "bob": "IBM Bob: usa tu cuenta de IBM Bob"
     },
     "home": {
       "descPlain": "Crea una carpeta nueva y vacía que será la casa de la app. Todo lo que la app recuerda (sus propios ajustes y la memoria de tus agentes) se guarda aquí. Algo como ~/HarnessAgents funciona bien. Si no existe, la crearemos por ti.",
@@ -1023,7 +1045,9 @@
       "workersOnly": "SOLO TEMPORALES",
       "workersOnlyHint": "Aún no puede procesar el correo de la colmena, así que no puede mover a tu clon. Sigue disponible al contratar agentes temporales.",
       "model": "Modelo",
-      "modelNote": "Esto solo define el motor de {{godName}}. Más adelante puedes usar otros proveedores en cada agente."
+      "modelNote": "Esto solo define el motor de {{godName}}. Más adelante puedes usar otros proveedores en cada agente.",
+      "teamOnly": "SOLO EQUIPO",
+      "teamOnlyHint": "Aún no puede mover a tu clon. Puedes contratarlo para tu equipo."
     },
     "repos": {
       "descPlain": "Añade tus proyectos. Un proyecto es simplemente una carpeta: puede contener código, documentos, notas o cualquier archivo con el que quieras que trabajen tus agentes. Puedes crear una carpeta nueva o elegir una existente, y añadir más cuando quieras.",
@@ -2376,7 +2400,9 @@
       "retry": "Reintentar",
       "check": "Comprobar de nuevo",
       "working": "Trabajando…",
-      "docs": "Abrir la documentación"
+      "docs": "Abrir la documentación",
+      "oldNodeWhat": "{{label}} necesita Node.js {{needed}} o posterior, y esta computadora tiene {{found}}. Instalar primero instala Node.js {{version}}, desde nodejs.org y con checksum verificado, y luego ejecuta esto. Si usas un gestor de versiones como nvm, cambia allí a un Node.js más reciente.",
+      "manualOldNodeWhat": "{{label}} necesita Node.js {{needed}} o posterior, y esta computadora tiene {{found}}. Instala un Node.js más reciente desde nodejs.org, ejecuta la línea de abajo en una terminal y luego haz clic en Comprobar de nuevo."
     },
     "cliLogin": {
       "title": "Inicia sesión para continuar",

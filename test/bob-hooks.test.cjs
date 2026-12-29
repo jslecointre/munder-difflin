@@ -17,7 +17,7 @@ const useOfficePaths = require('./office-paths.cjs');
 const { HiveManager } = loadTs('src/main/hive.ts');
 const { HookServer } = loadTs('src/core/hookServer.ts');
 const { ControlRegistry } = loadTs('src/main/control.ts');
-const { bobHookCommand, bobTrustsFolder, removeBobPlugin } = loadTs('src/main/bobPlugin.ts');
+const { bobHookCommand, bobPluginState, bobTrustsFolder, bobVersion, disconnectBob, removeBobPlugin } = loadTs('src/main/bobPlugin.ts');
 
 const EVENTS = require('./fixtures/bob-hooks/events.json');
 const event = (name, tool) => EVENTS.find((e) => e.hook_event_name === name && (!tool || e.tool_name === tool));
@@ -231,4 +231,71 @@ test('a folder Bob does not trust is reported, because Bob runs no hooks there',
   assert.equal(bobTrustsFolder(cwd, []), true, 'the person turned the trust check off');
   fs.writeFileSync(path.join(home, '.bob', 'settings', 'settings.json'), '{"disableGlobalHooks":true}');
   assert.match((await spawnBob()).degraded, /disableGlobalHooks/);
+});
+
+test('Settings: connect, disconnect while an agent runs, and a start that keeps it disconnected', async (t) => {
+  const { hive, plugin, spawnBob, cwd } = setUp(t);
+  assert.equal(bobPluginState(), 'missing');
+  assert.equal(hive.connectBob(), true);
+  assert.equal(bobPluginState(), 'connected');
+
+  await spawnBob();
+  hive.recordSession('jim', '0123456789abcdef0123456789abcdef');
+  assert.deepEqual([hive.agentsWithoutHooks(), hive.canUseHiveFiles('jim')], [[], true]);
+  assert.equal(disconnectBob(() => true), null);
+  hive.bobDisconnected(['jim']);
+  assert.deepEqual([bobPluginState(), hive.agentsWithoutHooks(), hive.canUseHiveFiles('jim')], ['missing', ['jim'], false]);
+  const [notice] = hive.takeDegraded();
+  assert.deepEqual([notice.agentId, notice.reason], ['jim', 'bob-hooks']);
+
+  const start = await hive.ensureAgent({ id: 'jim', name: 'Jim', provider: 'bob', cwd }, { launchArgs: ['--trust'], bobDisconnected: true });
+  assert.match(start.degraded, /disconnected in Settings/);
+  assert.equal(fs.existsSync(plugin), false);
+
+  hive.connectBob(); // by another copy of the app, whose settings are its own
+  const works = await hive.ensureAgent({ id: 'jim', name: 'Jim', provider: 'bob', cwd }, { launchArgs: ['--trust'], bobDisconnected: true });
+  assert.equal(works.degraded, undefined);
+});
+
+test('Settings: a disconnect that could not be done, or not be kept, says so and changes nothing', (t) => {
+  const { hive, plugin } = setUp(t);
+  hive.connectBob();
+  assert.match(disconnectBob(() => false), /could not be saved/);
+  assert.match(disconnectBob(() => { throw new Error('locked'); }), /locked/);
+  assert.equal(bobPluginState(), 'connected');
+  if (!POSIX || process.getuid() === 0) return;
+  const locked = [path.join(plugin, 'hooks'), plugin];
+  const saved = [];
+  for (const dir of locked) fs.chmodSync(dir, 0o500);
+  try { assert.match(disconnectBob((off) => { saved.push(off); return true; }), /EACCES|EPERM/); } finally { for (const dir of locked) fs.chmodSync(dir, 0o700); }
+  assert.deepEqual([bobPluginState(), saved], ['connected', [true, false]]);
+});
+
+test('Settings: what the person switched off in Bob is named', (t) => {
+  const { hive, home, plugin } = setUp(t);
+  hive.connectBob();
+  const change = (file, edit) => { const v = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}; edit(v); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(v)); };
+  change(path.join(plugin, 'mcp.json'), (v) => { v.mcpServers.hive.disabled = true; });
+  assert.equal(bobPluginState(), 'tools-off');
+  change(path.join(home, '.bob', 'settings', 'settings.json'), (v) => { v.disableGlobalHooks = true; });
+  assert.equal(bobPluginState(), 'hooks-off');
+  change(path.join(plugin, 'plugin.json'), (v) => { v.disabled = true; });
+  assert.equal(bobPluginState(), 'plugin-off');
+  assert.equal(hive.connectBob(), false, 'connecting keeps their choice');
+});
+
+test('Settings: the version comes from the Bob that was found', (t) => {
+  const { cwd } = setUp(t);
+  const install = (dir, version, name = '@ibm/bob') => {
+    fs.mkdirSync(path.join(dir, 'dist'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name, version }));
+    fs.writeFileSync(path.join(dir, 'dist', 'bob.js'), '');
+  };
+  install(path.join(cwd, 'lib'), '2.2.0');
+  assert.equal(bobVersion(path.join(cwd, 'lib', 'dist', 'bob.js')), '2.2.0');
+  install(path.join(cwd, 'npm', 'node_modules', '@ibm', 'bob'), '2.1.0'); // Windows: bob.cmd beside node_modules
+  assert.equal(bobVersion(path.join(cwd, 'npm', 'bob.cmd')), '2.1.0');
+  install(path.join(cwd, 'other'), '9.9.9', 'other');
+  assert.equal(bobVersion(path.join(cwd, 'other', 'dist', 'bob.js')), null);
+  assert.equal(bobVersion(path.join(cwd, 'gone')), null);
 });

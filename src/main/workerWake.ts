@@ -236,6 +236,11 @@ export class WorkerWakeWatchdog {
 
   /** The open menus, for a window that was reloaded and lost its own copy. */
   openMenus(): OpenMenus { return this.questions.snapshot(); }
+  /** This agent's hooks are gone, so nothing will say when its open menu closes. */
+  forgetMenu(agentId: string): void {
+    this.questions.forget(agentId);
+    this.lastHumanNeedsAt.delete(agentId);
+  }
 
   /** A menu or a person's decision owns this agent's input: a question is open,
    *  or a needs-human notification is newer than the agent's last turn event

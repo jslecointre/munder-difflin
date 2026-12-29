@@ -741,6 +741,25 @@
           "empty": "Give it a name."
         }
       }
+    },
+    "bob": {
+      "trust": "In auto mode, hiring Bob in a folder marks that folder as trusted in Bob for good, even if you refused it before.",
+      "desc": "The app connects to Bob with a small Bob plugin of its own. It carries live status, steering and hive mail, and does nothing in Bob sessions started outside this app.",
+      "notInstalled": "Bob is not installed on this computer. Hire a Bob agent and the app offers to install it.",
+      "versionUnknown": "version unknown",
+      "whichOne": "Agents start this one, also when the computer has more than one Bob.",
+      "connected": "Connected. The hooks and hive tools are in place.",
+      "notYet": "Not connected yet. The first Bob agent you hire connects it, or connect it now.",
+      "disconnected": "Disconnected. Bob agents run without live status, steering, pause and hive tools until you connect it again.",
+      "pluginOff": "The plugin is switched off in Bob. Switch it on in a terminal with: bob plugin enable munder-difflin",
+      "hooksOff": "Global hooks are switched off in Bob. Set \"disableGlobalHooks\" to false in ~/.bob/settings/settings.json.",
+      "toolsOff": "The \"hive\" server is switched off in Bob, so Bob agents can't answer mail. Switch it on with /mcp in a Bob terminal.",
+      "connect": "connect",
+      "disconnect": "disconnect",
+      "running": "Bob agents running now: {{count}}. They lose live status, steering, pause and their hive tools at once, and mail is typed into their terminals instead. After you connect again, restart them.",
+      "confirm": "disconnect anyway",
+      "connectFailed": "Could not connect: {{error}}",
+      "disconnectFailed": "Could not disconnect: {{error}}"
     }
   },
   "commandCenter": {
@@ -832,7 +851,9 @@
     "telemetryNote": "live from each agent's OpenTelemetry · token limits per period are set on the orchestrator's Budget and breaker tab",
     "deliveryResumeAria": "Resume automatic delivery for the whole floor",
     "deliveryHoldAria": "Hold automatic delivery for the whole floor",
-    "openIdeAria": "Open the IDE"
+    "openIdeAria": "Open the IDE",
+    "usageUnknown": "usage not available",
+    "usageUnknownTitle": "{{label}} doesn't report its usage to the app yet, so a token limit doesn't stop it."
   },
   "addAgent": {
     "title": "ADD AGENT",
@@ -1003,7 +1024,8 @@
       "antigravity": "Antigravity — Google Gemini",
       "qwen": "Qwen — runs a local Qwen model on your machine",
       "gemini": "Gemini CLI - Google Gemini",
-      "cursor": "Cursor Agent CLI — uses your Cursor credits (Luna, Composer, …)"
+      "cursor": "Cursor Agent CLI — uses your Cursor credits (Luna, Composer, …)",
+      "bob": "IBM Bob: uses your IBM Bob account"
     },
     "home": {
       "descPlain": "Create a new, empty folder for the app to call home. Everything the app remembers — its own settings and your agents' memory — is stored here. Something like ~/HarnessAgents works well. We'll create it for you if it doesn't exist.",
@@ -1023,7 +1045,9 @@
       "workersOnly": "TEMPS ONLY",
       "workersOnlyHint": "Cannot drain hive mail yet, so it cannot run your clone. Still available when hiring temps.",
       "model": "Model",
-      "modelNote": "This only sets {{godName}}'s engine. You can run other providers per agent later."
+      "modelNote": "This only sets {{godName}}'s engine. You can run other providers per agent later.",
+      "teamOnly": "TEAM ONLY",
+      "teamOnlyHint": "Cannot run your clone yet. You can hire it for your team."
     },
     "repos": {
       "descPlain": "Add your projects. A project is simply a folder — it can hold code, documents, notes, or any files you want your agents to work with. You can create a brand-new folder or pick an existing one, and add more anytime.",
@@ -2376,7 +2400,9 @@
       "retry": "Try again",
       "check": "Check again",
       "working": "Working…",
-      "docs": "Open the docs"
+      "docs": "Open the docs",
+      "oldNodeWhat": "{{label}} needs Node.js {{needed}} or later, and this computer has {{found}}. Install puts Node.js {{version}} on first, from nodejs.org and checksum checked, then runs this. If you use a version manager such as nvm, switch to a newer Node.js there instead.",
+      "manualOldNodeWhat": "{{label}} needs Node.js {{needed}} or later, and this computer has {{found}}. Install a newer Node.js from nodejs.org, run the line below in a terminal, then press Check again."
     },
     "cliLogin": {
       "title": "Sign in to continue",

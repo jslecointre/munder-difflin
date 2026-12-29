@@ -741,6 +741,25 @@
           "empty": "이름을 입력하세요."
         }
       }
+    },
+    "bob": {
+      "trust": "자동 모드에서 폴더에 Bob을 채용하면, 이전에 거부했더라도 그 폴더가 Bob에서 영구적으로 신뢰됨으로 표시됩니다.",
+      "desc": "앱은 자체 소형 Bob 플러그인으로 Bob에 연결합니다. 실시간 상태, 지시, 하이브 메일을 전달하며, 이 앱 밖에서 시작한 Bob 세션에서는 아무 일도 하지 않습니다.",
+      "notInstalled": "이 컴퓨터에 Bob이 설치되어 있지 않습니다. Bob 에이전트를 채용하면 앱이 설치를 안내합니다.",
+      "versionUnknown": "버전을 알 수 없음",
+      "whichOne": "컴퓨터에 Bob이 여러 개 있어도 에이전트는 이것을 시작합니다.",
+      "connected": "연결됨. 훅과 하이브 도구가 설치되어 있습니다.",
+      "notYet": "아직 연결되지 않았습니다. 처음 채용하는 Bob 에이전트가 연결하며, 지금 연결할 수도 있습니다.",
+      "disconnected": "연결이 해제되었습니다. 다시 연결할 때까지 Bob 에이전트는 실시간 상태, 지시, 일시 정지, 하이브 도구 없이 실행됩니다.",
+      "pluginOff": "플러그인이 Bob에서 꺼져 있습니다. 터미널에서 다음 명령으로 켜세요: bob plugin enable munder-difflin",
+      "hooksOff": "Bob에서 전역 훅이 꺼져 있습니다. ~/.bob/settings/settings.json에서 \"disableGlobalHooks\"를 false로 설정하세요.",
+      "toolsOff": "Bob에서 \"hive\" 서버가 꺼져 있어 Bob 에이전트가 메일에 답할 수 없습니다. Bob 터미널에서 /mcp로 켜세요.",
+      "connect": "연결",
+      "disconnect": "연결 해제",
+      "running": "지금 실행 중인 Bob 에이전트: {{count}}. 실시간 상태, 지시, 일시 정지, 하이브 도구를 즉시 잃고, 메일은 대신 터미널에 입력됩니다. 다시 연결한 뒤 재시작하세요.",
+      "confirm": "그래도 연결 해제",
+      "connectFailed": "연결하지 못했습니다: {{error}}",
+      "disconnectFailed": "연결을 해제하지 못했습니다: {{error}}"
     }
   },
   "commandCenter": {
@@ -832,7 +851,9 @@
     "telemetryNote": "각 에이전트의 OpenTelemetry에서 실시간 수집 · 기간별 토큰 한도는 오케스트레이터의 예산 및 차단기 탭에서 설정합니다",
     "deliveryResumeAria": "플로어 전체의 자동 전달 재개",
     "deliveryHoldAria": "플로어 전체의 자동 전달 보류",
-    "openIdeAria": "IDE 열기"
+    "openIdeAria": "IDE 열기",
+    "usageUnknown": "사용량을 알 수 없음",
+    "usageUnknownTitle": "{{label}}은(는) 아직 사용량을 앱에 보고하지 않으므로 토큰 한도로 멈추지 않습니다."
   },
   "addAgent": {
     "title": "에이전트 추가",
@@ -1003,7 +1024,8 @@
       "antigravity": "Antigravity (Google Gemini)",
       "qwen": "Qwen: 이 컴퓨터에서 로컬 Qwen 모델을 실행합니다",
       "gemini": "Gemini CLI (Google Gemini)",
-      "cursor": "Cursor Agent CLI: Cursor 크레딧을 사용합니다 (Luna, Composer, …)"
+      "cursor": "Cursor Agent CLI: Cursor 크레딧을 사용합니다 (Luna, Composer, …)",
+      "bob": "IBM Bob: IBM Bob 계정을 사용합니다"
     },
     "home": {
       "descPlain": "앱의 홈으로 쓸 비어 있는 새 폴더를 만드세요. 앱이 기억하는 모든 것(앱 자체 설정과 에이전트의 메모리)이 여기에 저장됩니다. ~/HarnessAgents 같은 폴더가 적당합니다. 폴더가 없으면 만들어 드립니다.",
@@ -1023,7 +1045,9 @@
       "workersOnly": "임시 에이전트 전용",
       "workersOnlyHint": "아직 하이브 메일을 처리할 수 없어 클론을 실행할 수 없습니다. 임시 에이전트를 채용할 때는 계속 사용할 수 있습니다.",
       "model": "모델",
-      "modelNote": "{{godName}}의 엔진만 설정합니다. 다른 제공자는 나중에 에이전트별로 실행할 수 있습니다."
+      "modelNote": "{{godName}}의 엔진만 설정합니다. 다른 제공자는 나중에 에이전트별로 실행할 수 있습니다.",
+      "teamOnly": "팀 전용",
+      "teamOnlyHint": "아직 클론을 실행할 수 없습니다. 팀원으로 채용할 수 있습니다."
     },
     "repos": {
       "descPlain": "프로젝트를 추가하세요. 프로젝트는 단순히 폴더입니다. 코드, 문서, 메모 등 에이전트가 다룰 어떤 파일이든 담을 수 있습니다. 새 폴더를 만들거나 기존 폴더를 선택할 수 있으며, 언제든 더 추가할 수 있습니다.",
@@ -2376,7 +2400,9 @@
       "retry": "다시 시도",
       "check": "다시 확인",
       "working": "작업 중…",
-      "docs": "문서 열기"
+      "docs": "문서 열기",
+      "oldNodeWhat": "{{label}}에는 Node.js {{needed}} 이상이 필요한데, 이 컴퓨터에는 {{found}}이(가) 있습니다. 설치를 누르면 먼저 nodejs.org에서 Node.js {{version}} 버전을 받아 체크섬을 확인하고 설치한 뒤, 이 명령을 실행합니다. nvm 같은 버전 관리자를 사용한다면 대신 거기서 더 새로운 Node.js로 전환하세요.",
+      "manualOldNodeWhat": "{{label}}에는 Node.js {{needed}} 이상이 필요한데, 이 컴퓨터에는 {{found}}이(가) 있습니다. nodejs.org에서 더 새로운 Node.js를 설치하고 터미널에서 아래 줄을 실행한 다음 다시 확인을 누르세요."
     },
     "cliLogin": {
       "title": "계속하려면 로그인하세요",
