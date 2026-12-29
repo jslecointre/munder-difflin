@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PixelButton } from './PixelButton';
 import { useStore } from '@/store/store';
+import { fmtBobcoins } from '@shared/bobUsage';
 
 /**
  * WORKERS — live god-triggered ephemeral Slack workers (the Phase-1 spawn loop):
@@ -141,7 +142,7 @@ export function WorkersTab() {
                     {w.idleMs === null ? t('workersTab.ptyGone') : t('workersTab.idle', { age: relAge(w.idleMs) })}
                   </span>
                   <span title={t('workersTab.tokensTitle')}>
-                    {w.tokensUsed === null ? t('commandCenter.usageUnknown') : t('workersTab.tokens', { value: fmtTokens(w.tokensUsed) })}{w.tokenCap !== null ? ` / ${fmtTokens(w.tokenCap)}` : ` · ${t('workersTab.uncapped')}`}
+                    {w.bobcoins !== null ? t('commandCenter.bobcoins', { value: fmtBobcoins(w.bobcoins) }) : w.tokensUsed === null ? t('commandCenter.usageUnknown') : t('workersTab.tokens', { value: fmtTokens(w.tokensUsed) })}{w.tokenCap !== null ? ` / ${fmtTokens(w.tokenCap)}` : ` · ${t('workersTab.uncapped')}`}
                   </span>
                 </div>
               </div>

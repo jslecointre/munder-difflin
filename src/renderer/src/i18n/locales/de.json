@@ -853,7 +853,10 @@
     "deliveryHoldAria": "Automatische Zustellung für die ganze Etage anhalten",
     "openIdeAria": "IDE öffnen",
     "usageUnknown": "Verbrauch nicht verfügbar",
-    "usageUnknownTitle": "{{label}} meldet der App noch keinen Verbrauch, deshalb hält ein Token-Limit ihn nicht an."
+    "usageUnknownTitle": "{{label}} meldet der App noch keinen Verbrauch, deshalb hält ein Token-Limit ihn nicht an.",
+    "bobcoins": "{{value}} Bobcoins",
+    "bobcoinsTitle": "Die Kosten dieser Sitzung, wie Bob sie zählt. Bobcoins sind keine Dollar: Sie stehen hier in keiner Summe, und ein Token-Limit hält Bob nicht an.",
+    "contextNoWindow": "Kontext: {{used}} Tokens. Bob teilt der App nicht mit, wie groß das Fenster ist."
   },
   "addAgent": {
     "title": "AGENT HINZUFÜGEN",

@@ -853,7 +853,10 @@
     "deliveryHoldAria": "フロア全体で自動配信を保留",
     "openIdeAria": "IDE を開く",
     "usageUnknown": "使用量は取得できません",
-    "usageUnknownTitle": "{{label}} はまだ使用量をアプリに報告しないため、トークン上限では停止しません。"
+    "usageUnknownTitle": "{{label}} はまだ使用量をアプリに報告しないため、トークン上限では停止しません。",
+    "bobcoins": "{{value}} Bobcoin",
+    "bobcoinsTitle": "Bob が数えたこのセッションのコストです。Bobcoin はドルではないため、ここの合計には含まれず、トークン上限で Bob は停止しません。",
+    "contextNoWindow": "コンテキスト: {{used}} トークン。Bob はウィンドウの大きさをアプリに知らせません。"
   },
   "addAgent": {
     "title": "エージェントを追加",

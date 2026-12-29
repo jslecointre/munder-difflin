@@ -112,6 +112,8 @@ export interface Agent {
   contextTokens?: number;
   /** The context-window limit assumed for this agent's model (tokens). */
   contextLimit?: number;
+  /** What a Bob agent's session cost, in Bob's own unit: never add it to dollars. */
+  bobcoins?: number;
   /** True once this agent's terminal was closed. Archived agents are retained
    *  (in the store's `archivedAgents` list + the hive registry) but flagged and
    *  kept off the floor; only live-PTY agents are 'active'. */
@@ -480,7 +482,7 @@ const LS_FOCUS_MODE = 'cth.prefersFocusMode';
 // Fields that are large or transient — not worth persisting across reloads.
 // contextTokens/contextLimit describe a LIVE session; persisting them showed a
 // dead session's context gauge after a restart until the poll caught up.
-type PersistedAgent = Omit<Agent, 'recentAssistantText' | 'recentTextTs' | 'blockReason' | 'contextTokens' | 'contextLimit' | 'seedPrompt' | 'exit'>;
+type PersistedAgent = Omit<Agent, 'recentAssistantText' | 'recentTextTs' | 'blockReason' | 'contextTokens' | 'contextLimit' | 'bobcoins' | 'seedPrompt' | 'exit'>;
 
 // ─── The roster mirror ──────────────────────────────────────────────────────
 //
@@ -567,8 +569,8 @@ try {
 } catch { /* not a browser context (unit tests) */ }
 
 function slimAgents(agents: Agent[]): PersistedAgent[] {
-  return agents.map(({ recentAssistantText, recentTextTs, blockReason, contextTokens, contextLimit, seedPrompt, exit, ...rest }) => {
-    void recentAssistantText; void recentTextTs; void blockReason; void contextTokens; void contextLimit; void seedPrompt; void exit;
+  return agents.map(({ recentAssistantText, recentTextTs, blockReason, contextTokens, contextLimit, bobcoins, seedPrompt, exit, ...rest }) => {
+    void recentAssistantText; void recentTextTs; void blockReason; void contextTokens; void contextLimit; void bobcoins; void seedPrompt; void exit;
     return rest;
   });
 }
@@ -591,7 +593,7 @@ function persistAgents(agents: Agent[], selectedId: string | null): void {
 const VOLATILE_AGENT_FIELDS = new Set<keyof Agent>([
   'status', 'action', 'progress', 'currentStation', 'carrying',
   'recentAssistantText', 'recentTextTs', 'blockReason',
-  'contextTokens', 'contextLimit', 'lastPrompt', 'exit'
+  'contextTokens', 'contextLimit', 'bobcoins', 'lastPrompt', 'exit'
 ]);
 
 function touchesDurableAgentField(patch: Partial<Agent>): boolean {
@@ -671,8 +673,8 @@ function persistRestorable(restorable: Agent[]): void {
   // Keeps contextTokens/contextLimit, unlike the other two: a restorable entry
   // is a spawn recipe for a session that has not been re-entered yet, so its
   // last known context size is still meaningful.
-  const slim: PersistedAgent[] = restorable.map(({ recentAssistantText, recentTextTs, blockReason, seedPrompt, exit, ...rest }) => {
-    void recentAssistantText; void recentTextTs; void blockReason; void seedPrompt; void exit;
+  const slim: PersistedAgent[] = restorable.map(({ recentAssistantText, recentTextTs, blockReason, bobcoins, seedPrompt, exit, ...rest }) => {
+    void recentAssistantText; void recentTextTs; void blockReason; void bobcoins; void seedPrompt; void exit;
     return rest;
   });
   try {

@@ -116,6 +116,7 @@ import { EngineUsageFeed } from './engineUsageFeed';
 import { CodexUsageScheduler } from './codexUsage';
 import { AgyUsageScheduler } from './agyUsage';
 import { QwenUsageScheduler, qwenTargetOf } from './qwenUsage';
+import { BobUsageWatcher, readBobUsage } from './bobUsage';
 import { readPlainText } from './readPlainText';
 import { UsageLimits, engineEnv } from './usageLimits';
 import { limitsAnswer } from '../shared/limitsText';
@@ -899,6 +900,12 @@ const qwenUsage = new QwenUsageScheduler({
   },
   ingest: (sample) => engineUsage.ingest(sample)
 });
+// A Bob agent's Bobcoins and context size, for the windows alone: the usage seam above feeds the breaker and
+// the dollar ledger, so this stays out of it. The short timeout: a read waits on the main thread.
+const bobUsage = new BobUsageWatcher({
+  read: (sessionId) => readBobUsage(sessionId, (path) => new Database(path, { readonly: true, fileMustExist: true, timeout: 50 })),
+  changed: (agentId, usage) => { for (const w of allLiveWebContents()) { try { w.send('hive:bobUsage', { agentId, usage }); } catch { /* window tore down */ } } }
+});
 // HookServer needs BOTH: Oscar's control registry (HITL pause/gate/steer/halt via
 // hook returns) AND Jim's breaker (feed recordToolUse on each PostToolUse).
 const hookServer = new HookServer(
@@ -937,7 +944,10 @@ const wakeFiling = new WakeFiling({
 // agents, all in memory here: a window reload keeps them, an app restart does
 // not (every agent is spawned again then, on no work, with a new session).
 const switchClear = new SwitchClear();
-hookServer.setFactsObserver((facts) => switchClear.noteHook(facts));
+hookServer.setFactsObserver((facts) => {
+  switchClear.noteHook(facts);
+  if (facts.agentId && hive.registry().agents[facts.agentId]?.provider === 'bob') bobUsage.noteHook(facts.agentId, facts.event, facts.sessionId);
+});
 /** The agent's handoff.md, absolute. */
 function handoffPathFor(agentId: string): string {
   return handoffPathOf(hive.inboxPath(agentId));
@@ -1591,6 +1601,7 @@ function teardownPty(id: string, reason: TeardownReason): void {
     try { codexUsage.forget(agentId); } catch { /* best-effort */ }
     try { agyUsage.forget(agentId); } catch { /* best-effort */ }
     try { qwenUsage.forget(agentId); } catch { /* best-effort */ }
+    bobUsage.forget(agentId);
     // And the live count guard: the next run of this id starts fresh (liveCount.ts).
     try { liveCount.forget(agentId); } catch { /* best-effort */ }
     // Same reason, for the ledger gate: a respawned agent's first sample
@@ -5836,6 +5847,7 @@ ipcMain.handle('hive:agentContext', (_evt, agentId: unknown) => {
   if (!tp) return null;
   return readContextTokens(tp) ?? 0;
 });
+ipcMain.handle('hive:bobUsage', (_evt, agentId: unknown) => (typeof agentId === 'string' ? bobUsage.get(agentId) : null));
 ipcMain.handle('hive:agentContextLimit', (_evt, agentId: unknown) =>
   (typeof agentId === 'string' ? hookServer.contextFor(agentId)?.limit ?? null : null));
 ipcMain.handle('hive:agentDirectory', () => {
@@ -7887,6 +7899,7 @@ interface WorkerSnapshot {
   ageMs: number;
   idleMs: number | null;        // null = PTY already gone
   tokensUsed: number | null;    // null = its engine doesn't say (preset.usageUnknown)
+  bobcoins: number | null;      // a Bob worker's session, in its own unit
   tokenCap: number | null;      // effective cap (per-request or config default); null = unlimited
   hasSlack: boolean;
   releasing: boolean;
@@ -7921,6 +7934,7 @@ ipcMain.handle('workers:list', (): { live: WorkerSnapshot[]; preserved: Preserve
       ageMs: Math.max(0, now - rec.spawnedAt),
       idleMs: idle === undefined ? null : idle,
       tokensUsed: providerPreset(hive.registry().agents[rec.workerId]?.provider ?? 'custom').usageUnknown ? null : workerTokensUsed(rec.workerId),
+      bobcoins: bobUsage.get(rec.workerId)?.bobcoins ?? null,
       tokenCap: effCap > 0 ? effCap : null,
       hasSlack: !!rec.slack,
       releasing: !!rec.releasing,

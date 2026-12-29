@@ -206,6 +206,12 @@ export function AgentCard({
               {pct !== null && (
                 <span data-context-pct title={gaugeTitle} style={{ flexShrink: 0, fontVariantNumeric: 'tabular-nums', fontWeight: 500, color: percentColor(pct) }}>{pct}%</span>
               )}
+              {/* Bob gives no window size, so its context has no percent. */}
+              {pct === null && provider === 'bob' && !!contextTokens && (
+                <span data-context-tokens title={t('commandCenter.contextNoWindow', { used: contextTokens.toLocaleString() })} style={{ flexShrink: 0, fontVariantNumeric: 'tabular-nums', fontWeight: 500 }}>
+                  {contextTokens.toLocaleString('en', { notation: 'compact', maximumFractionDigits: 1 })}
+                </span>
+              )}
             </div>
             {/* Line 3: the ticket id and the live action, its age at the end.
                 A crash takes the whole line in coral. */}

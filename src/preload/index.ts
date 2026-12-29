@@ -15,6 +15,7 @@ export type { IntegrationRecord, IntegrationTemplate } from '../shared/integrati
 import type { UpdateStatus } from '../shared/updateState';
 export type { UpdateStatus } from '../shared/updateState';
 import type { BobStatus } from '../shared/bobStatus';
+import type { BobUsage } from '../shared/bobUsage';
 import type { ToolStatus } from '../shared/toolCatalog';
 import type { WorktreeDeleteRefusal, WorktreeRow, WorktreeWork } from '../shared/worktreeList';
 export type { ToolStatus } from '../shared/toolCatalog';
@@ -645,6 +646,7 @@ export interface WorkerSnapshot {
   ageMs: number;
   idleMs: number | null;        // null = PTY already gone
   tokensUsed: number | null;    // null = its engine doesn't say
+  bobcoins: number | null;      // a Bob worker's session, in its own unit
   tokenCap: number | null;      // effective cap; null = unlimited (the default)
   hasSlack: boolean;
   releasing: boolean;
@@ -1283,6 +1285,12 @@ const api = {
     ipcRenderer.on('hive:contextUpdate', listener);
     return () => ipcRenderer.removeListener('hive:contextUpdate', listener);
   },
+  /** What a Bob agent's session used changed; null when it can't be known. */
+  onBobUsage: (cb: (e: { agentId: string; usage: BobUsage | null }) => void): (() => void) => {
+    const listener = (_e: IpcRendererEvent, payload: { agentId: string; usage: BobUsage | null }) => cb(payload);
+    ipcRenderer.on('hive:bobUsage', listener);
+    return () => ipcRenderer.removeListener('hive:bobUsage', listener);
+  },
   /** An agent's process ended on its own (0.5.3 feature 18). Floor wide, unlike
    *  `pty:exit:<id>`, which only a terminal that has been opened listens to. */
   onHiveAgentExited: (
@@ -1466,6 +1474,8 @@ const api = {
    *  have fired at least once (the transcript path is learned from them). */
   agentContext: (agentId: string): Promise<number | null> =>
     ipcRenderer.invoke('hive:agentContext', agentId),
+  /** The last `onBobUsage` for this agent: a reloaded window asks again. */
+  bobUsage: (agentId: string): Promise<BobUsage | null> => ipcRenderer.invoke('hive:bobUsage', agentId),
   /** The window size (tokens) the agent's status line last reported, or null
    *  before its first one. Not kept in the window, so a reload asks again. */
   agentContextLimit: (agentId: string): Promise<number | null> =>

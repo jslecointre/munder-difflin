@@ -168,8 +168,8 @@ undocumented and depends on the account. Version 1 should show one choice, "Bob 
 
 ### R6. Usage is in Bobcoins
 
-The app's ledger is in dollars, so Bobcoins must **never** be added to it. Until Phase 4, token caps and the spend
-breaker do not cover Bob agents. Loop detection does, because it uses `PostToolUse`, though Bob sends no `PostToolUse`
+The app's ledger is in dollars, so Bobcoins must **never** be added to it. Token caps and the spend breaker do not
+cover Bob agents: Bob saves no token totals. Loop detection does, because it uses `PostToolUse`, though Bob sends no `PostToolUse`
 for a failed tool call.
 
 ### Smaller points
@@ -269,10 +269,12 @@ Add new strings to every locale with an `en.json` key tree, use the `DESIGN.md` 
 
 ### Phase 4: usage (follow-up)
 
-Add `src/main/bobUsage.ts`, modelled on `qwenUsage.ts`. Read `tasks.costs` for the agent's own task id, read-only,
-through the existing `better-sqlite3` dependency. The spike confirmed `cost` and `contextTokens`; `contextWindow` was
-empty. Show context size and a separately labelled Bobcoin figure. Treat an unknown schema as "not available". Consider
-Bob's `--max-cost` as a per-agent cap.
+`src/main/bobUsage.ts` reads `tasks.costs` for the agent's own session, read-only, after its hooks. Bob saves it after
+every request and adds a subagent's cost to it, so it is the figure of Bob's footer. The monitor shows the Bobcoins and
+the context size, or "not available" when the format is unknown. The window size is saved only sometimes, so the
+context has a percent only then; without it, automatic compacting assumes 200,000 tokens, as for other engines.
+
+Later: Bob's `--max-cost` as a per-agent cap.
 
 ### Phase 5: tests, docs, release
 
