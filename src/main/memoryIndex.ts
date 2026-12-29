@@ -97,14 +97,16 @@ export function writeMemoryIndex(root: string, rows: MemoryIndexRow[], now: Date
 /** The [CONTEXT] block that opens a temp's brief. Steps are numbered in the
  *  order the plan fixed: the index, the matching memories, the palace when it
  *  is set, the knowledge graph when it is on, then the request. `kg` is the
- *  full search command line to run, already resolved for this machine. */
-export function memoryContextBlock(root: string, indexPath: string, palace: boolean, kg?: string): string {
-  const steps: string[] = [
+ *  full search command line to run, already resolved for this machine.
+ *  `readsOthers` is false for an agent that can't open the others' memory files. */
+export function memoryContextBlock(root: string, indexPath: string, palace: boolean, kg?: string, readsOthers = true): string {
+  const steps: string[] = !readsOthers ? [] : [
     `Read ${indexPath}. It lists every agent that has been on this floor with the absolute path of its memory file, its role, and whether it holds anything.`,
     `Read the memory.md of every agent the request names and of every agent whose role matches the request. They live under ${join(root, 'agents')}/<id>/memory.md. Read only: you write to your own memory.md alone.`
   ];
   if (palace) steps.push('Run `md-memory search "<the request in a few words>"` to recall what the whole team remembers about it, across every agent.');
   if (kg && kg.trim()) steps.push(`Run ${kg.trim()} for company facts, house style and internal process that bear on the request.`);
+  if (steps.length === 0) return '';
   steps.push('Then start on the request below. Do not skip the reading: a temp that starts cold repeats work the floor already did.');
   return [
     '[CONTEXT] Before you start, gather what the team already knows.',

@@ -1736,7 +1736,6 @@ export class HiveManager {
     if (!isHiveAwareProvider(meta.provider)) {
       const preset = providerPreset(meta.provider ?? 'claude');
       const flag = preset.initialPromptFlag;
-      const prompt = this.injectedPrompt(meta, dir, root, opts.semanticMemory ?? false, opts.knowledgeGraph ?? false, opts.kgCliPath);
       // agy, codex, and grok expose a Claude-style lifecycle-hook surface, so each
       // gets the SAME live status + Stop→inbox-drain Claude does — selected by the
       // preset's `hookBridge`. agy needs a translating shim (its hook stdin/stdout
@@ -1846,9 +1845,10 @@ export class HiveManager {
               const problem = this.installBobHooks(meta, opts.launchArgs ?? []);
               env.HIVE_BOB = '1';
               env.BOBSHELL_CLI = ''; // set when the app itself was started from a Bob shell
+              // Also with no hooks yet: the person may trust the folder while Bob runs.
+              const toolsProblem = this.openHiveTools(meta.id, opts.ptyId ?? meta.id, env);
               if (!problem) {
                 this.hooksOff.delete(meta.id);
-                const toolsProblem = this.openHiveTools(meta.id, opts.ptyId ?? meta.id, env);
                 if (toolsProblem) {
                   degraded = `${meta.name} can't answer mail or keep its memory: ${toolsProblem}`;
                   this.degraded({ agentId: meta.id, name: meta.name, reason: 'bob-tools', message: degraded });
@@ -1920,6 +1920,8 @@ export class HiveManager {
         this.degraded({ agentId: meta.id, name: meta.name, reason: 'hook-command', message: hookNotice });
       }
       const deg = degraded ? { degraded } : {};
+      // After the bridge: Bob's brief names the hive tools only when they are open to it.
+      const prompt = this.injectedPrompt(meta, dir, root, opts.semanticMemory ?? false, opts.knowledgeGraph ?? false, opts.kgCliPath);
       if (preset.seedDelivery === 'type-into-tui') return { args: [...preArgs], env, seedPrompt: prompt, ...deg };
       // If a provider somehow exposes neither a flag nor a positional prompt, spawn bare.
       if (flag) return { args: [...preArgs, flag, prompt], env, ...deg };
@@ -2649,7 +2651,7 @@ export class HiveManager {
     const root = this.root();
     const meta = this.registry().agents[agentId];
     if (!root || !meta || isHiveAwareProvider(meta.provider) || meta.provider === 'custom') return null;
-    return agentIdentity(meta, this.agentDir(agentId), root, hiveToolsLine(meta.provider, root));
+    return agentIdentity(meta, this.agentDir(agentId), root, this.hiveToolsLine(agentId, root));
   }
 
   /**
@@ -2714,7 +2716,7 @@ export class HiveManager {
     // 0.4.11: "temporary agents should be able to fetch context from any agent's
     // memories". The index is written by main when a temp starts; every agent is
     // told, because the same reading pays whenever a task touches another agent's work.
-    const toolsLine = hiveToolsLine(meta.provider, root);
+    const toolsLine = this.hiveToolsLine(meta.id, root);
     // The hive tools open an agent's own folder only, not another agent's memory.
     const sharedMemoryLine = toolsLine ? '' : `Shared memory: every agent that has been on this floor keeps its durable notes at ${inRoot('agents')}/<id>/memory.md, and ${inRoot('memory-index.md')} (written by the harness when a temp starts) lists them with path, size and last update. Read any of them when a task names another agent or touches their work. Write only your own memory.md.`;
     // Enterprise Knowledge Graph (opt-in). Volatile-free: the bundled-node launcher
@@ -3011,7 +3013,9 @@ export class HiveManager {
       // a terminal work-order handoff to its REPL (#53);
       // if the renderer is unavailable, bounce to god to relay. God is exempt
       // (the bounce target).
-      if (!demandDelivery && t !== godId && (!canReceiveInbox(reg.agents[t]?.provider) || this.hooksOff.has(t))) {
+      // So does mail for a Bob that runs no hooks: nothing would tell when it was read.
+      const noHooks = this.hooksOff.has(t) && !!target && isLive(target) && !noSession;
+      if ((!demandDelivery && t !== godId && !canReceiveInbox(reg.agents[t]?.provider)) || noHooks) {
         if (!this.emitTerminalHandoff(msg, t)) {
           this.bounceToGod(msg, godId, `[undeliverable — "${t}" runs ${reg.agents[t]?.provider ?? 'a hookless CLI'} and the terminal handoff failed (renderer unavailable); relay this to it] ${msg.subject}`);
         } else delivered.push(t);
@@ -4280,29 +4284,46 @@ export class HiveManager {
     return this._hiveGrants;
   }
   private _hiveGrants: HiveGrants | null = null;
-  /** ptyId to the token its agent was started with. */
-  private readonly hiveTokens = new Map<string, string>();
+  /** ptyId to the token its agent was started with. An entry lasts as long as the terminal. */
+  private readonly hiveTokens = new Map<string, { agentId: string; root: string; token: string }>();
+
+  /** Can this agent use its hive files without a person approving each one? Bob only
+   *  through the hive tools; every other engine with its own. */
+  canUseHiveFiles(agentId: string): boolean {
+    if (this.registry().agents[agentId]?.provider !== 'bob') return true;
+    return !this.hooksOff.has(agentId) && [...this.hiveTokens.values()].some((t) => t.agentId === agentId);
+  }
 
   /** Give this start its token, which the hook adds to each hive tool call. Returns
    *  why the agent will run without the tools, in words for the person, or null. */
   private openHiveTools(agentId: string, ptyId: string, env: Record<string, string>): string | null {
     if (bobHiveToolsOff()) return 'the "hive" server is switched off in Bob. Switch it on with /mcp in its terminal, then restart the agent.';
+    const root = this.root()!;
     try {
-      this.closeHiveTools(ptyId);
-      env.HIVE_TOOLS_TOKEN = this.hiveGrants().issue(this.root()!, agentId);
-      this.hiveTokens.set(ptyId, env.HIVE_TOOLS_TOKEN);
+      // The terminal may still run, and refuse this start: its token has to keep working.
+      const open = this.hiveTokens.get(ptyId);
+      const token = open?.agentId === agentId && open.root === root ? open.token : this.hiveGrants().issue(root, agentId);
+      this.hiveTokens.set(ptyId, { agentId, root, token });
+      env.HIVE_TOOLS_TOKEN = token;
       return null;
     } catch (e) {
       return `its access to the hive tools could not be written (${(e as Error).message}). Fix that, then restart the agent.`;
     }
   }
 
+  /** What Bob uses for hive files, since its own tools stop for approval there. In the
+   *  brief and in the identity, which is all that is left after a clear. */
+  private hiveToolsLine(agentId: string, root: string): string | null {
+    if (this.registry().agents[agentId]?.provider !== 'bob' || !this.canUseHiveFiles(agentId)) return null;
+    return `HIVE FILES: for every file under ${root}, use the tools of the "hive" MCP server (list_files, read_file, write_file, append_file, move_file), never your own file tools or the shell: those stop and wait for an approval there. They take the full paths given here, and open only your private workspace and the shared files the protocol names. They can't change a shared file: for your card in tasks.json, or a compact, message god. For the project, use your own tools.`;
+  }
+
   /** That terminal closed: its token opens nothing any more. */
   closeHiveTools(ptyId: string): void {
-    const token = this.hiveTokens.get(ptyId);
-    if (!token) return;
+    const open = this.hiveTokens.get(ptyId);
+    if (!open) return;
     this.hiveTokens.delete(ptyId);
-    this.hiveGrants().revoke(token);
+    this.hiveGrants().revoke(open.token);
   }
 
   /** Write the live fleet snapshot Michael reads (`fleet.json`, gitignored).
@@ -5840,13 +5861,6 @@ readHookStdin(${HOOK_PHASE_TIMEOUT_MS}, (data) => {
 });
 `;
 
-/** For an engine whose own tools stop for approval in the hive (Bob): what to use there.
- *  In the brief and in the identity, which is all that is left after a clear. */
-function hiveToolsLine(provider: AgentProvider | undefined, root: string): string | null {
-  if (provider !== 'bob') return null;
-  return `HIVE FILES: for every file under ${root}, use the tools of the "hive" MCP server (list_files, read_file, write_file, append_file, move_file), never your own file tools or the shell: those stop and wait for an approval there. They take the full paths given here, and open only your private workspace and the shared files the protocol names. For the project, use your own tools.`;
-}
-
 // ─── bob-hook shim (written to the shared bin, named by the Bob plugin) ───────
 // Bob's events and replies already have the hook server's shape, so both pass
 // through. Bob has no `continue: false`, so a halt becomes the refusal it does know.
@@ -5859,8 +5873,9 @@ ${HOOK_STDIN_READER}
 const agentId = process.env.AGENT_ID;
 const sock = process.env.HIVE_SOCK;
 if (!agentId || !sock) process.exit(0);
-// The hive tools (resources/hive-mcp.cjs), whatever prefix Bob puts before the server's name.
-const HIVE_TOOL = /^mcp__(\\w+_)?hive__/;
+// The hive tools (resources/hive-mcp.cjs), whatever prefix Bob puts before the server's name. By name, so
+// that another server called something_hive gets no token.
+const HIVE_TOOL = /^mcp__([A-Za-z0-9]+_)?hive__(list_files|read_file|write_file|append_file|move_file)$/;
 function halted(event, reason) {
   if (event === 'PreToolUse') return { hookSpecificOutput: { hookEventName: event, permissionDecision: 'deny', permissionDecisionReason: reason } };
   if (event === 'UserPromptSubmit') return { decision: 'block', reason: reason };

@@ -28,12 +28,13 @@ async function office(t) {
     removeHive(base);
   });
   useOfficePaths(path.join(base, 'user data'));
-  const hive = new HiveManager(() => path.join(base, 'harness'));
+  const typed = [];
+  const hive = new HiveManager(() => path.join(base, 'harness'), (channel, m) => { if (channel === 'hive:terminalHandoff') typed.push(m.body); return true; });
   hive.setSharedBinDir(path.join(base, 'shared', 'bin'));
   await hive.ensureAgent({ id: 'god', name: 'Michael', provider: 'claude', cwd: base, isGod: true });
   const start = (id, launchArgs = ['--trust']) => hive.ensureAgent({ id, name: id, provider: 'bob', cwd: base }, { launchArgs, ptyId: `pty-${id}` });
   const plugin = path.join(base, 'home', '.bob', 'plugins', 'munder-difflin');
-  return { base, hive, start, plugin, dir: (id, ...p) => path.join(base, 'harness', 'hive', 'agents', id, ...p) };
+  return { base, hive, start, plugin, typed, dir: (id, ...p) => path.join(base, 'harness', 'hive', 'agents', id, ...p) };
 }
 
 /** One tool call as Bob makes it: the hook changes the input, then the server gets it. */
@@ -79,6 +80,10 @@ test('no token, no access: outside the app, and once the terminal closed', async
   assert.equal((await read(env)).ok, true);
   assert.match((await read({ HIVE_BOB: '' })).text, /No valid hive token/);
   assert.match((await read({ ...env, BOBSHELL_CLI: '1' })).text, /No valid hive token/, 'a Bob the agent runs in its shell');
+  const twice = await start('bob-1'); // refused: that terminal still runs
+  assert.equal(twice.env.HIVE_TOOLS_TOKEN, env.HIVE_TOOLS_TOKEN);
+  assert.equal((await read(env)).ok, true, 'the running Bob keeps its access');
+  hive.closeHiveTools('pty-bob-1');
   const again = await start('bob-1');
   assert.match((await read(env)).text, /no longer valid/, 'the start before');
   assert.equal((await read(again.env)).ok, true);
@@ -113,13 +118,16 @@ test('a refused call stays refused, and the app never sees a token', async (t) =
   answer = {};
   assert.deepEqual((await hook('PreToolUse', TOOL)).hookSpecificOutput.updatedInput, { path: 'a', _token: env.HIVE_TOOLS_TOKEN });
   assert.equal(await hook('PreToolUse', 'read_file'), null, "Bob's own tools are left alone");
+  assert.equal(await hook('PreToolUse', 'mcp__team_hive__search'), null, 'and so is another server');
   assert.equal(await hook('PostToolUse', TOOL), null);
   assert.doesNotMatch(JSON.stringify(seen), /_token|forged/);
 });
 
 test("the person's own settings on the server are kept, and switched off is reported", async (t) => {
-  const { start, plugin } = await office(t);
+  const { hive, start, plugin } = await office(t);
   await start('bob-1');
+  assert.equal(hive.canUseHiveFiles('bob-1'), true);
+  hive.closeHiveTools('pty-bob-1');
   const file = path.join(plugin, 'mcp.json');
   const config = JSON.parse(fs.readFileSync(file, 'utf8'));
   config.mcpServers.hive.disabled = true;
@@ -127,6 +135,8 @@ test("the person's own settings on the server are kept, and switched off is repo
   const r = await start('bob-1');
   assert.match(r.degraded, /can't answer mail.*switched off/);
   assert.equal(r.env.HIVE_TOOLS_TOKEN, undefined);
+  assert.equal(hive.canUseHiveFiles('bob-1'), false, 'so it is not cleared: it could not hand off');
+  assert.doesNotMatch(r.args.at(-1), /HIVE FILES/);
   assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).mcpServers.hive.disabled, true);
 });
 
@@ -143,17 +153,40 @@ test('the brief and the identity send Bob to the hive tools, and no other engine
 });
 
 test('mail goes to the inbox, or to the terminal while Bob runs no hooks', async (t) => {
-  const { hive, start, dir } = await office(t);
+  const { hive, start, dir, plugin, typed } = await office(t);
   const mail = () => fs.readdirSync(dir('bob-1', 'inbox')).filter((f) => f.endsWith('.json')).length;
   await start('bob-1');
   hive.send({ to: 'bob-1', act: 'request', subject: 'Paper', body: 'Count it.' }, 'god');
   assert.equal(mail(), 1);
-  await start('bob-1', []); // a folder Bob doesn't trust
+  hive.setDemandWake(() => {}); // as the app does
+  const { env, args, degraded } = await start('bob-1', []); // a folder Bob doesn't trust
+  assert.match(degraded, /only in a folder it trusts/);
+  assert.doesNotMatch(args.at(-1), /HIVE FILES/, 'the hive tools do not run there');
+  assert.equal(hive.canUseHiveFiles('bob-1'), false);
   hive.send({ to: 'bob-1', act: 'request', subject: 'Paper', body: 'Again.' }, 'god');
-  assert.equal(mail(), 1);
+  assert.deepEqual([mail(), typed], [1, ['Again.']]);
+
+  hive.recordSession('bob-1', 'a-session'); // trusted while it ran: a hook arrived
+  assert.equal((await bobCalls(plugin, env, 'read_file', { path: 'memory.md' })).ok, true);
+  assert.match(hive.sessionIdentity('bob-1'), /HIVE FILES/);
+  hive.send({ to: 'bob-1', act: 'request', subject: 'Paper', body: 'Third.' }, 'god');
+  assert.deepEqual([mail(), typed.length], [2, 1]);
 });
 
 test('Bob is still not offered for Michael', () => {
   const bob = orchestratorEngineOptions('cannot run him').find((o) => o.value === 'bob');
   assert.equal(bob.disabled, true);
+});
+
+test('a Bob temp is not sent to memory files it cannot open', () => {
+  const { memoryContextBlock } = loadTs('src/main/memoryIndex.ts');
+  const { cloneBrief } = loadTs('src/main/workerLaunch.ts');
+  assert.equal(memoryContextBlock('/hive', '/hive/memory-index.md', false, undefined, false), '');
+  assert.doesNotMatch(memoryContextBlock('/hive', '/hive/memory-index.md', true, undefined, false), /memory\.md/);
+  assert.match(memoryContextBlock('/hive', '/hive/memory-index.md', false), /memory\.md/);
+  const pam = { id: 'pam', name: 'Pam', agentDir: '/hive/agents/pam', memoryPath: '/hive/agents/pam/memory.md', palace: false };
+  assert.match(cloneBrief(pam), /Read the Rules part/);
+  const told = cloneBrief({ ...pam, rules: '- Never push.' });
+  assert.match(told, /- Never push\./);
+  assert.doesNotMatch(told, /Read the Rules part/);
 });
