@@ -16,8 +16,8 @@ const { HiveManager } = loadTs('src/main/hive.ts');
 const { HiveGrants } = loadTs('src/main/hiveGrants.ts');
 const SERVER = path.join(__dirname, '..', 'resources', 'hive-mcp.cjs');
 
-function connect(t, grantsDir) {
-  const child = spawn(process.execPath, [SERVER, grantsDir], { stdio: ['pipe', 'pipe', 'inherit'] });
+function connect(t, grantsDir, nodeArgs = []) {
+  const child = spawn(process.execPath, [...nodeArgs, SERVER, grantsDir], { stdio: ['pipe', 'pipe', 'inherit'] });
   t.after(() => child.kill());
   const waiting = new Map();
   let id = 0;
@@ -248,6 +248,19 @@ test('the orchestrator changes the plan, the cards and new requests, and nothing
     assert.equal((await call(bob, 'list_files', { path: at(q) })).refused, true);
   }
 
+  // Named without a folder, as the protocol does: never his own folder, where the app doesn't look.
+  assert.equal((await write(god, 'spawn-requests/two.json')).refused, false);
+  assert.equal(fs.existsSync(at('spawn-requests', 'two.json')), true);
+  assert.equal((await write(god, './board.md', 'plan')).refused, false);
+  assert.equal(fs.readFileSync(at('board.md'), 'utf8'), 'plan');
+  assert.equal((await write(bob, 'board.md', 'mine')).refused, false);
+  assert.equal(fs.readFileSync(dir('bob-1', 'board.md'), 'utf8'), 'mine');
+
+  fs.writeFileSync(at('board-archive.md'), 'old plan');
+  assert.equal((await call(god, 'read_file', { path: at('board-archive.md') })).text, 'old plan');
+  assert.equal((await write(god, at('board-archive.md'))).refused, true);
+  assert.equal((await call(bob, 'read_file', { path: at('board-archive.md') })).refused, true);
+
   assert.equal((await call(god, 'read_file', { path: dir('bob-1', 'memory.md') })).text, "Bob's");
   assert.match((await call(god, 'list_files', { path: at('agents') })).text, /bob-1\/$/m);
   assert.doesNotMatch((await call(god, 'list_files', { path: dir('bob-1') })).text, /broker|settings/);
@@ -285,6 +298,20 @@ test('a card is changed on the board as it is now, and a broken board is refused
   fs.writeFileSync(file, before.replace(/\}\s*$/, '')); // damaged by something else: he can repair it
   assert.equal((await edit(before.trimEnd().slice(-20, -1), `${before.trimEnd().slice(-20, -1)}}`)).refused, false);
   assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), JSON.parse(before));
+});
+
+test('a board the app writes during an edit is kept', async (t) => {
+  const { home, grants, root } = await office(t);
+  const file = path.join(root, 'tasks.json');
+  // Between the server's read and its rename, the app writes its own version.
+  const app = path.join(home, 'app.cjs');
+  fs.writeFileSync(app, `const fs = require('node:fs'); const write = fs.writeFileSync;
+fs.writeFileSync = (f, ...rest) => { write(f, ...rest); write(${JSON.stringify(file)}, '{"tasks":[{"title":"From the app"}]}'); };`);
+  const { call } = connect(t, grants.dir, ['--require', app]);
+  const got = await call(grants.issue(root, 'god', true), 'edit_file', { path: file, old_text: '[]', new_text: '[{"title":"His"}]' });
+  assert.match(got.text, /changed just now/);
+  assert.equal(fs.readFileSync(file, 'utf8'), '{"tasks":[{"title":"From the app"}]}');
+  assert.deepEqual(fs.readdirSync(root).filter((f) => f.endsWith('.tmp')), []);
 });
 
 test('a message written through it is delivered', async (t) => {

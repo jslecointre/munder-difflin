@@ -40,6 +40,10 @@ const SKILLS = '.claude/skills';
 const BOARD = 'board.md';
 const TASKS = 'tasks.json';
 const ORCHESTRATOR_REQUESTS = ['spawn-requests', 'compact-requests', 'clear-requests', 'archive-requests'];
+/** Named without a folder, these are the shared ones for him: the app never looks for them in his own. */
+const ORCHESTRATOR_SHARED = [BOARD, TASKS, ...ORCHESTRATOR_REQUESTS];
+/** Where the app moves what it takes off the board. */
+const ARCHIVES = ['board-archive.md', 'tasks-archive.json'];
 /** Never a file: the app reads each as a folder. */
 const FOLDERS = ['inbox', 'connections', 'connections/results', ...REQUEST_FOLDERS, ...DOT_FOLDERS];
 
@@ -115,21 +119,22 @@ function orchestratorMay(shared, use) {
       || (ORCHESTRATOR_REQUESTS.includes(top) && !!second && !rest.length && /^[^.:][^:]*\.json$/i.test(second));
   }
   if (use !== 'read') return false;
-  if (ORCHESTRATOR_REQUESTS.includes(top)) return true;
+  if (ORCHESTRATOR_REQUESTS.includes(top) || ARCHIVES.includes(shared)) return true;
   if (top !== 'agents' || second?.startsWith('.')) return false;
   checkNotTheApps(rest.join('/'), use);
   return true;
 }
 
 /**
- * The real path the agent means. Relative paths start at its own folder; the
- * protocol also names files by their full path. Checked after links are
+ * The real path the agent means. Relative paths start at its own folder, but for
+ * ORCHESTRATOR_SHARED; the protocol also names files by their full path. Checked after links are
  * resolved, so `..`, a link and an absolute path all meet the same test.
  * `use` is 'read', 'write', or 'move' for either end of a move.
  */
 function locate(agent, given, use) {
   if (typeof given !== 'string' || !given.trim() || given.includes('\0')) throw new Refused('A path is needed.');
-  const asked = path.resolve(agent.start, given.trim());
+  const [top] = path.normalize(given.trim()).split(path.sep);
+  const asked = path.resolve(agent.orchestrator && ORCHESTRATOR_SHARED.includes(top.toLowerCase()) ? agent.givenRoot : agent.start, given.trim());
   // Before the disk is touched: on Windows, looking at `\\host\share` signs in to that host.
   if (!inside(agent.givenRoot, asked) && !inside(agent.root, asked)) throw outside(agent, use);
   const real = realish(asked);
@@ -176,12 +181,14 @@ function checkFileName(agent, file, given) {
 }
 
 /** Whole or not at all: the router reads the outbox at any moment. The temp
- *  file's name is one the hive's git ignores (hiveRepo.ts). */
-function writeWhole(file, text) {
+ *  file's name is one the hive's git ignores (hiveRepo.ts). With `was`, only
+ *  while the file still holds that. */
+function writeWhole(file, text, was) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = path.join(path.dirname(file), `.hive-tools-${randomBytes(6).toString('hex')}.tmp`);
   try {
     fs.writeFileSync(tmp, text, { encoding: 'utf8', flag: 'wx' });
+    if (was !== undefined && fs.readFileSync(file, 'utf8') !== was) throw new Refused('The file was changed just now. Read it again.');
     fs.renameSync(tmp, file);
   } catch (e) {
     fs.rmSync(tmp, { force: true });
@@ -277,7 +284,7 @@ const TOOLS = {
       if (now.includes(args.old_text, at + 1)) throw new Refused('`old_text` is there more than once. Add the lines around it.');
       const next = now.slice(0, at) + text + now.slice(at + args.old_text.length);
       if (isTasks(agent, file)) checkTasks(next);
-      writeWhole(file, next);
+      writeWhole(file, next, now);
       return `Changed: ${path.relative(agent.dir, file)}`;
     }
   },
