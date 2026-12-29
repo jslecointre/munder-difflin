@@ -53,7 +53,7 @@ export type AgentProvider =
  *               and `inboxDelivery` is how mail reaches it ('terminal' work-order
  *               handoff today; 'serve' reserved for a future HTTP push path). */
 export type BridgeDescriptor =
-  | { kind: 'hooks'; shim: 'agy' | 'codex' | 'pi' | 'opencode' | 'grok' | 'gemini' }
+  | { kind: 'hooks'; shim: 'agy' | 'codex' | 'pi' | 'opencode' | 'grok' | 'gemini' | 'bob' }
   | {
       kind: 'proxy';
       api: 'openai' | 'anthropic';
@@ -646,7 +646,9 @@ export const AGENT_PROVIDER_PRESETS: AgentProviderPreset[] = [
     // support a model; the catalog's one entry says that Bob chooses.
     supportsModel: true,
     hiveAware: false,
-    // No hook bridge yet, so there is no safe idle moment to deliver mail at.
+    bridge: { kind: 'hooks', shim: 'bob' },
+    // Bob's file tools ask before they touch the hive, so mail waits for hive tools
+    // of its own.
     canReceiveInbox: false,
     positionalInitialPrompt: true,
     resumeFlag: '--resume',

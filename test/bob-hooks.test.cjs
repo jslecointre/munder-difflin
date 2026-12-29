@@ -1,0 +1,204 @@
+'use strict';
+
+// IBM Bob's hooks: the plugin this app installs in ~/.bob/plugins, and the script it
+// runs for each event. The events are recorded from Bob Shell 2.2.0.
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const net = require('node:net');
+const os = require('node:os');
+const path = require('node:path');
+const { exec } = require('node:child_process');
+const loadTs = require('./load-ts.cjs');
+const { removeHive } = require('./hive-cleanup.cjs');
+
+const { HiveManager } = loadTs('src/main/hive.ts');
+const { HookServer } = loadTs('src/core/hookServer.ts');
+const { ControlRegistry } = loadTs('src/main/control.ts');
+const { bobHookCommand, bobTrustsFolder, removeBobPlugin } = loadTs('src/main/bobPlugin.ts');
+
+const EVENTS = require('./fixtures/bob-hooks/events.json');
+const event = (name, tool) => EVENTS.find((e) => e.hook_event_name === name && (!tool || e.tool_name === tool));
+const POSIX = process.platform !== 'win32';
+
+/** A hive and a home folder of its own, both with a space in the path. */
+function setUp(t) {
+  const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'md bob-')));
+  const home = path.join(base, 'home');
+  const cwd = path.join(base, 'my project');
+  for (const dir of [home, cwd]) fs.mkdirSync(dir);
+  const real = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
+  process.env.HOME = process.env.USERPROFILE = home;
+  t.after(() => {
+    for (const [k, v] of Object.entries(real)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+    removeHive(base);
+  });
+  assert.equal(os.homedir(), home, 'the real home must not be touched');
+  const hive = new HiveManager(() => path.join(base, 'harness'));
+  hive.setSharedBinDir(path.join(base, 'shared bin'));
+  const plugin = path.join(home, '.bob', 'plugins', 'munder-difflin');
+  const spawnBob = (launchArgs = ['--auto-approve', '--trust']) =>
+    hive.ensureAgent({ id: 'jim', name: 'Jim', provider: 'bob', cwd }, { launchArgs });
+  return { home, cwd, hive, plugin, spawnBob };
+}
+
+const files = (dir) => fs.readdirSync(dir, { recursive: true }).map(String).filter((f) => fs.statSync(path.join(dir, f)).isFile()).sort();
+const hookCommand = (plugin, name) => JSON.parse(fs.readFileSync(path.join(plugin, 'hooks', 'hooks.json'), 'utf8')).hooks[name][0].hooks[0].command;
+
+/** Runs a hook line the way Bob does: through the system shell, the event on stdin. */
+function runHook(command, payload, env) {
+  return new Promise((resolve) => {
+    const child = exec(command, { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', AGENT_ID: '', HIVE_SOCK: '', ...env }, timeout: 20_000 },
+      (error, stdout, stderr) => resolve({ code: error ? error.code : 0, stdout, stderr }));
+    child.stdin.on('error', () => {});
+    child.stdin.end(JSON.stringify(payload));
+  });
+}
+
+/** The app's hook server behind a socket, with what it told the rest of the app. */
+async function office(t, { goal } = {}) {
+  const control = new ControlRegistry();
+  const seen = [];
+  const sessions = [];
+  const hive = { appendLog() {}, recordSession: (id, s) => sessions.push([id, s]), isGod: () => false };
+  const server = new HookServer(hive, () => null, () => ({ notifications: false }), control, undefined, () => goal ?? null,
+    (id, name, _message, tool, source, _type, toolUseId) => seen.push({ id, event: name, tool, source, toolUseId }));
+  const sock = POSIX ? path.join(os.tmpdir(), `md-bob-${process.pid}-${Date.now()}.sock`) : `\\\\.\\pipe\\md-bob-${process.pid}-${Date.now()}`;
+  const listener = net.createServer((c) => {
+    let input = '';
+    c.setEncoding('utf8').on('error', () => {}).on('data', (d) => {
+      input += d;
+      if (input.endsWith('\n')) c.end(JSON.stringify(server.handle(JSON.parse(input))));
+    });
+  });
+  await new Promise((done) => listener.listen(sock, done));
+  t.after(() => listener.close());
+  return { control, seen, sessions, env: { AGENT_ID: 'jim', HIVE_SOCK: sock } };
+}
+
+test('every event Bob sends reaches the app, with its session, tool and tool call id', async (t) => {
+  const { plugin, spawnBob } = setUp(t);
+  const injected = await spawnBob();
+  assert.equal(injected.degraded, undefined);
+  const { seen, sessions, env } = await office(t);
+  for (const e of EVENTS) {
+    const r = await runHook(hookCommand(plugin, e.hook_event_name), e, env);
+    assert.deepEqual([r.code, r.stderr], [0, ''], e.hook_event_name);
+  }
+  assert.deepEqual(seen, EVENTS.map((e) => ({ id: 'jim', event: e.hook_event_name, tool: e.tool_name, source: e.source, toolUseId: e.tool_use_id })));
+  assert.deepEqual(sessions, EVENTS.map((e) => ['jim', e.session_id]));
+  const hooks = JSON.parse(fs.readFileSync(path.join(plugin, 'hooks', 'hooks.json'), 'utf8')).hooks;
+  assert.deepEqual([...new Set(EVENTS.map((e) => e.hook_event_name))].sort(), Object.keys(hooks).sort(), 'the recordings cover every installed event');
+});
+
+test('goal, style and a steer come back as context; a pause and a halt refuse the tool', async (t) => {
+  const { plugin, spawnBob } = setUp(t);
+  await spawnBob();
+  const { control, env } = await office(t, { goal: 'Sell paper' });
+  const run = async (e) => { const { stdout } = await runHook(hookCommand(plugin, e.hook_event_name), e, env); return stdout ? JSON.parse(stdout) : null; };
+
+  const start = await run(event('SessionStart'));
+  assert.equal(start.hookSpecificOutput.hookEventName, 'SessionStart');
+  assert.match(start.hookSpecificOutput.additionalContext, /<response_style>[\s\S]*Sell paper/);
+  control.steer('jim', 'Use the blue paper');
+  assert.match((await run(event('PostToolUse', 'read_file'))).hookSpecificOutput.additionalContext, /Use the blue paper/);
+  assert.equal(await run(event('Stop')), null, 'nothing to say');
+
+  control.pause('jim', true);
+  const paused = (await run(event('PreToolUse', 'read_file'))).hookSpecificOutput;
+  assert.equal(paused.permissionDecision, 'deny');
+  assert.match(paused.permissionDecisionReason, /Paused by operator/);
+
+  control.halt('jim');
+  const halted = (await run(event('PreToolUse', 'read_file'))).hookSpecificOutput;
+  assert.deepEqual([halted.permissionDecision, /Halted by the operator/.test(halted.permissionDecisionReason)], ['deny', true]);
+  assert.equal((await run(event('UserPromptSubmit'))).decision, 'block');
+  assert.equal(await run(event('Stop')), null);
+});
+
+test('a Bob session outside the app is left alone, and a missing app never fails a hook', async (t) => {
+  const { plugin, spawnBob } = setUp(t);
+  await spawnBob();
+  const e = event('PreToolUse', 'read_file');
+  const quiet = { code: 0, stdout: '', stderr: '' };
+  assert.deepEqual(await runHook(hookCommand(plugin, 'PreToolUse'), e, {}), quiet);
+  assert.deepEqual(await runHook(bobHookCommand('/gone/hive-node', '/gone/bob-hook.cjs'), e, {}), quiet, 'the app was deleted');
+  const nobody = POSIX ? path.join(os.tmpdir(), 'md-bob-nobody.sock') : '\\\\.\\pipe\\md-bob-nobody';
+  assert.deepEqual(await runHook(hookCommand(plugin, 'PreToolUse'), e, { AGENT_ID: 'jim', HIVE_SOCK: nobody }), quiet, 'the app is closed');
+});
+
+test('the hook line survives any folder name', () => {
+  assert.equal(bobHookCommand('/a b/hive-node', "/O'Neil $(x)/hook.cjs", 'darwin'), `[ -z "$HIVE_SOCK" ] || '/a b/hive-node' '/O'\\''Neil $(x)/hook.cjs'`);
+  assert.equal(bobHookCommand('C:\\a b\\hive-node.cmd', 'C:\\a b\\hook.cjs', 'win32'), 'if defined HIVE_SOCK "C:\\a b\\hive-node.cmd" "C:\\a b\\hook.cjs"');
+});
+
+test('installing twice changes nothing, and removing leaves the rest of ~/.bob as it was', async (t) => {
+  const { home, plugin, spawnBob } = setUp(t);
+  const bob = path.join(home, '.bob');
+  const other = path.join(bob, 'plugins', 'someone-else', 'plugin.json');
+  fs.mkdirSync(path.dirname(other), { recursive: true });
+  fs.mkdirSync(path.join(bob, 'settings'));
+  fs.writeFileSync(other, '{"name":"someone-else"}');
+  fs.writeFileSync(path.join(bob, 'settings', 'settings.json'), '{ "mine": true }');
+  const before = files(bob);
+
+  await spawnBob();
+  assert.deepEqual(files(plugin), [path.join('hooks', 'hooks.json'), 'plugin.json'], 'no temporary file is left');
+  const stamp = () => files(plugin).map((f) => fs.statSync(path.join(plugin, f)).ino);
+  const first = stamp();
+  await spawnBob();
+  assert.deepEqual(stamp(), first, 'not written again');
+
+  fs.mkdirSync(path.join(bob, 'plugins', '.data', 'munder-difflin'), { recursive: true }); // Bob makes this one
+  removeBobPlugin();
+  assert.deepEqual(files(bob), before);
+  assert.deepEqual(fs.readdirSync(path.join(bob, 'plugins', '.data')), []);
+  assert.equal(fs.readFileSync(path.join(bob, 'settings', 'settings.json'), 'utf8'), '{ "mine": true }');
+  removeBobPlugin();
+});
+
+test('a damaged plugin is repaired, and one switched off in Bob stays off and is reported', async (t) => {
+  const { plugin, spawnBob } = setUp(t);
+  await spawnBob();
+  const good = files(plugin).map((f) => fs.readFileSync(path.join(plugin, f), 'utf8'));
+  for (const f of files(plugin)) fs.writeFileSync(path.join(plugin, f), '{ half');
+  assert.equal((await spawnBob()).degraded, undefined);
+  assert.deepEqual(files(plugin).map((f) => fs.readFileSync(path.join(plugin, f), 'utf8')), good);
+
+  const manifest = path.join(plugin, 'plugin.json');
+  fs.writeFileSync(manifest, JSON.stringify({ ...JSON.parse(good[1]), disabled: true }));
+  assert.match((await spawnBob()).degraded, /switched off in Bob/);
+  assert.equal(JSON.parse(fs.readFileSync(manifest, 'utf8')).disabled, true);
+});
+
+test('Bob still starts when the plugin cannot be written, and the person is told', async (t) => {
+  const { home, hive, spawnBob } = setUp(t);
+  fs.mkdirSync(path.join(home, '.bob'));
+  fs.writeFileSync(path.join(home, '.bob', 'plugins'), 'a file in the way');
+  const r = await spawnBob();
+  assert.equal(r.args.length, 1, 'the brief');
+  assert.match(r.degraded, /no live status.*could not be written/);
+  assert.deepEqual(hive.takeDegraded().map((n) => [n.agentId, n.reason]), [['jim', 'bob-hooks']]);
+});
+
+test('a folder Bob does not trust is reported, because Bob runs no hooks there', async (t) => {
+  const { home, cwd, spawnBob } = setUp(t);
+  assert.match((await spawnBob([])).degraded, /only in a folder it trusts/);
+  const trust = (folders) => { fs.mkdirSync(path.join(home, '.bob'), { recursive: true }); fs.writeFileSync(path.join(home, '.bob', 'trustedFolders.json'), JSON.stringify({ version: 1, folders })); };
+  const parent = path.dirname(cwd);
+  for (const [folders, trusted] of [
+    [{ [cwd]: 'TRUST_FOLDER' }, true],
+    [{ [parent]: 'TRUST_FOLDER' }, true],
+    [{ [path.join(parent, 'sibling')]: 'TRUST_PARENT' }, true],
+    [{ [cwd]: 'DONT_TRUST' }, false],
+    [{ [`${cwd} 2`]: 'TRUST_FOLDER', [path.join(cwd, 'src')]: 'TRUST_FOLDER' }, false]
+  ]) {
+    trust(folders);
+    assert.equal(bobTrustsFolder(cwd, []), trusted, JSON.stringify(folders));
+  }
+  assert.equal(bobTrustsFolder(cwd, ['--trust']), true);
+  fs.mkdirSync(path.join(home, '.bob', 'settings'));
+  fs.writeFileSync(path.join(home, '.bob', 'settings', 'settings.json'), '{"security":{"folderTrust":{"enabled":false}}}');
+  assert.equal(bobTrustsFolder(cwd, []), true, 'the person turned the trust check off');
+});

@@ -100,7 +100,7 @@ test('bob is hired as a worker: positional brief, resume by id, no inbox and so 
   assert.strictEqual(p.positionalInitialPrompt, true);
   assert.strictEqual(p.resumeFlag, '--resume');
   assert.strictEqual(ap.canReceiveInbox('bob'), false);
-  assert.strictEqual(ap.bridgeOf('bob'), undefined);
+  assert.deepStrictEqual(ap.bridgeOf('bob'), { kind: 'hooks', shim: 'bob' });
   assert.strictEqual(ap.installInfoForProvider('bob', 'win32').command, 'npm install -g @ibm/bob');
 });
 
