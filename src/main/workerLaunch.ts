@@ -80,6 +80,8 @@ export function cloneBrief(source: {
   agentDir: string;
   /** ABSOLUTE path of the source's memory.md. */
   memoryPath: string;
+  /** Its rules themselves, for a clone that can't open that file. */
+  rules?: string;
   /** The folder the source works in, when the clone got a worktree of its own
    *  cut from it. Absent when the two share one folder (not a git repo). */
   cwd?: string;
@@ -90,7 +92,9 @@ export function cloneBrief(source: {
   palace: boolean;
 }): string {
   return `[CLONE] You are a temp cloned from ${source.name} (${source.id}). Its role: ${source.role?.trim() || 'agent'}. `
-    + `Read the Rules part of ${source.memoryPath} first. `
+    + (source.rules === undefined
+      ? `Read the Rules part of ${source.memoryPath} first. `
+      : source.rules.trim() ? `Its rules, which are yours too:\n${source.rules.trim()}\n` : '')
     + (source.palace ? 'Search the rest with `md-memory search "<a few words>"`; never read the whole file. ' : '')
     + (source.cwd
       ? `Never write to that agent's memory, its inbox or its folders (${source.agentDir} and ${source.cwd}). Your own folder is a copy of its branch, and its uncommitted changes are not in it.`

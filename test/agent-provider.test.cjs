@@ -93,13 +93,16 @@ test('cursor preset is interactive (no -p), uses force+trust auto flags, types s
   assert.strictEqual(ap.bridgeOf('cursor'), undefined, 'no hook/proxy bridge yet');
 });
 
-test('bob is hired as a worker: positional brief, resume by id, no inbox and so no orchestrator', () => {
+test('bob is hired as a worker: positional brief, resume by id, mail but no orchestrator', () => {
   const p = ap.providerPreset('bob');
   assert.ok(ap.isAgentProvider('bob'), 'isAgentProvider("bob")');
   assert.strictEqual(p.defaultCommand, 'bob');
   assert.strictEqual(p.positionalInitialPrompt, true);
   assert.strictEqual(p.resumeFlag, '--resume');
-  assert.strictEqual(ap.canReceiveInbox('bob'), false);
+  assert.strictEqual(ap.canReceiveInbox('bob'), true);
+  assert.strictEqual(ap.canRunOrchestrator('bob'), false);
+  assert.strictEqual(ap.canRunOrchestrator('codex'), true);
+  assert.strictEqual(ap.canRunOrchestrator('copilot'), false);
   assert.deepStrictEqual(ap.bridgeOf('bob'), { kind: 'hooks', shim: 'bob' });
   assert.strictEqual(ap.installInfoForProvider('bob', 'win32').command, 'npm install -g @ibm/bob');
 });

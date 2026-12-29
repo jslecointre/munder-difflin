@@ -1,6 +1,6 @@
 /**
- * The Bob plugin that carries this app's hooks: one folder of ours in the
- * person's `~/.bob/plugins/`, which Bob loads by itself. No other Bob file is
+ * The Bob plugin that carries this app's hooks and hive tools: one folder of ours in
+ * the person's `~/.bob/plugins/`, which Bob loads by itself. No other Bob file is
  * written. Why a plugin: docs/research/ibm-bob-harness.md, R4. Checked on Bob
  * Shell 2.2.0.
  */
@@ -24,9 +24,10 @@ function readJson(path: string): Record<string, unknown> | null {
   } catch { return null; }
 }
 
+const json = (value: unknown): string => JSON.stringify(value, null, 2) + '\n';
+
 /** Whole or not at all, and untouched when it already says this: Bob may be reading it. */
-function writeIfChanged(path: string, value: unknown): void {
-  const text = JSON.stringify(value, null, 2) + '\n';
+export function writeIfChanged(path: string, text: string): void {
   if (existsSync(path) && readFileSync(path, 'utf8') === text) return;
   mkdirSync(dirname(path), { recursive: true });
   const tmp = `${path}.${process.pid}.tmp`;
@@ -51,22 +52,34 @@ export function bobHookCommand(launcher: string, shim: string, platform: NodeJS.
 
 /** Install or refresh the plugin. Throws when it cannot be written. False when the
  *  person switched it off in Bob, which is kept. */
-export function installBobPlugin(command: string): boolean {
+export function installBobPlugin(command: string, server: { command: string; args: string[] }): boolean {
   const dir = pluginDir();
   const manifest = join(dir, 'plugin.json');
   const disabled = readJson(manifest)?.disabled === true;
-  writeIfChanged(join(dir, 'hooks', 'hooks.json'), {
+  writeIfChanged(join(dir, 'hooks', 'hooks.json'), json({
     hooks: Object.fromEntries(EVENTS.map((event) => [event, [{ hooks: [{ type: 'command', command }] }]]))
-  });
+  }));
+  // What the person set on the server in Bob (switched off, a tool always allowed) is kept there.
+  writeIfChanged(join(dir, 'mcp.json'), json({ mcpServers: { hive: { ...hiveServer(), type: 'stdio', ...server } } }));
   // Last: Bob takes the folder for a plugin once this file is there.
-  writeIfChanged(manifest, {
+  writeIfChanged(manifest, json({
     name: PLUGIN,
     displayName: 'Munder Difflin',
     version: '1.0.0',
-    description: 'Live status and steering for Bob agents started by Munder Difflin. Does nothing in other sessions.',
+    description: 'Live status, steering and mail for Bob agents started by Munder Difflin. Does nothing in other sessions.',
     ...(disabled ? { disabled: true } : {})
-  });
+  }));
   return !disabled;
+}
+
+function hiveServer(): Record<string, unknown> | undefined {
+  const servers = readJson(join(pluginDir(), 'mcp.json'))?.mcpServers as Record<string, Record<string, unknown>> | undefined;
+  return servers?.hive;
+}
+
+/** The person switched the hive tools off in Bob. */
+export function bobHiveToolsOff(): boolean {
+  return hiveServer()?.disabled === true;
 }
 
 /** Take the plugin away, with the data folder Bob made for it. */

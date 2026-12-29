@@ -65,7 +65,22 @@ Bob 2.2.0 with a temporary home folder of its own, so no personal Bob setting wa
 
 The recorded payloads are in `test/fixtures/bob-hooks/events.json`.
 
-**Not tested:** the licence screen, Windows, Linux, and the sandbox switched off.
+### Third and fourth runs: the app's own hooks and mail
+
+Bob 2.2.0, again with a home folder of its own, started by the app.
+
+| Test | Result |
+|---|---|
+| Status, steer, pause, stop, approval prompt, window reload, restart | Pass |
+| Esc on an approval, on Bob's question, or during a command | Pass. The agent is idle again, though a cancelled turn sends no `Stop` |
+| Mail between two Bob agents, auto mode, sandbox on | Pass. Request, project edit, memory note and reply, with no approval prompt |
+| One Bob reading the other's `memory.md` with the hive tools | Refused |
+| The hive tools from a Bob outside the app | Refused, no valid token |
+| `/clear`, then a hive write | Pass. The agent keeps its identity and its tools |
+
+Bob's sandbox is **off** unless `sandbox.enabled` is set in its settings.
+
+**Not tested:** the licence screen, Windows and Linux.
 
 Beyond the spike, this assessment read `--help`, IBM's docs, and the installed `dist/bob.js`. Bob's internals can change
 between releases.

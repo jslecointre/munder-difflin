@@ -122,6 +122,8 @@ export interface AgentProviderPreset {
    *  Distinct from hiveAware: agy/codex/grok are NOT hiveAware (no Claude injection)
    *  but CAN receive inbox via their bridge. */
   canReceiveInbox: boolean;
+  /** Takes mail, but can't run Michael (canRunOrchestrator). */
+  workerOnly?: boolean;
   /** For non-hive-aware CLIs that still take an INITIAL prompt to orient the
    *  session (Antigravity's `agy -i "<prompt>"`), the flag to pass it under. The
    *  hive identity+protocol rides in as the first turn — the closest thing to
@@ -647,9 +649,10 @@ export const AGENT_PROVIDER_PRESETS: AgentProviderPreset[] = [
     supportsModel: true,
     hiveAware: false,
     bridge: { kind: 'hooks', shim: 'bob' },
-    // Bob's file tools ask before they touch the hive, so mail waits for hive tools
-    // of its own.
-    canReceiveInbox: false,
+    // Its file tools stop for approval in the hive, so it uses the hive tools there.
+    canReceiveInbox: true,
+    // Michael also writes shared hive files, which those tools do not open.
+    workerOnly: true,
     positionalInitialPrompt: true,
     resumeFlag: '--resume',
     installCommand: 'npm install -g @ibm/bob',
@@ -709,6 +712,12 @@ export function isHiveAwareProvider(provider: AgentProvider | undefined): boolea
  *  for hookless custom commands. */
 export function canReceiveInbox(provider: AgentProvider | undefined): boolean {
   return providerPreset(provider ?? 'claude').canReceiveInbox;
+}
+
+/** Whether this provider can run Michael: he needs his mail, and the shared hive files. */
+export function canRunOrchestrator(provider: AgentProvider | undefined): boolean {
+  const preset = providerPreset(provider ?? 'claude');
+  return preset.canReceiveInbox && !preset.workerOnly;
 }
 
 /** The bare executable from a command string ('agy --model x' → 'agy'). */

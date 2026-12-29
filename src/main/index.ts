@@ -81,6 +81,7 @@ import { SlackStartRetry, slackStartFailedText } from './slackStartRetry';
 import { SLACK_BOT_SCOPES, SLACK_LINE_OFF_REASON, SLACK_MODES, SLACK_PROACTIVE_OFF_REASON, resolveCatchupSeconds, resolvePollSeconds, resolveSlackChannels, resolveSlackMode, type SlackMode, type SlackStatus, type SlackTestDraft, type SlackTestResult } from '../shared/slackMode';
 import { selectBroadcastTargets } from '../shared/broadcast';
 import { memoryContextBlock, writeMemoryIndex } from './memoryIndex';
+import { rulesBodyOf } from '../shared/memoryShape';
 import { appendWorkerHistory, listWorkerHistory, setWorkerHistoryWorktree } from './workerHistory';
 import { startTaskHygiene, stopTaskHygiene } from './taskHygiene';
 import { startRetention } from './retention';
@@ -939,13 +940,17 @@ hookServer.setFactsObserver((facts) => switchClear.noteHook(facts));
 function handoffPathFor(agentId: string): string {
   return handoffPathOf(hive.inboxPath(agentId));
 }
+/** The engine has a clear, and the agent can write the hand off that comes before it. */
+function canClearAgent(agentId: string): boolean {
+  const provider = inferAgentProvider(undefined, hive.registry().agents[agentId]?.provider);
+  return switchClearCommand(provider) !== null && hive.canUseHiveFiles(agentId);
+}
 /** What the switch rule is told about a wake for this mail (oldest first). */
 function switchFactsFor(agentId: string, mail: readonly HiveMessage[]): WakeFacts {
-  const provider = inferAgentProvider(undefined, hive.registry().agents[agentId]?.provider);
   return {
     rule: readConfig().contextTrigger?.switchClear ?? DEFAULT_SWITCH_CLEAR,
     wakeWork: oldestWakingWork(mail),
-    canClear: switchClearCommand(provider) !== null
+    canClear: canClearAgent(agentId)
   };
 }
 /** Does the worker watchdog leave this wake to the window? A wake that would
@@ -1002,7 +1007,7 @@ function codexSizeHandoffFor(agentId: string): string | null {
   const ok = codexSize.handoffDue(agentId, {
     phase: switchClear.phase(agentId),
     openBackground: switchClear.background.open(agentId),
-    canClear: switchClearCommand(provider) !== null
+    canClear: canClearAgent(agentId)
   });
   return ok ? sizeHandoffRequestText(switchClear.state(agentId)?.onWork, handoffPathFor(agentId)) : null;
 }
@@ -1038,11 +1043,10 @@ function clearRequestsDir(): string | null {
 /** The hand off request for an agent the orchestrator asked to clear, when
  *  main may hand it out now: no hand off already out, no sub agent open. */
 function askedHandoffFor(agentId: string): string | null {
-  const provider = inferAgentProvider(undefined, hive.registry().agents[agentId]?.provider);
   const ok = askedClear.handoffDue(agentId, {
     phase: switchClear.phase(agentId),
     openBackground: switchClear.background.open(agentId),
-    canClear: switchClearCommand(provider) !== null
+    canClear: canClearAgent(agentId)
   });
   return ok ? askedHandoffRequestText(switchClear.state(agentId)?.onWork, handoffPathFor(agentId)) : null;
 }
@@ -1081,7 +1085,7 @@ function runClearRequests(): void {
           isGod: parsed.agent === reg.godId || !!a?.isGod,
           known: isLive(a),
           live: live.has(parsed.agent),
-          canClear: switchClearCommand(inferAgentProvider(undefined, a?.provider)) !== null
+          canClear: canClearAgent(parsed.agent)
         });
       }
       const kept = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
@@ -1554,6 +1558,7 @@ function teardownPty(id: string, reason: TeardownReason): void {
   //    Idempotent + harmless for a PTY with no grant; a dead agent's token can
   //    never reach an integration.
   try { brokerGrants.release(id); } catch { /* best-effort */ }
+  try { hive.closeHiveTools(id); } catch { /* best-effort */ }
   // 1) Archive the agent — retained + flagged; only live-PTY agents are active.
   const agentId = ptyToAgent.get(id);
   if (agentId) {
@@ -7266,6 +7271,11 @@ function sendInboundFallback(raw: SpawnRequest, reason: string): boolean {
   return true;
 }
 
+/** The Rules part of a memory file, or '' when it has none or can't be read. */
+function rulesOf(memoryPath: string): string {
+  try { return rulesBodyOf(readFileSync(memoryPath, 'utf8')) ?? ''; } catch { return ''; }
+}
+
 /** Spin up one ephemeral worker from a spawn-request. Terminal failures (bad
  *  request, missing CLI, spawn error) archive to .failed and inform god WITH the
  *  Slack coords so god can post a 'couldn't start' reply. On success the worker is
@@ -7501,6 +7511,8 @@ async function processSpawnRequest(filePath: string, from: string): Promise<void
     // agent's memories". The harness writes the memory index now, so the brief
     // points at a file that exists, and the block sits between the policy and the
     // objective. A failure to write the index must not cost the spawn.
+    // The hive tools open an agent's own folder only (hive-mcp.cjs).
+    const readsOthers = hive.registry().agents[workerId]?.provider !== 'bob';
     let context = '';
     try {
       const root = hive.root();
@@ -7509,7 +7521,8 @@ async function processSpawnRequest(filePath: string, from: string): Promise<void
         const kg = knowledge.active() && knowledge.env().KG_CLI
           ? `"${hive.nodeCommand()}" "${knowledge.env().KG_CLI}" search "<the request in a few words>"`
           : undefined;
-        context = memoryContextBlock(root, indexPath, memory.active(), kg) + '\n\n';
+        const block = memoryContextBlock(root, indexPath, memory.active(), kg, readsOthers);
+        if (block) context = block + '\n\n';
       }
     } catch (e) {
       console.error('[worker] memory index skipped:', e instanceof Error ? e.message : e);
@@ -7521,6 +7534,7 @@ async function processSpawnRequest(filePath: string, from: string): Promise<void
       context = cloneBrief({
         id: clone.id, name: clone.name, role: clone.role,
         agentDir: sourceDir, memoryPath: join(sourceDir, 'memory.md'),
+        ...(readsOthers ? {} : { rules: rulesOf(join(sourceDir, 'memory.md')) }),
         cwd: cloneCwd && res.worktreePath ? cloneCwd : undefined,
         ...(cloneFolder ? { readOnly: cloneCwd, ownFolder: cloneFolder } : {}),
         palace: memory.active()

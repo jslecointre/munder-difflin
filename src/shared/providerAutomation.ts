@@ -1,6 +1,6 @@
 import type { AgentProvider } from './agentProvider';
 import { BOB_COMMAND_NAMES } from './bobCommands';
-import { bridgeOf, canReceiveInbox, providerPreset } from './agentProvider';
+import { bridgeOf, providerPreset } from './agentProvider';
 import { DEFAULT_COMPACTION_FOCUS } from './triggers';
 
 /** What one provider's interactive TUI accepts for each context action. */
@@ -217,11 +217,9 @@ export function clearCommandForProvider(
 /** 0.5.6: the engine's clear command when the app may clear this agent on a
  *  switch of work (shared/switchClear.ts): it has one, and its hooks tell the
  *  app when a turn ends. Here and not in switchClear.ts, whose import of this
- *  file would close a loop through triggers.ts. Main and the office ask it. An
- *  engine that takes no mail is left out: the hand off before a clear has it write
- *  to its hive files, and Bob stops on an approval there. */
+ *  file would close a loop through triggers.ts. Main and the office ask it. */
 export function switchClearCommand(provider: AgentProvider): string | null {
-  return wakeOptionsFor(provider).selfFile || !canReceiveInbox(provider) ? null : clearCommandForProvider(provider);
+  return wakeOptionsFor(provider).selfFile ? null : clearCommandForProvider(provider);
 }
 
 /** Claude exposes remote control as a slash command; Codex uses its daemon and

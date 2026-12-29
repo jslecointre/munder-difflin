@@ -246,10 +246,3 @@ test('a command to Bob goes without context in front, a message with it', () => 
   assert.equal(takesContextPrefix('cursor', '/help'), true, 'other engines as before');
   assert.equal(takesContextPrefix('custom', 'ls'), false);
 });
-
-test('the orchestrator cannot clear Bob while the hand off before it would stop on an approval', () => {
-  const { switchClearCommand } = loadTs('src/shared/providerAutomation.ts');
-  assert.equal(switchClearCommand('bob'), null);
-  assert.equal(switchClearCommand('claude'), '/clear');
-  assert.equal(switchClearCommand('codex'), '/clear');
-});

@@ -6,6 +6,7 @@ import {
   inferAgentProvider,
   isClaudeProvider,
   configuredCommandServes,
+  canRunOrchestrator,
   type AgentProvider,
   type AgentProviderPreset
 } from '@shared/agentProvider';
@@ -408,7 +409,7 @@ export function agentModels(): ModelOption[] {
  *  to a terminal-only provider would silently disable orchestration. */
 export function modelProvidersForAgent(isGod = false) {
   return AGENT_PROVIDER_PRESETS.filter((preset) =>
-    preset.supportsModel && (!isGod || preset.canReceiveInbox)
+    preset.supportsModel && (!isGod || canRunOrchestrator(preset.id))
   );
 }
 
