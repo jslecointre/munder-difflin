@@ -18,6 +18,7 @@
 import type { AgentProvider } from '../shared/agentProvider';
 import {
   boxHoldsTail,
+  bobScreenTakes,
   inputBoxEmpty,
   inputBoxText,
   PTY_FINAL_WAIT_MS,
@@ -271,6 +272,11 @@ export class PtySubmitter {
     return false;
   }
 
+  /** Bob has no hooks to tell the app what it shows, so only a screen that was read lets a key through. */
+  private bobScreenOk(req: PtySubmitRequest, p: TerminalProbe | null | undefined, mode: 'type' | 'press', text = req.text): boolean {
+    return req.provider !== 'bob' || (!!p?.lines && bobScreenTakes(p.lines, text, mode));
+  }
+
   /** Queue a delivery on this terminal's chain. Rejects when the terminal is
    *  gone, never became ready, or a write failed; otherwise resolves with what
    *  happened. A failure never stalls the chain for the next caller. */
@@ -435,7 +441,8 @@ export class PtySubmitter {
     }
     this.launchLogged.delete(req.ptyId);
     if (req.provider === 'claude' && !req.pressOnly && req.source !== 'remote-control') await this.leaveLateMenu(req, grid);
-    const noBox = needsBox(req) && !req.pressOnly ? await this.boxBeforeTyping(req, grid) : null;
+    // Bob draws its box a moment after its first output.
+    const noBox = (needsBox(req) || req.provider === 'bob') && !req.pressOnly ? await this.boxBeforeTyping(req, grid) : null;
     if (noBox) {
       if (!this.heldRepeat(req.ptyId, noBox)) this.deps.log({ kind: 'pty-submit', agentId: agentId ?? null, ptyId: req.ptyId, provider: req.provider, source: req.source, chars: req.text.length, readiness, presses: 0, proof: 'none', outcome: 'held', reason: noBox, ms: 0 });
       return { outcome: 'held', proof: 'none', presses: 0, ms: 0, ...(noBox === 'prompt-pending' ? { reason: noBox } : {}) };
@@ -480,6 +487,7 @@ export class PtySubmitter {
         heldWhy = this.deps.holdReason?.(agentId) ?? 'input-held';
         if (this.deps.inputHeld?.(agentId)) return false;
         const p = await probe();
+        if (!this.bobScreenOk(req, p, 'type')) { heldWhy = p?.lines ? 'bob-screen' : 'screen-unread'; return false; }
         // No window (Claude in the office): the agent's hooks are the only word on a prompt that asks the person.
         if (p === undefined) { if (!asking(p)) return true; heldWhy = 'prompt-pending'; return false; }
         heldWhy = p === null ? 'screen-unread' : !p.safe ? 'draft-or-menu' : 'codex-screen';
@@ -494,6 +502,7 @@ export class PtySubmitter {
         if (this.isWithdrawn(req)) return false;
         if (this.deps.inputHeld?.(agentId)) return false;
         const p = await probe();
+        if (!this.bobScreenOk(req, p, 'press')) return false;
         // No Enter into a prompt that asks the person, ever: it would answer it (trigger-prompt-058).
         if (asking(p)) return false;
         if (p === undefined) return true;
@@ -646,7 +655,7 @@ export class PtySubmitter {
     const seen = await this.deps.probe(req.ptyId, grid).catch(() => null);
     if (seen === undefined) { this.unproved.delete(req.ptyId); return true; }
     const raw = seen?.lines ? inputBoxText(seen.lines) : null;
-    if (raw !== null && inputBoxEmpty(raw)) { this.unproved.delete(req.ptyId); return true; }
+    if (raw !== null && inputBoxEmpty(raw, req.provider)) { this.unproved.delete(req.ptyId); return true; }
     // Antigravity sends no UserPromptSubmit, so promptSeen never comes for it: its PreInvocation is the prompt taken
     // (PROMPT_TAKEN_EVENTS). On a screen the renderer answered it cannot read (a tab never opened: lines null) one
     // after an idle send that was pressed lets it go: without this every later send was held for good (#875). The
@@ -670,7 +679,7 @@ export class PtySubmitter {
     if (left.pressed || left.withdrawn || this.deps.inputHeld?.(req.agentId)) return false;
     const p = await this.deps.probe(req.ptyId, grid).catch(() => null);
     // Asked again: a prompt may have opened while the screen was being read.
-    if ((p && !p.safe) || this.deps.inputHeld?.(req.agentId)) return false;
+    if ((p && !p.safe) || this.deps.inputHeld?.(req.agentId) || !this.bobScreenOk(req, p, 'press', left.text)) return false;
     const res = this.deps.write(req.ptyId, left.key);
     if (!res.ok) return false;
     left.pressed = true;

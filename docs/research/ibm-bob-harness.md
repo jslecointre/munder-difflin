@@ -34,7 +34,7 @@ Throwaway project, signed in by SSO, Bob's sandbox **on**. Six runs, about 1.95 
 | `PreToolUse` deny | Pass. The model saw "Denied by operator." |
 | `--resume <id> "<prompt>"` | Pass. Same id, `source: resume`, earlier context kept |
 | Long bracketed paste, then Enter | Pass |
-| `/compact` | Pass, but **needs Enter twice**: the first accepts the autocomplete |
+| `/compact` | Pass. Enter first accepts Bob's autocomplete, so it took two. With a space after the command the menu closes and one is enough (from `dist/bob.js`, still to be run live) |
 | Hive read or write with file tools | **Prompts**, even with auto-approve and `outsideWorkspaceAllowed: true` |
 | Hive read with the shell | Pass |
 | Hive write with the shell | **Fails** in the sandbox (`file-write-create` denied) |
@@ -151,7 +151,7 @@ Close other Bob sessions first, because they share those settings. Run two Bob a
 |---|---|
 | `src/shared/agentProvider.ts` | Add `bob` to the type, `isAgentProvider`, `inferAgentProvider`, the shim union and the presets |
 | `src/shared/engine.ts` | Name `IBM Bob`, monogram `Bo` |
-| `src/shared/providerAutomation.ts` | `/compact` with a second Enter, `/clear` (check it the same way), settle time, input-box rules |
+| `src/shared/providerAutomation.ts` | `/compact` and `/clear` with a space that closes Bob's menu, Enter once the text shows in the input box, empty-box hint |
 | `src/shared/bobCommands.ts` (new) | Command reference shown in the UI |
 | `src/shared/modelCatalog.json` | One entry with no id: "Bob chooses the model" |
 | `src/shared/cliLogin.ts` | Allowed sign-in hosts, taken from a signed-out run |

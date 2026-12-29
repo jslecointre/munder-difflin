@@ -259,7 +259,8 @@ export function decideContextTrigger(input: ContextTriggerInput): ContextTrigger
         // would ever change it. /clear needs no equivalent — the queue drain zeroes
         // the store reading when it lands.
                const used = a.contextTokens ?? 0;
-        if (action === 'compact' && input.lastCompactUsed[a.id] === used) continue;
+        // With no count (0), equal says nothing: a compact that was asked for goes.
+        if (action === 'compact' && !(asked && used === 0) && input.lastCompactUsed[a.id] === used) continue;
         // The latch is written at successful DELIVERY (see the flush() dispatch
         // callback below), not here. Writing it at enqueue time recorded
         // "already compacted at N tokens" for a compaction that might never

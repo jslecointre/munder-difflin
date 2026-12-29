@@ -56,9 +56,10 @@ test('each provider receives only its supported compaction syntax', () => {
   assert.equal(compactionCommandForProvider('qwen', ''), '/compress');
   assert.equal(compactionCommandForProvider('opencode', ''), '/compact');
   assert.equal(compactionCommandForProvider('pi', ''), '/compact');
+  assert.equal(compactionCommandForProvider('bob', ''), '/compact');
 
   // No command we can trust → no keystrokes at all.
-  for (const p of ['antigravity', 'crush', 'copilot', 'cursor', 'bob', 'custom']) {
+  for (const p of ['antigravity', 'crush', 'copilot', 'cursor', 'custom']) {
     assert.equal(compactionCommandForProvider(p), null, p);
   }
 });
@@ -68,6 +69,7 @@ test('the focus rides along only where the TUI parses it', () => {
   assert.equal(compactionCommandForProvider('claude', focus), `/compact ${focus}`);
   assert.equal(compactionCommandForProvider('kimi', focus), `/compact ${focus}`);
   assert.equal(compactionCommandForProvider('pi', focus), `/compact ${focus}`);
+  assert.equal(compactionCommandForProvider('bob', focus), `/compact ${focus}`);
   assert.equal(compactionCommandForProvider('qwen', focus), `/compress ${focus}`);
 
   // codex/opencode ignore trailing text, so it must be dropped, not typed.
@@ -90,6 +92,7 @@ test('clearing uses each CLI own verb, not a hardcoded /clear', () => {
   assert.equal(clearCommandForProvider('codex'), '/clear');
   assert.equal(clearCommandForProvider('kimi'), '/clear');
   assert.equal(clearCommandForProvider('qwen'), '/clear');
+  assert.equal(clearCommandForProvider('bob'), '/clear');
   // agy's /clear resets the conversation; Ctrl+L is the screen-only one.
   assert.equal(clearCommandForProvider('antigravity'), '/clear');
   // These three start a fresh session instead — '/clear' is not a command there.
@@ -97,7 +100,7 @@ test('clearing uses each CLI own verb, not a hardcoded /clear', () => {
   assert.equal(clearCommandForProvider('opencode'), '/new');
   assert.equal(clearCommandForProvider('pi'), '/new');
   // Palette-only TUI, print-mode CLI, Cursor (unverified slash surface), unknown binary.
-  for (const p of ['crush', 'copilot', 'cursor', 'bob', 'custom']) {
+  for (const p of ['crush', 'copilot', 'cursor', 'custom']) {
     assert.equal(clearCommandForProvider(p), null, p);
   }
 });

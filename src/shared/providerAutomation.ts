@@ -1,4 +1,5 @@
 import type { AgentProvider } from './agentProvider';
+import { BOB_COMMAND_NAMES } from './bobCommands';
 import { bridgeOf, providerPreset } from './agentProvider';
 import { DEFAULT_COMPACTION_FOCUS } from './triggers';
 
@@ -138,9 +139,10 @@ const CONTEXT_COMMANDS: Record<AgentProvider, ProviderContextCommands> = {
   // auto-compact. Revisit when a shipped command table is transcribed.
   cursor: NO_CONTEXT_COMMANDS,
 
-  // Bob 2.2.0 has /compact, but the first Enter only accepts its autocomplete, so
-  // the usual single Enter would leave it in the box and block what is queued behind it.
-  bob: NO_CONTEXT_COMMANDS,
+  // Bob 2.2.0's own command table: `/compact [Optional instructions for what to
+  // preserve]` and `/clear`, "Start a new task". Both need the space that
+  // closeBobMenu adds, or Enter only picks the command in Bob's menu.
+  bob: { compact: '/compact', clear: '/clear', compactTakesFocus: true },
 
   // An arbitrary user binary. We cannot know its command surface, and guessing
   // means typing slashes into someone's unknown REPL.
@@ -370,6 +372,42 @@ export function isSlashCommand(text: string): boolean {
   return !t.includes('\n') && /^\/[\w:.-]+(?:\s|$)/.test(t);
 }
 
+/** /compact and its other names in Bob. */
+const BOB_COMPACT_NAMES: ReadonlySet<string> = new Set(['compact', 'compress', 'condense', 'summarize']);
+
+/**
+ * Does Bob run this as a command? One of its own, whatever follows, or a single
+ * `/word`, which can be a project's command. Anything else, such as "/tmp is
+ * full", is a message: Bob would answer "Unknown command" and keep it in its box.
+ * Only a compact takes more lines, its instructions: a task under a /clear would be lost.
+ */
+function isBobCommand(text: string): boolean {
+  const word = /^\/([\w:.-]+)(?=\s|$)/.exec(text.trim());
+  if (!word) return false;
+  const name = word[1].toLowerCase();
+  if (text.trim().includes('\n')) return BOB_COMPACT_NAMES.has(name);
+  return BOB_COMMAND_NAMES.has(name) || word[0] === text.trim();
+}
+
+/**
+ * May the app put context (the goal, the response style) in front of this text?
+ * Not for a Custom engine, which may be a shell where each typed line runs as a
+ * command, and not for a command to Bob, which only runs at the start of its box.
+ */
+export function takesContextPrefix(provider: AgentProvider, text: string): boolean {
+  return provider !== 'custom' && !(provider === 'bob' && isBobCommand(text));
+}
+
+/**
+ * Bob opens a menu while the last word of its input is a command (`/x`, alone in
+ * the box), a file (`@x`) or a skill (`$x`). Enter then picks the menu's row and
+ * the text stays in the box, or becomes another one. A space after it closes the
+ * menu, so one Enter sends exactly what was typed (2.2.0).
+ */
+function closeBobMenu(text: string): string {
+  return /^\/\S*$|(?:^|\s)[@$]\S*$/.test(text) ? `${text} ` : text;
+}
+
 function versionAtLeast(v: readonly number[], floor: readonly number[]): boolean {
   for (let i = 0; i < floor.length; i++) {
     const a = v[i] ?? 0;
@@ -385,6 +423,14 @@ export function submitEncodingFor(
   text: string,
   claudeVersion?: readonly number[] | null
 ): SubmitEncoding {
+  if (provider === 'bob') {
+    // Typed as any plain TUI, and Enter only once the text shows in its box: an
+    // Enter alone can answer whatever Bob shows instead. No leading spaces, so
+    // the text never looks like the hint of an empty box.
+    // A command goes as one line, its instructions included.
+    const typed = isBobCommand(text) ? text.replace(/\s*\n\s*/g, ' ') : text;
+    return { ...submitEncodingFor('custom', closeBobMenu(typed.trimStart())), firstPressGate: 'ingest' };
+  }
   if (provider === 'claude') {
     const key = claudeVersion && !versionAtLeast(claudeVersion, CLAUDE_CSI_U_FLOOR) ? '\r' : CLAUDE_SUBMIT_KEY;
     // A slash command runs as a command bracketed too (2b Q1), as one paste; a
@@ -937,21 +983,54 @@ export function submitTextEndsBox(screen: readonly string[], text: string): bool
  * the last 24 characters. `end`: only when the box ENDS with it, so nothing
  * was typed after ours. A collapsed paste (Claude's "[Pasted text #1 +12
  * lines]", Codex's "[Pasted Content 1234 chars]", OpenCode's "[Pasted ~12
- * lines]") counts as the message.
+ * lines]", Bob's "[Pasted text #1 - 16 lines]") counts as the message.
  */
 export function boxHoldsTail(raw: string, text: string, at: 'in' | 'end'): boolean {
   const box = raw.replace(INPUT_CHROME, '');
   if (!box) return false;
   // "#" and the spaces are chrome, already gone.
-  if (at === 'in' ? /\[Pasted(?:text|Content|~)\d+/i.test(box) : /\[Pasted(?:text\d+\+\d+lines?|Content\d+chars|~\d+lines?)\]$/i.test(box)) return true;
+  if (at === 'in' ? /\[Pasted(?:text|Content|~)\d+/i.test(box) : /\[Pasted(?:text\d+[+-]\d+lines?|Content\d+chars|~\d+lines?)\]$/i.test(box)) return true;
   const needle = text.replace(INPUT_CHROME, '');
   if (!needle) return false;
   return at === 'in' ? box.includes(needle.slice(-24)) : box.endsWith(needle.slice(-24));
 }
 
+/** Bob's empty box shows a hint, in the user's language and cut to the width: one
+ *  row, set two cells further in than typed text (2.2.0). */
+const BOB_EMPTY_BOX = /^\s*\u276F {3}\S.*$/;
+
 /** An input box with nothing in it but chrome. */
-export function inputBoxEmpty(raw: string): boolean {
-  return raw.replace(INPUT_CHROME, '') === '';
+export function inputBoxEmpty(raw: string, provider?: AgentProvider): boolean {
+  return raw.replace(INPUT_CHROME, '') === '' || (provider === 'bob' && BOB_EMPTY_BOX.test(raw));
+}
+
+/** Bob's status row while a turn or a compact runs: a spinner at the left edge, then words in the user's language
+ *  with an ellipsis. Replies and command output are set further in. */
+const BOB_TURN_ROW = /^ ?[\u2801-\u28FF] \S.*(?:\u2026|\.\.\.)/;
+/** How many rows with text above Bob's box may hold that status row: queued messages can stand between. */
+const BOB_STATUS_ROWS = 12;
+/** The row above Bob's box in Vim's NORMAL mode, in each of its languages: Bob drops what is typed there. */
+const BOB_VIM_NORMAL = /-- (?:NORMAL(?:E|NY)?|\u0639\u0627\u062F\u064A|\u666E\u901A|\u4E00\u822C) --\s*$/;
+
+/**
+ * May the app type `text` into Bob now, or press Enter on it? Only while Bob's
+ * own message box shows. An approval, a picker or the sign-in screen has none,
+ * and in shell mode ("! ") the text would run as a shell command. Read by shape,
+ * since Bob's words are translated. Enter also needs our text in the box. A
+ * command waits for the end of the turn: Bob refuses /compact during one, and
+ * /clear would drop the work.
+ */
+export function bobScreenTakes(lines: readonly string[], text: string, mode: 'type' | 'press'): boolean {
+  if (promptOnScreen(lines)) return false;
+  const box = inputBoxText(lines);
+  if (box === null || !/^\s*\u276F/.test(box)) return false;
+  if (mode === 'press' && submitStillPending(lines, text) !== true) return false;
+  const rules = lines.flatMap((l, i) => (isBoxRule(l) ? [i] : []));
+  const top = rules[rules.length - 2];
+  if (top > 0 && BOB_VIM_NORMAL.test(lines[top - 1])) return false;
+  if (!isBobCommand(text)) return true;
+  const above = lines.slice(0, top).filter((l) => l.trim()).slice(-BOB_STATUS_ROWS);
+  return !above.some((l) => BOB_TURN_ROW.test(l));
 }
 
 /** Initial TUI output needs a short provider-specific settle before typing. */
