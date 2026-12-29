@@ -116,7 +116,7 @@ import { EngineUsageFeed } from './engineUsageFeed';
 import { CodexUsageScheduler } from './codexUsage';
 import { AgyUsageScheduler } from './agyUsage';
 import { QwenUsageScheduler, qwenTargetOf } from './qwenUsage';
-import { BobUsageWatcher, readBobUsage } from './bobUsage';
+import { BobUsageWatcher, bobDatabase, readBobUsage } from './bobUsage';
 import { readPlainText } from './readPlainText';
 import { UsageLimits, engineEnv } from './usageLimits';
 import { limitsAnswer } from '../shared/limitsText';
@@ -903,7 +903,11 @@ const qwenUsage = new QwenUsageScheduler({
 // A Bob agent's Bobcoins and context size, for the windows alone: the usage seam above feeds the breaker and
 // the dollar ledger, so this stays out of it. The short timeout: a read waits on the main thread.
 const bobUsage = new BobUsageWatcher({
-  read: (sessionId) => readBobUsage(sessionId, (path) => new Database(path, { readonly: true, fileMustExist: true, timeout: 50 })),
+  read: (agentId, sessionId) => readBobUsage(
+    sessionId,
+    (path) => new Database(path, { readonly: true, fileMustExist: true, timeout: 50 }),
+    bobDatabase(ptyManager.envOf(ptyForAgent(agentId) ?? ''))
+  ),
   changed: (agentId, usage) => { for (const w of allLiveWebContents()) { try { w.send('hive:bobUsage', { agentId, usage }); } catch { /* window tore down */ } } }
 });
 // HookServer needs BOTH: Oscar's control registry (HITL pause/gate/steer/halt via

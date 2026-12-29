@@ -711,6 +711,7 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
       <Section title={t('commandCenter.agents')}>
         {agents.map((a) => {
           const agentProvider = inferAgentProvider(a.command, a.provider);
+          const bobcoins = agentProvider === 'bob' ? a.bobcoins : undefined;
           const agentPreset = providerPreset(agentProvider);
           const sample = samples[a.id];
           const breaker = breakers[a.id];
@@ -786,8 +787,8 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
                 }}>{lastTool[a.id]}</span>
               )}
               <span style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-900)', textAlign: 'right', flexShrink: 0 }}
-                title={a.bobcoins !== undefined ? t('commandCenter.bobcoinsTitle') : agentPreset.usageUnknown ? t('commandCenter.usageUnknownTitle', { label: agentPreset.label }) : undefined}>
-                {a.bobcoins !== undefined ? t('commandCenter.bobcoins', { value: fmtBobcoins(a.bobcoins) }) : agentPreset.usageUnknown ? t('commandCenter.usageUnknown') : `${fmtTokens(tokens)} ${t('costHud.tok')}`}
+                title={bobcoins !== undefined ? t('commandCenter.bobcoinsTitle') : agentPreset.usageUnknown ? t('commandCenter.usageUnknownTitle', { label: agentPreset.label }) : undefined}>
+                {bobcoins !== undefined ? t('commandCenter.bobcoins', { value: fmtBobcoins(bobcoins) }) : agentPreset.usageUnknown ? t('commandCenter.usageUnknown') : `${fmtTokens(tokens)} ${t('costHud.tok')}`}
               </span>
               {/* Against the agent's own cap, when it has one: work tokens, as the breaker counts them. */}
               {capPct !== null && (
@@ -837,7 +838,7 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
                     <span style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-500)', width: 30, textAlign: 'right' }}>{cpct}%</span>
                   </>
                 );
-              })() : a.bobcoins !== undefined && a.contextTokens !== undefined ? (
+              })() : bobcoins !== undefined && a.contextTokens !== undefined ? (
                 <span title={t('commandCenter.contextNoWindow', { used: a.contextTokens.toLocaleString() })}
                   style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-900)' }}>
                   {fmtTokens(a.contextTokens)}

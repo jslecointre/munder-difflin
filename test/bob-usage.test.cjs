@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const loadTs = require('./load-ts.cjs');
 
-const { readBobUsage, BobUsageWatcher } = loadTs('src/main/bobUsage.ts');
+const { readBobUsage, bobDatabase, BobUsageWatcher } = loadTs('src/main/bobUsage.ts');
 const { fmtBobcoins, bobUsagePatch } = loadTs('src/shared/bobUsage.ts');
 const { EngineUsageFeed } = loadTs('src/main/engineUsageFeed.ts');
 
@@ -63,7 +63,7 @@ test('the watcher reads once per burst of hooks, for the newest session, and tel
   const answers = { a: { bobcoins: 1, contextTokens: 10 }, b: null };
   const reads = [], told = [];
   const w = new BobUsageWatcher({
-    read: (sessionId) => { reads.push(sessionId); return answers[sessionId]; },
+    read: (_agentId, sessionId) => { reads.push(sessionId); return answers[sessionId]; },
     changed: (agentId, usage) => told.push([agentId, usage?.bobcoins ?? null])
   });
   const hook = (event, session) => { w.noteHook('jim', event, session); };
@@ -78,8 +78,33 @@ test('the watcher reads once per burst of hooks, for the newest session, and tel
   assert.equal(w.get('jim'), answers.a, 'locked: the last answer stands');
   hook('SessionStart', 'b'); t.mock.timers.tick(1000);
   assert.deepEqual([told.at(-1), w.get('jim')], [['jim', null], null], 'a new session starts unknown');
+  hook('Stop', 'a'); t.mock.timers.tick(1000);
   hook('Stop', 'a'); w.forget('jim'); t.mock.timers.tick(1000);
-  assert.deepEqual([told.length, w.get('jim')], [2, null], 'a closed terminal is not read');
+  assert.deepEqual([told.slice(2), w.get('jim'), reads.length], [[['jim', 1], ['jim', null]], null, 5], 'a closed terminal is cleared, and not read');
+});
+
+test('after a compact, the size before it is not told: Bob saves the new one after the hooks', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let size = 120_000;
+  const told = [];
+  const w = new BobUsageWatcher({ read: () => ({ bobcoins: 1, contextTokens: size }), changed: (_id, usage) => told.push(usage.contextTokens) });
+  w.noteHook('jim', 'Stop', 's'); t.mock.timers.tick(500);
+  size = 122_000; // the summary request itself
+  w.noteHook('jim', 'PostCompact', 's'); w.noteHook('jim', 'SessionStart', 's');
+  t.mock.timers.tick(500); t.mock.timers.tick(1000);
+  assert.deepEqual(told, [120_000]);
+  size = 9_000;
+  t.mock.timers.tick(1000);
+  assert.deepEqual(told, [120_000, 9_000]);
+  size = 9_500; // a compact that saved nothing is told in the end
+  w.noteHook('jim', 'PostCompact', 's');
+  for (let i = 0; i < 12; i++) t.mock.timers.tick(1000);
+  assert.deepEqual(told, [120_000, 9_000, 9_500]);
+});
+
+test('a Bob in development keeps its sessions in another folder', () => {
+  const dir = (env) => path.basename(path.dirname(bobDatabase(env)));
+  assert.deepEqual([dir({ NODE_ENV: 'development' }), dir({}), dir(null)], ['dev-db', 'db', 'db']);
 });
 
 test('the figure reads as in Bob\'s footer, and an unknown window draws no gauge', () => {
