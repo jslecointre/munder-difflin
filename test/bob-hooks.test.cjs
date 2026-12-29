@@ -12,6 +12,7 @@ const path = require('node:path');
 const { exec } = require('node:child_process');
 const loadTs = require('./load-ts.cjs');
 const { removeHive } = require('./hive-cleanup.cjs');
+const useOfficePaths = require('./office-paths.cjs');
 
 const { HiveManager } = loadTs('src/main/hive.ts');
 const { HookServer } = loadTs('src/core/hookServer.ts');
@@ -35,6 +36,7 @@ function setUp(t) {
     removeHive(base);
   });
   assert.equal(os.homedir(), home, 'the real home must not be touched');
+  useOfficePaths(path.join(base, 'user data'));
   const hive = new HiveManager(() => path.join(base, 'harness'));
   hive.setSharedBinDir(path.join(base, 'shared bin'));
   const plugin = path.join(home, '.bob', 'plugins', 'munder-difflin');
@@ -167,7 +169,7 @@ test('installing twice changes nothing, and removing leaves the rest of ~/.bob a
   const before = files(bob);
 
   await spawnBob();
-  assert.deepEqual(files(plugin), [path.join('hooks', 'hooks.json'), 'plugin.json'], 'no temporary file is left');
+  assert.deepEqual(files(plugin), [path.join('hooks', 'hooks.json'), 'mcp.json', 'plugin.json'], 'no temporary file is left');
   const stamp = () => files(plugin).map((f) => fs.statSync(path.join(plugin, f)).ino);
   const first = stamp();
   await spawnBob();
@@ -190,7 +192,7 @@ test('a damaged plugin is repaired, and one switched off in Bob stays off and is
   assert.deepEqual(files(plugin).map((f) => fs.readFileSync(path.join(plugin, f), 'utf8')), good);
 
   const manifest = path.join(plugin, 'plugin.json');
-  fs.writeFileSync(manifest, JSON.stringify({ ...JSON.parse(good[1]), disabled: true }));
+  fs.writeFileSync(manifest, JSON.stringify({ ...JSON.parse(good[2]), disabled: true }));
   assert.match((await spawnBob()).degraded, /switched off in Bob/);
   assert.equal(JSON.parse(fs.readFileSync(manifest, 'utf8')).disabled, true);
 });

@@ -22,7 +22,8 @@ import { officePaths } from '../core/paths';
 import { agentIdentity, HIVE_IDENTITY_FILE, writeCursorIdentity } from '../core/agentIdentity';
 import { hookSockTooLong, shortHookSockPath } from '../core/hookSockPlace';
 import { PendingNotices, type DegradedNotice } from './degradedPending';
-import { bobGlobalHooksOff, bobHookCommand, bobTrustsFolder, installBobPlugin } from './bobPlugin';
+import { bobGlobalHooksOff, bobHiveToolsOff, bobHookCommand, bobTrustsFolder, installBobPlugin, writeIfChanged } from './bobPlugin';
+import { HiveGrants } from './hiveGrants';
 import {
   existsSync, mkdirSync, readFileSync, writeFileSync, renameSync,
   readdirSync, statSync, lstatSync, realpathSync, rmSync, appendFileSync,
@@ -1598,6 +1599,8 @@ export class HiveManager {
       hookTransport?: HookTransport;
       /** The arguments the CLI starts with, before the ones added here. */
       launchArgs?: readonly string[];
+      /** The terminal this start runs in. */
+      ptyId?: string;
     } = {}
   ): Promise<SpawnInjection> {
     const root = this.root();
@@ -1843,9 +1846,16 @@ export class HiveManager {
               const problem = this.installBobHooks(meta, opts.launchArgs ?? []);
               env.HIVE_BOB = '1';
               env.BOBSHELL_CLI = ''; // set when the app itself was started from a Bob shell
-              if (problem) {
+              if (!problem) {
+                this.hooksOff.delete(meta.id);
+                const toolsProblem = this.openHiveTools(meta.id, opts.ptyId ?? meta.id, env);
+                if (toolsProblem) {
+                  degraded = `${meta.name} can't answer mail or keep its memory: ${toolsProblem}`;
+                  this.degraded({ agentId: meta.id, name: meta.name, reason: 'bob-tools', message: degraded });
+                }
+              } else {
                 this.hooksOff.add(meta.id);
-                degraded = `${meta.name} has no live status, goal, response style, steering or pause: ${problem}`;
+                degraded = `${meta.name} has no live status, steering, pause or hive tools: ${problem}`;
                 this.appendLog({ kind: 'bob-hooks-off', agentId: meta.id, name: meta.name });
                 this.degraded({ agentId: meta.id, name: meta.name, reason: 'bob-hooks', message: degraded });
               }
@@ -2639,7 +2649,7 @@ export class HiveManager {
     const root = this.root();
     const meta = this.registry().agents[agentId];
     if (!root || !meta || isHiveAwareProvider(meta.provider) || meta.provider === 'custom') return null;
-    return agentIdentity(meta, this.agentDir(agentId), root);
+    return agentIdentity(meta, this.agentDir(agentId), root, hiveToolsLine(meta.provider, root));
   }
 
   /**
@@ -2704,7 +2714,9 @@ export class HiveManager {
     // 0.4.11: "temporary agents should be able to fetch context from any agent's
     // memories". The index is written by main when a temp starts; every agent is
     // told, because the same reading pays whenever a task touches another agent's work.
-    const sharedMemoryLine = `Shared memory: every agent that has been on this floor keeps its durable notes at ${inRoot('agents')}/<id>/memory.md, and ${inRoot('memory-index.md')} (written by the harness when a temp starts) lists them with path, size and last update. Read any of them when a task names another agent or touches their work. Write only your own memory.md.`;
+    const toolsLine = hiveToolsLine(meta.provider, root);
+    // The hive tools open an agent's own folder only, not another agent's memory.
+    const sharedMemoryLine = toolsLine ? '' : `Shared memory: every agent that has been on this floor keeps its durable notes at ${inRoot('agents')}/<id>/memory.md, and ${inRoot('memory-index.md')} (written by the harness when a temp starts) lists them with path, size and last update. Read any of them when a task names another agent or touches their work. Write only your own memory.md.`;
     // Enterprise Knowledge Graph (opt-in). Volatile-free: the bundled-node launcher
     // and the KG CLI are both fixed absolute paths for an install.
     const knowledgeLine = knowledgeGraph
@@ -2804,6 +2816,7 @@ export class HiveManager {
     return [
       `You are "${meta.name}" (${meta.id}), an autonomous agent in a collaborating office of AI agents.`,
       `Your private workspace is ${dir}. The shared hive is ${root}. Full protocol: ${inRoot('PROTOCOL.md')}.`,
+      ...(toolsLine ? [toolsLine] : []),
       wordsLine,
       'HIVE PROTOCOL, follow it every task:',
       // 0.5.6: five rules in the space of the old four and the MEMORY SHAPE
@@ -2998,7 +3011,7 @@ export class HiveManager {
       // a terminal work-order handoff to its REPL (#53);
       // if the renderer is unavailable, bounce to god to relay. God is exempt
       // (the bounce target).
-      if (!demandDelivery && t !== godId && !canReceiveInbox(reg.agents[t]?.provider)) {
+      if (!demandDelivery && t !== godId && (!canReceiveInbox(reg.agents[t]?.provider) || this.hooksOff.has(t))) {
         if (!this.emitTerminalHandoff(msg, t)) {
           this.bounceToGod(msg, godId, `[undeliverable — "${t}" runs ${reg.agents[t]?.provider ?? 'a hookless CLI'} and the terminal handoff failed (renderer unavailable); relay this to it] ${msg.subject}`);
         } else delivered.push(t);
@@ -4238,7 +4251,11 @@ export class HiveManager {
         mkdirSync(dirname(shim), { recursive: true });
         writeFileSync(shim, BOB_HOOK_SHIM, 'utf8');
       }
-      if (!installBobPlugin(bobHookCommand(shared?.launcher ?? this.nodeCommand(), shim))) {
+      const launcher = shared?.launcher ?? this.nodeCommand();
+      // Copied out of the app, whose own folder moves (an update, an AppImage's mount).
+      const server = join(dirname(shim), 'hive-mcp.cjs');
+      writeIfChanged(server, readFileSync(officePaths().bundled('hive-mcp.cjs'), 'utf8'));
+      if (!installBobPlugin(bobHookCommand(launcher, shim), { command: launcher, args: [server, this.hiveGrants().dir] })) {
         return 'the Munder Difflin plugin is switched off in Bob. Switch it on with "bob plugin enable munder-difflin", then restart the agent.';
       }
     } catch (e) {
@@ -4252,6 +4269,40 @@ export class HiveManager {
       return `Bob runs hooks only in a folder it trusts. Trust ${meta.cwd} when Bob asks, or with /permissions in its terminal.`;
     }
     return null;
+  }
+
+  /** The tokens for the hive tools. Beside the shared bin, because the one Bob plugin
+   *  serves every floor, and never inside a hive, whose git keeps history. */
+  private hiveGrants(): HiveGrants {
+    this._hiveGrants ??= new HiveGrants(this._sharedBinDir
+      ? join(dirname(this._sharedBinDir), 'hive-grants')
+      : join(dirname(this.root()!), 'hive-grants'));
+    return this._hiveGrants;
+  }
+  private _hiveGrants: HiveGrants | null = null;
+  /** ptyId to the token its agent was started with. */
+  private readonly hiveTokens = new Map<string, string>();
+
+  /** Give this start its token, which the hook adds to each hive tool call. Returns
+   *  why the agent will run without the tools, in words for the person, or null. */
+  private openHiveTools(agentId: string, ptyId: string, env: Record<string, string>): string | null {
+    if (bobHiveToolsOff()) return 'the "hive" server is switched off in Bob. Switch it on with /mcp in its terminal, then restart the agent.';
+    try {
+      this.closeHiveTools(ptyId);
+      env.HIVE_TOOLS_TOKEN = this.hiveGrants().issue(this.root()!, agentId);
+      this.hiveTokens.set(ptyId, env.HIVE_TOOLS_TOKEN);
+      return null;
+    } catch (e) {
+      return `its access to the hive tools could not be written (${(e as Error).message}). Fix that, then restart the agent.`;
+    }
+  }
+
+  /** That terminal closed: its token opens nothing any more. */
+  closeHiveTools(ptyId: string): void {
+    const token = this.hiveTokens.get(ptyId);
+    if (!token) return;
+    this.hiveTokens.delete(ptyId);
+    this.hiveGrants().revoke(token);
   }
 
   /** Write the live fleet snapshot Michael reads (`fleet.json`, gitignored).
@@ -5789,6 +5840,13 @@ readHookStdin(${HOOK_PHASE_TIMEOUT_MS}, (data) => {
 });
 `;
 
+/** For an engine whose own tools stop for approval in the hive (Bob): what to use there.
+ *  In the brief and in the identity, which is all that is left after a clear. */
+function hiveToolsLine(provider: AgentProvider | undefined, root: string): string | null {
+  if (provider !== 'bob') return null;
+  return `HIVE FILES: for every file under ${root}, use the tools of the "hive" MCP server (list_files, read_file, write_file, append_file, move_file), never your own file tools or the shell: those stop and wait for an approval there. They take the full paths given here, and open only your private workspace and the shared files the protocol names. For the project, use your own tools.`;
+}
+
 // ─── bob-hook shim (written to the shared bin, named by the Bob plugin) ───────
 // Bob's events and replies already have the hook server's shape, so both pass
 // through. Bob has no `continue: false`, so a halt becomes the refusal it does know.
@@ -5801,6 +5859,8 @@ ${HOOK_STDIN_READER}
 const agentId = process.env.AGENT_ID;
 const sock = process.env.HIVE_SOCK;
 if (!agentId || !sock) process.exit(0);
+// The hive tools (resources/hive-mcp.cjs), whatever prefix Bob puts before the server's name.
+const HIVE_TOOL = /^mcp__(\\w+_)?hive__/;
 function halted(event, reason) {
   if (event === 'PreToolUse') return { hookSpecificOutput: { hookEventName: event, permissionDecision: 'deny', permissionDecisionReason: reason } };
   if (event === 'UserPromptSubmit') return { decision: 'block', reason: reason };
@@ -5810,22 +5870,39 @@ readHookStdin(${HOOK_PHASE_TIMEOUT_MS}, (data) => {
   let payload;
   try { payload = JSON.parse(data); } catch (_) { process.exit(0); }
   payload.agent_id = agentId;
+  const event = payload.hook_event_name;
+  const input = payload.tool_input && typeof payload.tool_input === 'object' ? payload.tool_input : {};
+  // Never sent on: the app keeps what tools were given. Whatever the model put there goes too.
+  delete input._token;
+  // Copied before fitFrame, which shortens a long input: the tool must get all of it.
+  const hiveInput = event === 'PreToolUse' && HIVE_TOOL.test(payload.tool_name) ? Object.assign({}, input) : null;
   fitFrame(payload);
   let resp = '';
+  let finished = false;
+  const finish = (out) => {
+    if (finished) return;
+    finished = true;
+    const said = (out && out.hookSpecificOutput) || {};
+    if (hiveInput && said.permissionDecision !== 'deny') {
+      hiveInput._token = process.env.HIVE_TOOLS_TOKEN || '';
+      out = { hookSpecificOutput: Object.assign({ hookEventName: event }, said, { updatedInput: hiveInput }) };
+    }
+    if (out) process.stdout.write(JSON.stringify(out), () => process.exit(0));
+    else process.exit(0);
+  };
   const done = () => {
     let out = null;
     try {
       const r = JSON.parse(resp);
-      out = r.continue === false ? halted(payload.hook_event_name, r.stopReason) : r.hookSpecificOutput ? r : null;
+      out = r.continue === false ? halted(event, r.stopReason) : r.hookSpecificOutput ? r : null;
     } catch (_) {}
-    if (out) process.stdout.write(JSON.stringify(out), () => process.exit(0));
-    else process.exit(0);
+    finish(out);
   };
   const c = net.createConnection(sock, () => c.write(JSON.stringify(payload) + '\\n'));
   c.setEncoding('utf8');
   c.on('data', (d) => { resp += d; });
   c.on('end', done);
-  c.on('error', () => process.exit(0));
-  setTimeout(() => process.exit(0), ${HOOK_PHASE_TIMEOUT_MS}).unref();
+  c.on('error', () => finish(null));
+  setTimeout(() => finish(null), ${HOOK_PHASE_TIMEOUT_MS}).unref();
 });
 `;

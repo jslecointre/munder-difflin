@@ -14,7 +14,7 @@
  * command, not an engine, and the orchestrator's command is now editable on its
  * own (bug 20), which is the honest way to run him on something unlisted.
  */
-import { AGENT_PROVIDER_PRESETS, type AgentProvider } from './agentProvider';
+import { AGENT_PROVIDER_PRESETS, canRunOrchestrator, type AgentProvider } from './agentProvider';
 
 export interface EngineOption {
   value: AgentProvider;
@@ -26,7 +26,7 @@ export interface EngineOption {
  *  then the ones that cannot run him, disabled, each saying why. */
 export function orchestratorEngineOptions(cannotRunLabel: string): EngineOption[] {
   const engines = AGENT_PROVIDER_PRESETS.filter((p) => p.id !== 'custom');
-  const can = engines.filter((p) => p.supportsModel && p.canReceiveInbox);
+  const can = engines.filter((p) => p.supportsModel && canRunOrchestrator(p.id));
   const cannot = engines.filter((p) => !can.includes(p));
   return [
     ...can.map((p) => ({ value: p.id, label: p.label })),

@@ -1554,6 +1554,7 @@ function teardownPty(id: string, reason: TeardownReason): void {
   //    Idempotent + harmless for a PTY with no grant; a dead agent's token can
   //    never reach an integration.
   try { brokerGrants.release(id); } catch { /* best-effort */ }
+  try { hive.closeHiveTools(id); } catch { /* best-effort */ }
   // 1) Archive the agent — retained + flagged; only live-PTY agents are active.
   const agentId = ptyToAgent.get(id);
   if (agentId) {
