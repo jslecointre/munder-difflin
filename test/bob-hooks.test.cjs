@@ -20,7 +20,8 @@ const { ControlRegistry } = loadTs('src/main/control.ts');
 const { bobHookCommand, bobPluginState, bobTrustsFolder, bobVersion, disconnectBob, removeBobPlugin } = loadTs('src/main/bobPlugin.ts');
 
 const EVENTS = require('./fixtures/bob-hooks/events.json');
-const event = (name, tool) => EVENTS.find((e) => e.hook_event_name === name && (!tool || e.tool_name === tool));
+const event = (name, tool, source, type) => EVENTS.find((e) => e.hook_event_name === name && (!tool || e.tool_name === tool)
+  && (!source || e.source === source) && (!type || e.notification_type === type));
 const POSIX = process.platform !== 'win32';
 
 /** A hive and a home folder of its own, both with a space in the path. */
@@ -106,7 +107,18 @@ test('goal, style and a steer come back as context; a pause and a halt refuse th
   assert.match(start.hookSpecificOutput.additionalContext, /<response_style>[\s\S]*Sell paper/);
   control.steer('jim', 'Use the blue paper');
   assert.equal(await run(event('PostToolUse', 'read_file')), null, "Bob ignores what comes inside a tool's result");
-  assert.match((await run(event('UserPromptSubmit'))).hookSpecificOutput.additionalContext, /Use the blue paper$/);
+  const note = async (e) => (await run(e)).hookSpecificOutput.additionalContext;
+  assert.match(await note(event('UserPromptSubmit')), /Use the blue paper$/);
+  control.steer('jim', 'No, the red');
+  control.steer('jim', 'And count it');
+  assert.doesNotMatch(await note(event('UserPromptSubmit')), /red/, "a sub agent's prompt, inside the turn");
+  await run(event('SessionStart', undefined, 'compact'));
+  assert.doesNotMatch(await note(event('UserPromptSubmit')), /red/, 'a compaction does not end the turn');
+  await run(event('Stop'));
+  assert.match(await note(event('UserPromptSubmit')), /No, the red\n\nAnd count it$/, 'every note, in order');
+  control.steer('jim', 'Stop counting');
+  await run(event('Notification', undefined, undefined, 'idle_prompt'));
+  assert.match(await note(event('UserPromptSubmit')), /Stop counting$/, 'an interrupted turn sends no Stop');
   assert.equal(control.snapshot('jim').pendingSteers, 0);
   assert.equal(await run(event('Stop')), null, 'nothing to say');
 
@@ -120,6 +132,9 @@ test('goal, style and a steer come back as context; a pause and a halt refuse th
   assert.deepEqual([halted.permissionDecision, /Halted by the operator/.test(halted.permissionDecisionReason)], ['deny', true]);
   assert.equal((await run(event('UserPromptSubmit'))).decision, 'block');
   assert.equal(await run(event('Stop')), null);
+  control.resume('jim');
+  control.steer('jim', 'Carry on');
+  assert.match(await note(event('UserPromptSubmit')), /Carry on$/, 'the turn ended while Bob was stopped');
 });
 
 test('a Bob session outside the app is left alone, and a missing app never fails a hook', async (t) => {
