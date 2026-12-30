@@ -111,18 +111,15 @@ test('goal, style and a steer come back as context; a pause and a halt refuse th
   assert.match(await note(event('UserPromptSubmit')), /Use the blue paper$/);
   control.steer('jim', 'No, the red');
   control.steer('jim', 'And count it');
-  const spawn = (name) => ({ ...event(name, 'read_file'), tool_name: 'spawn_subagent', tool_use_id: 'sub-1' });
-  await run(spawn('PreToolUse'));
-  assert.doesNotMatch(await note(event('UserPromptSubmit')), /red/, "a sub agent's prompt");
-  await run(event('PostToolUse', 'read_file'));
+  const task = 'Count the paper';
+  const subagent = { ...event('UserPromptSubmit'), prompt: task };
+  await run({ ...event('PreToolUse', 'read_file'), tool_name: 'spawn_subagent', tool_input: { description: task } });
   await run(event('SessionStart', undefined, 'compact'));
-  assert.doesNotMatch(await note(event('UserPromptSubmit')), /red/, 'it still works');
-  await run(spawn('PostToolUse'));
-  assert.match(await note(event('UserPromptSubmit')), /No, the red\n\nAnd count it$/, 'every note, in order, with no Stop between');
+  assert.doesNotMatch(await note(subagent), /red/, "a sub agent's prompt");
+  assert.match(await note(event('UserPromptSubmit')), /No, the red\n\nAnd count it$/, 'every note, in order, also when the person interrupted: no Stop came');
   control.steer('jim', 'Stop counting');
-  await run(spawn('PreToolUse'));
   await run(event('Stop'));
-  assert.match(await note(event('UserPromptSubmit')), /Stop counting$/, 'the turn ended with its sub agent');
+  assert.match(await note(subagent), /Stop counting$/, 'a person may use the same words later');
   assert.equal(control.snapshot('jim').pendingSteers, 0);
   assert.equal(await run(event('Stop')), null, 'nothing to say');
 
