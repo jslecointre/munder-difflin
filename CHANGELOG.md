@@ -16,6 +16,8 @@ All notable changes to this project are documented here. The format is based on
   caps don't cover Bob**.
 - **Bob chooses the model,** and still asks before commands such as `git push`, even in auto mode.
   The guide, with every limit and what was tested, is [`docs/ibm-bob.md`](docs/ibm-bob.md).
+- **An engine installed from its card now starts.** The "Setup complete, start agent" step had no button,
+  whichever the engine.
 - **The welcome card counts right again:** thirteen engines, with Gemini CLI and IBM Bob in the list.
 
 ### 0.6.1: a community release

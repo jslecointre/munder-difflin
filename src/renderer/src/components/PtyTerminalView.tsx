@@ -494,12 +494,13 @@ export function PtyTerminalView({ ptyId, onStreamData, onUserPrompt, onToggleFul
             fontFamily: 'var(--cth-font-mono)', fontSize: 12.5, lineHeight: '18px', color: 'var(--cth-ink-500)'
           }}>{t('terminal.starting', { name: heldAgentName })}</div>
         )}
-        {!cliMissing && cliSetup && <CliSetupPanel ptyId={ptyId} state={cliSetup} />}
         {cliMissing && <CliMissingCard ptyId={ptyId} state={cliMissing} />}
         {!cliMissing && codexCard.state && <CodexFolderCard ptyId={ptyId} agentName={heldAgentName} state={codexCard.state} onAllow={codexCard.keep} onStarted={codexCard.drop} onNotNow={codexCard.drop} />}
         {!cliMissing && login && <CliLoginModal ptyId={ptyId} prompt={login} />}
         {!cliMissing && !login && <SleepOverlay ptyId={ptyId} />}
       </div>
+      {/* Outside the grid's box: the sign in modal covers that one, and names this button. */}
+      {!cliMissing && cliSetup && <CliSetupPanel ptyId={ptyId} state={cliSetup} />}
     </div>
   );
 }
