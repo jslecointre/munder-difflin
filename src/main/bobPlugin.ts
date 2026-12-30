@@ -117,8 +117,8 @@ export function disconnectBob(save: (disconnected: boolean) => boolean): string 
     if (!save(true)) return 'the settings could not be saved';
     removeBobPlugin();
   } catch (e) {
-    // Gone in part is gone for Bob, and has to be treated so.
-    if (bobPluginState() === 'missing') return null;
+    // Without its hooks it is gone for Bob, and has to be treated so.
+    if (bobHooksGone()) return null;
     try { save(false); } catch { /* the plugin in place counts, not the saved choice */ }
     return (e as Error).message;
   }

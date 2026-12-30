@@ -293,6 +293,9 @@ test('Settings: a disconnect that could not be done, or not be kept, says so and
   for (const dir of locked) fs.chmodSync(dir, 0o500);
   try { assert.match(disconnectBob((off) => { saved.push(off); return true; }), /EACCES|EPERM/); } finally { for (const dir of locked) fs.chmodSync(dir, 0o700); }
   assert.deepEqual([bobPluginState(), saved], ['connected', [true, false]]);
+  fs.rmSync(path.join(plugin, 'mcp.json'));
+  for (const dir of locked) fs.chmodSync(dir, 0o500);
+  try { assert.match(disconnectBob(() => true), /EACCES|EPERM/, 'its hooks still report'); } finally { for (const dir of locked) fs.chmodSync(dir, 0o700); }
 });
 
 test('Settings: what the person switched off in Bob is named', (t) => {
