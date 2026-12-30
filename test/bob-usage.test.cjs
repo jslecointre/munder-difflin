@@ -83,6 +83,22 @@ test('the watcher reads once per burst of hooks, for the newest session, and tel
   assert.deepEqual([told.slice(2), w.get('jim'), reads.length], [[['jim', 1], ['jim', null]], null, 5], 'a closed terminal is cleared, and not read');
 });
 
+test('a read that found the database held is made again, a limited number of times', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let answer, reads = 0;
+  const w = new BobUsageWatcher({ read: () => { reads++; return answer; }, changed: () => {} });
+  w.noteHook('jim', 'Stop', 's');
+  t.mock.timers.tick(500); t.mock.timers.tick(1000);
+  assert.deepEqual([reads, w.get('jim')], [2, null]);
+  answer = { bobcoins: 2, contextTokens: 5 };
+  for (let i = 0; i < 20; i++) t.mock.timers.tick(1000);
+  assert.deepEqual([reads, w.get('jim')], [3, answer], 'no read after the answer');
+  answer = undefined; reads = 0;
+  w.noteHook('jim', 'Stop', 's');
+  for (let i = 0; i < 20; i++) t.mock.timers.tick(1000);
+  assert.deepEqual([reads, w.get('jim').bobcoins], [9, 2]);
+});
+
 test('after a compact, the size before it is not told: Bob saves the new one after the hooks', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   let size = 120_000;
