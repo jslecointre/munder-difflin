@@ -183,8 +183,6 @@ export class HookServer {
   private deliveredIdentityByAgent = new Map<string, string | null>();
   /** The steer a hook's reply carries, until that reply is written. */
   private steersOut = new WeakMap<HookPayload, { agentId: string; event: string; text: string }>();
-  /** What each Bob agent told its sub agents this turn. Bob sends it as their prompt, word for word. */
-  private readonly bobSubagents = new Map<string, Set<string>>();
 
   constructor(
     private hive: HiveManager,
@@ -658,11 +656,6 @@ export class HookServer {
       return {};
     }
 
-    // A sub agent ends with the turn. A compaction starts a session inside one.
-    if (agentId && (event === 'Stop' || event === 'SessionEnd' || (event === 'SessionStart' && p.source !== 'compact'))) {
-      this.bobSubagents.delete(agentId);
-    }
-
     // 7C.3 — a graceful operator HALT overrides everything (incl. the inbox
     // drain below): stop the agent CLEANLY at this hook boundary rather than
     // killing the PTY. session_id is in the payload for a later --resume.
@@ -770,14 +763,10 @@ export class HookServer {
     let steer: string | null = null;
     // Bob puts context sent after a tool inside that tool's result, and its model refuses
     // instructions found there. Its notes wait, all of them, for the agent's next prompt.
-    // A sub agent's prompt reports under the agent's id, and would take them.
-    if (agentId && event === 'PreToolUse' && p.tool_name === 'spawn_subagent') {
-      const { description } = (p.tool_input ?? {}) as { description?: unknown };
-      if (typeof description === 'string') this.bobSubagents.set(agentId, (this.bobSubagents.get(agentId) ?? new Set()).add(description));
-    }
+    // Its sub agents report no prompt.
     const bob = !!agentId && (event === 'UserPromptSubmit' || event === 'PostToolUse')
       && this.hive.registry().agents[agentId]?.provider === 'bob';
-    const steerable = event === 'UserPromptSubmit' ? !(bob && this.bobSubagents.get(agentId!)?.has(p.prompt ?? '')) : event === 'PostToolUse' && !bob;
+    const steerable = event === 'UserPromptSubmit' || (event === 'PostToolUse' && !bob);
     if (steerable && agentId && this.control) {
       steer = this.control.takeSteer(agentId) ?? null;
       for (let more; bob && steer && (more = this.control.takeSteer(agentId));) steer += `\n\n${more}`;
