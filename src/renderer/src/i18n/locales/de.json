@@ -78,6 +78,10 @@
     "stopAfterStep": "nach diesem Schritt stoppen",
     "stopAfterStepTip": "Lass ihn den aktuellen Schritt beenden, dann stoppt er. Der Prozess und seine Sitzung bleiben erhalten, also können Neu starten und Fortsetzen ihn wieder aufnehmen. Um den Prozess sofort zu beenden, nutze das X.",
     "stopAfterStepAria": "Diesen Agenten nach dem aktuellen Schritt stoppen",
+    "letContinue": "weitermachen lassen",
+    "letContinueTip": "Nimmt den Stopp zurück. Der Agent behält seine Sitzung, und was in seiner Warteschlange lag, geht raus.",
+    "letContinueAria": "Diesen Agenten weitermachen lassen",
+    "flashContinue": "er kann weitermachen",
     "steerTip": "Übergibt dem Agenten eine Notiz, sobald seine aktuelle Runde endet. Was er gerade tut, wird nicht unterbrochen, und in sein Terminal wird nichts getippt.",
     "steerAria": "Diesem Agenten eine Notiz schicken"
   },
@@ -1840,6 +1844,7 @@
     "heldDraft": "angehalten: im Terminal von {{name}} steht ungesendeter Text im Prompt",
     "heldPicker": "angehalten: im Terminal von {{name}} ist eine Auswahl für Slash-Befehle offen",
     "heldExited": "angehalten: das Terminal von {{name}} wurde beendet",
+    "heldStopped": "angehalten: {{name}} ist gestoppt. Drücke oben „weitermachen lassen“",
     "heldPrompt": "angehalten: {{name}} fragt im Terminal nach einer Erlaubnis oder Antwort. Antworte dort, solange wird nichts eingetippt",
     "wakeUnconfirmed": "nicht bestätigt: Post wurde {{name}} eingetippt, ohne Zeichen, dass sie angenommen wurde. Sie wird nicht von selbst erneut getippt",
     "wakeUnconfirmedTitle": "Diese Post {{name}} noch einmal eintippen. Prüfe zuerst das Terminal: Sie ist eventuell schon angekommen.",

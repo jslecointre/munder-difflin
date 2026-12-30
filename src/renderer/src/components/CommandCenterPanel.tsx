@@ -513,6 +513,8 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
         isAssistant: a.isAssistant,
         role: roleForHiveSpawn(a)
       };
+      // A stop after a step ends with this restart: left on, it would refuse the first prompt.
+      await window.cth.controlUnhalt(a.id);
       const res = await window.cth.spawnPty({
         id: a.ptyId,
         cwd: a.worktreePath ?? a.cwd,

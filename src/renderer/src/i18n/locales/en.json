@@ -78,6 +78,10 @@
     "stopAfterStep": "stop after this step",
     "stopAfterStepTip": "Let it finish the step it is on, then stop. The process and its session survive, so Restart and Continue can pick it back up. To end the process outright, use the X.",
     "stopAfterStepAria": "Stop this agent after the current step",
+    "letContinue": "let it continue",
+    "letContinueTip": "Take back the stop. The agent keeps its session, and what waited in its queue goes out.",
+    "letContinueAria": "Let this agent continue",
+    "flashContinue": "it can continue",
     "steerTip": "Hands the agent a note at its next turn boundary. It does not interrupt what it is doing now, and nothing is typed into its terminal.",
     "steerAria": "Send this agent a note"
   },
@@ -1840,6 +1844,7 @@
     "heldDraft": "held — {{name}}'s terminal has unsent text on its prompt",
     "heldPicker": "held — a slash-command picker is open in {{name}}'s terminal",
     "heldExited": "held — {{name}}'s terminal has exited",
+    "heldStopped": "held — {{name}} is stopped. Press let it continue above",
     "heldPrompt": "held: {{name}} is asking for a permission or an answer in its terminal. Answer it there; nothing is typed into it",
     "wakeUnconfirmed": "not confirmed: mail was typed to {{name}} with no sign it was taken. It is not typed again by itself",
     "wakeUnconfirmedTitle": "Type that mail to {{name}} once more. Check its terminal first: it may have gone in.",

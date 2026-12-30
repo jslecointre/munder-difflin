@@ -20,6 +20,11 @@ All notable changes to this project are documented here. The format is based on
   whichever the engine.
 - **The welcome card counts right again:** thirteen engines, with Gemini CLI and IBM Bob in the list.
 
+### Fixed
+
+- **Mail to a stopped agent is no longer lost.** It waits until you press "let it continue", which replaces
+  "stop after this step" while the stop is set.
+
 ### 0.6.1: a community release
 
 - **33 community pull requests** from 15 contributors, each merged at the commit we reviewed,

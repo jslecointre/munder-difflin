@@ -126,6 +126,19 @@ export interface DeliveryGateMessage {
 
 export type PreconditionVerdict = 'send' | 'drop';
 
+/**
+ * What the person's controls hold in the queue. A stopped agent refuses every
+ * prompt, so a message typed into it is lost: all of it waits, "send now" too.
+ * The floor's delivery pause holds what the person did not release by hand.
+ */
+export function heldByControl(
+  control: { halted: boolean; autoDeliveryPaused: boolean } | null,
+  manual = false
+): 'stopped' | 'paused' | null {
+  if (control?.halted) return 'stopped';
+  return control?.autoDeliveryPaused && !manual ? 'paused' : null;
+}
+
 /** Re-check a queued message's delivery-time precondition, immediately before it
  *  is typed into a PTY.
  *

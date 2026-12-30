@@ -78,6 +78,10 @@
     "stopAfterStep": "arrêter après cette étape",
     "stopAfterStepTip": "Laissez-le finir l'étape en cours, puis il s'arrête. Le processus et sa session sont conservés, donc Redémarrer et Continuer peuvent le reprendre. Pour mettre fin au processus immédiatement, utilisez le X.",
     "stopAfterStepAria": "Arrêter cet agent après l'étape en cours",
+    "letContinue": "laisser continuer",
+    "letContinueTip": "Annule l'arrêt. L'agent garde sa session, et ce qui attendait dans sa file part.",
+    "letContinueAria": "Laisser cet agent continuer",
+    "flashContinue": "il peut continuer",
     "steerTip": "Remet une note à l'agent à la fin de son tour en cours. Cela n'interrompt pas ce qu'il fait maintenant, et rien n'est saisi dans son terminal.",
     "steerAria": "Envoyer une note à cet agent"
   },
@@ -1840,6 +1844,7 @@
     "heldDraft": "retenu : le terminal de {{name}} a du texte non envoyé dans son prompt",
     "heldPicker": "retenu : un sélecteur de commandes slash est ouvert dans le terminal de {{name}}",
     "heldExited": "retenu : le terminal de {{name}} s'est fermé",
+    "heldStopped": "retenu : {{name}} est à l'arrêt. Appuyez sur « laisser continuer » ci-dessus",
     "heldPrompt": "retenu : {{name}} demande une autorisation ou une réponse dans son terminal. Répondez-y là-bas ; rien n'y est saisi",
     "wakeUnconfirmed": "non confirmé : du courrier a été saisi chez {{name}} sans signe qu'il ait été pris. Il n'est pas saisi à nouveau de lui-même",
     "wakeUnconfirmedTitle": "Saisir ce courrier chez {{name}} une fois de plus. Vérifiez d'abord son terminal : il est peut-être déjà passé.",
