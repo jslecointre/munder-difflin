@@ -2433,7 +2433,16 @@
       "holdMissing": "Installiere zuerst die CLI",
       "holdInstalling": "Wartet, bis die Installation fertig ist",
       "holdSignin": "Wartet, bis du den Agenten startest",
-      "manual": "Manuell einrichten"
+      "manual": "Manuell einrichten",
+      "start": "Einrichtung fertig, Agent starten",
+      "startAnyway": "Trotzdem starten",
+      "signIn": "Anmelden",
+      "firstRunWhat": "{{label}} ist installiert. Starte den Agenten: Falls eine Anmeldung nötig ist, fragt er in diesem Terminal danach.",
+      "signedInWhat": "Du bist bei {{label}} angemeldet. Der Agent kann starten.",
+      "runningWhat": "Melde dich oben bei {{label}} an und starte dann hier den Agenten.",
+      "failedWhat": "Die Anmeldung bei {{label}} wurde nicht abgeschlossen.",
+      "signedOutWhat": "{{label}} wurde beendet und scheint abgemeldet zu sein. Melde dich an und starte dann den Agenten.",
+      "manualWhat": "Richte {{label}} oben im Terminal ein. Starte den Agenten, sobald es dort funktioniert."
     }
   },
   "projectIde": {

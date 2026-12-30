@@ -2433,7 +2433,16 @@
       "holdMissing": "Installez d'abord la CLI",
       "holdInstalling": "Attend la fin de l'installation",
       "holdSignin": "Attend que vous démarriez l'agent",
-      "manual": "Configurer manuellement"
+      "manual": "Configurer manuellement",
+      "start": "Configuration terminée, démarrer l'agent",
+      "startAnyway": "Démarrer quand même",
+      "signIn": "Se connecter",
+      "firstRunWhat": "{{label}} est installé. Démarrez l'agent : s'il faut se connecter, il le demandera dans ce terminal.",
+      "signedInWhat": "Vous êtes connecté à {{label}}. L'agent peut démarrer.",
+      "runningWhat": "Connectez-vous à {{label}} ci-dessus, puis démarrez l'agent ici.",
+      "failedWhat": "La connexion à {{label}} n'a pas abouti.",
+      "signedOutWhat": "{{label}} s'est arrêté et semble déconnecté. Connectez-vous, puis démarrez l'agent.",
+      "manualWhat": "Configurez {{label}} dans le terminal ci-dessus. Démarrez l'agent une fois que tout y fonctionne."
     }
   },
   "projectIde": {

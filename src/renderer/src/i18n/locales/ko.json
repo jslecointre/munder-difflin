@@ -2433,7 +2433,16 @@
       "holdMissing": "먼저 CLI를 설치하세요",
       "holdInstalling": "설치가 끝날 때까지 대기",
       "holdSignin": "에이전트를 시작할 때까지 대기",
-      "manual": "수동으로 설정"
+      "manual": "수동으로 설정",
+      "start": "설정 완료, 에이전트 시작",
+      "startAnyway": "그래도 시작",
+      "signIn": "로그인",
+      "firstRunWhat": "{{label}}이(가) 설치되었습니다. 에이전트를 시작하세요. 로그인이 필요하면 이 터미널에서 묻습니다.",
+      "signedInWhat": "{{label}}에 로그인되어 있습니다. 에이전트를 시작할 수 있습니다.",
+      "runningWhat": "위에서 {{label}}에 로그인한 다음 여기에서 에이전트를 시작하세요.",
+      "failedWhat": "{{label}} 로그인이 완료되지 않았습니다.",
+      "signedOutWhat": "{{label}}이(가) 멈췄고 로그아웃된 것 같습니다. 로그인한 다음 에이전트를 시작하세요.",
+      "manualWhat": "위 터미널에서 {{label}}을(를) 설정하세요. 그곳에서 작동하면 에이전트를 시작하세요."
     }
   },
   "projectIde": {

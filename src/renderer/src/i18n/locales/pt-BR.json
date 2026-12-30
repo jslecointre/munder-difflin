@@ -2433,7 +2433,16 @@
       "holdMissing": "Instale a CLI primeiro",
       "holdInstalling": "Aguarda o fim da instalação",
       "holdSignin": "Aguarda você iniciar o agente",
-      "manual": "Configurar manualmente"
+      "manual": "Configurar manualmente",
+      "start": "Configuração concluída, iniciar agente",
+      "startAnyway": "Iniciar mesmo assim",
+      "signIn": "Entrar",
+      "firstRunWhat": "{{label}} está instalado. Inicie o agente: se for preciso entrar, ele pedirá neste terminal.",
+      "signedInWhat": "Você entrou em {{label}}. O agente pode começar.",
+      "runningWhat": "Entre em {{label}} acima e depois inicie o agente aqui.",
+      "failedWhat": "A entrada em {{label}} não foi concluída.",
+      "signedOutWhat": "{{label}} parou e parece estar desconectado. Entre e depois inicie o agente.",
+      "manualWhat": "Configure {{label}} no terminal acima. Inicie o agente quando funcionar lá."
     }
   },
   "projectIde": {
