@@ -17,6 +17,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const loadTs = require('./load-ts.cjs');
 
 const { PtyManager } = loadTs('src/main/pty.ts');
@@ -95,4 +98,19 @@ test('a non-zero exit is reported as a code, not a signal', { skip: !POSIX }, as
   assert.equal(exitCode, 127);
   assert.ok(!info.signal);
   assert.match(info.tail ?? '', /command not found/);
+});
+
+test('a Node script runs with the Node it is given; another program ignores it', { skip: !POSIX }, async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pty node '));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const script = path.join(dir, 'engine');
+  fs.writeFileSync(script, "#!/no/such/node\nconsole.log('ran', process.argv[2]);\n", { mode: 0o755 });
+  const run = async (command, args) => {
+    const mgr = new PtyManager();
+    const done = waitForExit(mgr);
+    assert.equal(mgr.spawn({ id: 'e2e-node', cwd: dir, command, args, node: process.execPath }).ok, true);
+    return (await done).info.tail;
+  };
+  assert.match(await run(script, ['a b']), /ran a b/);
+  assert.match(await run('/bin/sh', ['-c', 'echo shell']), /shell/);
 });

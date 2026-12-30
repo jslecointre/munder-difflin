@@ -13,7 +13,7 @@ const assert = require('node:assert');
 const load = require('./load-ts.cjs');
 
 const {
-  NODE_FLOOR_MAJOR, nodeMajor, nodeIsUsable, detectNodeVersion,
+  NODE_FLOOR_MAJOR, nodeMajor, nodeIsUsable, detectNodeVersion, engineNode,
   pickLatestLts, nodeArtifactFor, shaFor, distUrl,
   resolveNodeInstaller, buildNodeInstallScript
 } = load('src/main/nodeInstall.ts');
@@ -242,6 +242,19 @@ test('an engine can need a newer Node than the app: Bob, 22.15', () => {
     assert.equal(nodeIsUsable(version, needed), ok, String(version));
   }
   assert.equal(nodeIsUsable('v20.18.1', providerPreset('codex').minNode), true, 'the others keep the app floor');
+});
+
+test('Bob starts with a newer Node when the PATH has an old one first', () => {
+  const versions = { '/nvm/node': 'v20.18.1', '/usr/local/bin/node': 'v24.19.0', 'C:\\old\\node.exe': 'v20.18.1' };
+  const pick = (onPath, engine, platform, more = {}) => engineNode('22.15', onPath, engine, platform, (p) => ({ ...versions, ...more })[p] ?? null);
+  assert.equal(pick('/nvm/node', '/usr/local/bin/bob', 'darwin'), '/usr/local/bin/node');
+  assert.equal(pick('/nvm/node', '/nvm24/bob', 'linux', { '/nvm24/node': 'v24.0.0' }), '/nvm24/node', 'the one beside Bob first');
+  assert.equal(pick('/nvm/node', '/home/me/.npm/bin/bob', 'linux'), '/usr/local/bin/node', 'where the installer puts it');
+  assert.equal(pick(null, '/usr/local/bin/bob', 'darwin'), '/usr/local/bin/node', 'none on the PATH');
+  assert.equal(pick('/new/node', '/usr/local/bin/bob', 'darwin', { '/new/node': 'v22.15.0' }), undefined, "the person's own is good enough");
+  assert.equal(pick('/nvm/node', '/nvm/bob', 'linux', { '/usr/local/bin/node': 'v18.0.0' }), undefined, 'no better one');
+  const installed = require('node:path').win32.join(process.env.ProgramFiles || 'C:\\Program Files', 'nodejs', 'node.exe');
+  assert.equal(pick('C:\\old\\node.exe', 'C:\\npm\\bob.cmd', 'win32', { [installed]: 'v24.19.0' }), installed);
 });
 
 test('a Node that is there but too old is named, not called missing', () => {

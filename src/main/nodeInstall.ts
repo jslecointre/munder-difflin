@@ -16,6 +16,7 @@
  * Nothing here imports electron: the URL/artifact/script logic is all pure, so it
  * is testable without booting an app.
  */
+import { posix, win32 } from 'node:path';
 
 /** Lowest Node major we consider usable. Below this we offer the upgrade; at or
  *  above it we leave the user's own install completely alone — an existing,
@@ -77,6 +78,24 @@ export function detectNodeVersion(
   } catch {
     return null;
   }
+}
+
+/** The Node to start an engine with when the PATH's own is too old for it: one beside
+ *  the engine, or where the installer above puts it. Undefined when the PATH's is good
+ *  enough, or no better one is there. Chosen for the engine alone: its PATH, and so the
+ *  Node of the person's projects, stays as it is. */
+export function engineNode(
+  needed: string,
+  onPath: string | null,
+  enginePath: string,
+  platform: string = process.platform,
+  versionOf: (nodePath: string | null) => string | null = detectNodeVersion
+): string | undefined {
+  if (nodeIsUsable(versionOf(onPath), needed)) return undefined;
+  const places = platform === 'win32'
+    ? [win32.join(win32.dirname(enginePath), 'node.exe'), win32.join(process.env.ProgramFiles || 'C:\\Program Files', 'nodejs', 'node.exe')]
+    : [posix.join(posix.dirname(enginePath), 'node'), '/usr/local/bin/node'];
+  return places.find((node) => nodeIsUsable(versionOf(node), needed));
 }
 
 /** Newest LTS in nodejs.org's index.json. The index is newest-first, and `lts` is

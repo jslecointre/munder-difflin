@@ -31,7 +31,7 @@ import { argsWithAutoModeFlag, inferAgentProvider, isClaudeProvider, nonInteract
 import { buildMissingCliScript, chooseInstallRung, describeMissingCli } from '../main/cliInstall';
 import { isPrintModeRun, type CliSetupState } from '../shared/cliSetup';
 import { checkSignedIn, hasSignInCheck } from '../main/cliReadiness';
-import { detectNodeVersion, NODE_FLOOR_MAJOR, nodeIsUsable, resolveNodeInstaller } from '../main/nodeInstall';
+import { detectNodeVersion, engineNode, NODE_FLOOR_MAJOR, nodeIsUsable, resolveNodeInstaller } from '../main/nodeInstall';
 import type { PtyOwner } from './host';
 import type { PtyManager, SpawnOptions } from '../main/pty';
 import type { HiveManager, AgentMeta } from '../main/hive';
@@ -797,7 +797,10 @@ export function createSpawnAgent<O extends PtyOwner>(d: SpawnDeps<O>): (opts: Ag
     // restore mints a new grant against this launch's port. Not in asGiven, so a
     // later restart is granted fresh too.
     if (opts.hive) opts.env = { ...(opts.env ?? {}), ...brokerGrants.grant(opts.id, opts.env?.AGENT_DIR) };
-    const res = ptyManager.spawn(opts, owner);
+    const minNode = providerPreset(provider).minNode;
+    const enginePath = minNode ? ptyManager.commandPath(opts.command) : null;
+    const node = minNode && enginePath ? engineNode(minNode, ptyManager.commandPath('node'), enginePath) : undefined;
+    const res = ptyManager.spawn({ ...opts, node }, owner);
     if (!res.ok && opts.hive) brokerGrants.release(opts.id);
     if (res.ok) analytics.track('agent_spawned', { provider });
     else analytics.track('agent_spawn_failed', { provider, reason: spawnFailReason(res.error) });
