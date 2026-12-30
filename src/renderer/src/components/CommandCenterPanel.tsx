@@ -384,7 +384,8 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
       setRepos(c.registeredRepos ?? []);
       setAgentTokenCaps(c.agentTokenCaps ?? {});
       setEngineProvider(c.godProvider ?? 'claude');
-      setEngineModel(c.godModel);
+      // A saved model is another engine's when this one has no model option (useHive's god start).
+      setEngineModel(providerPreset(c.godProvider ?? 'claude').modelFlag ? c.godModel : undefined);
       setDefaultModel(c.defaultModel);
     }).catch(() => { /* noop */ });
   }, []);
@@ -571,6 +572,7 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
               provider,
               model,
               status: 'idle' as const,
+              exit: undefined,
               action: continued ? 'continuing…' : 'started a fresh session'
             }
           : {
@@ -578,6 +580,7 @@ function FloorTab({ seed }: { seed: { text: string; seq: number } }) {
               provider,
               model,
               status: 'idle' as const,
+              exit: undefined,
               action: provider === previousProvider ? 'restarting…' : `switching to ${providerPreset(provider).label}…`
             };
         updateAgent(a.id, patch);
