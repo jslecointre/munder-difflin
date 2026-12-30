@@ -761,7 +761,11 @@ export class HookServer {
     // Merged with the roster line below so the two injections never displace each
     // other (only ONE additionalContext can be returned per hook).
     let steer: string | null = null;
-    if ((event === 'UserPromptSubmit' || event === 'PostToolUse') && agentId && this.control) {
+    // Bob puts context sent after a tool inside that tool's result, and its model refuses
+    // instructions found there. Its note waits for the next prompt.
+    const steerable = event === 'UserPromptSubmit'
+      || (event === 'PostToolUse' && !!agentId && this.hive.registry().agents[agentId]?.provider !== 'bob');
+    if (steerable && agentId && this.control) {
       steer = this.control.takeSteer(agentId) ?? null;
       if (steer) this.steersOut.set(p, { agentId, event, text: steer });
     }
