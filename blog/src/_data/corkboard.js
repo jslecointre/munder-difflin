@@ -48,7 +48,7 @@ export default {
     subscriptions: {
       key: "Subscriptions",
       h: "Bring the subscriptions you already pay for.",
-      p: "Sign in with the plans you already have. Twelve engines work side by side in one office, so each agent can run on the model that suits its job.",
+      p: "Sign in with the plans you already have. Thirteen engines work side by side in one office, so each agent can run on the model that suits its job.",
       bar: "Engines",
       example: "Example: three plans, one office",
       agents: [

@@ -990,9 +990,9 @@
       "desc": "Dein Klon koordiniert einen hive aus KI-Coding-Agenten: dauerhaft, beobachtbar, komplett lokal. Das steckt drin:",
       "features": {
         "engines": {
-          "label": "ELF ENGINES, EIN BÜRO",
-          "desc": "Claude Code, Codex, Grok, Kimi, Antigravity, Qwen, OpenCode, Crush, pi, Copilot und Cursor: Live-Agenten auf einer Etage.",
-          "descPlain": "Elf KI-Assistenten (Claude, Codex, Cursor, Gemini, Grok und mehr) arbeiten Seite an Seite in einem gemeinsamen Büro."
+          "label": "DREIZEHN ENGINES, EIN BÜRO",
+          "desc": "Claude Code, Codex, Gemini CLI, Grok, Kimi, Antigravity, Qwen, OpenCode, Crush, pi, Copilot, Cursor und IBM Bob: Live-Agenten auf einer Etage.",
+          "descPlain": "Dreizehn KI-Assistenten (Claude, Codex, Cursor, Gemini, Grok und mehr) arbeiten Seite an Seite in einem gemeinsamen Büro."
         },
         "clone": {
           "label": "{{godName}} IST DEIN KLON",

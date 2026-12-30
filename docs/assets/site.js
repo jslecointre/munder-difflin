@@ -402,7 +402,7 @@
 
   /* ---------- engines ---------- */
   (function engines() {
-    var E = ['claude', 'codex', 'gemini', 'grok', 'copilot', 'cursor', 'antigravity', 'kimi', 'qwen', 'opencode', 'crush', 'pi'], NAME = { copilot: 'Copilot CLI' };
+    var E = ['claude', 'codex', 'gemini', 'grok', 'copilot', 'cursor', 'antigravity', 'kimi', 'qwen', 'opencode', 'crush', 'pi', 'bob'], NAME = { copilot: 'Copilot CLI' };
     var m = $('#marq');
     function card(k) {
       var e = BR.engines[k], c = el('div', 'ecard'); if (!e) return c;

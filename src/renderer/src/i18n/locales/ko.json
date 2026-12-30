@@ -990,9 +990,9 @@
       "desc": "클론이 AI 코딩 에이전트 하이브를 조율합니다. 지속적이고, 지켜볼 수 있으며, 모두 로컬에서 실행됩니다. 구성은 다음과 같습니다:",
       "features": {
         "engines": {
-          "label": "11개 엔진, 하나의 오피스",
-          "desc": "Claude Code, Codex, Grok, Kimi, Antigravity, Qwen, OpenCode, Crush, pi, Copilot, Cursor 에이전트가 하나의 플로어에서 실시간으로 일합니다.",
-          "descPlain": "Claude, Codex, Cursor, Gemini, Grok 등 11개의 AI 어시스턴트가 하나의 공유 오피스에서 나란히 일합니다."
+          "label": "13개 엔진, 하나의 오피스",
+          "desc": "Claude Code, Codex, Gemini CLI, Grok, Kimi, Antigravity, Qwen, OpenCode, Crush, pi, Copilot, Cursor, IBM Bob 에이전트가 하나의 플로어에서 실시간으로 일합니다.",
+          "descPlain": "Claude, Codex, Cursor, Gemini, Grok 등 13개의 AI 어시스턴트가 하나의 공유 오피스에서 나란히 일합니다."
         },
         "clone": {
           "label": "{{godName}}은(는) 나의 클론",
