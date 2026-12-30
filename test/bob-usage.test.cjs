@@ -97,6 +97,12 @@ test('a read that found the database held is made again, a limited number of tim
   w.noteHook('jim', 'Stop', 's');
   for (let i = 0; i < 20; i++) t.mock.timers.tick(1000);
   assert.deepEqual([reads, w.get('jim').bobcoins], [9, 2]);
+  reads = 0;
+  w.noteHook('jim', 'PostToolUse', 's'); t.mock.timers.tick(500);
+  for (let i = 0; i < 7; i++) t.mock.timers.tick(1000);
+  w.noteHook('jim', 'Stop', 's');
+  for (let i = 0; i < 20; i++) t.mock.timers.tick(1000);
+  assert.equal(reads, 17, 'the last hook of a turn gets every try');
 });
 
 test('after a compact, the size before it is not told: Bob saves the new one after the hooks', (t) => {

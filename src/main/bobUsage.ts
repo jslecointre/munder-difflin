@@ -65,6 +65,7 @@ export class BobUsageWatcher {
     const waiting = this.looks.get(agentId);
     if (waiting) {
       waiting.sessionId = sessionId;
+      waiting.heldLooks = HELD_LOOKS;
       if (event === 'PostCompact') waiting.compactLooks = COMPACT_LOOKS;
       return;
     }
