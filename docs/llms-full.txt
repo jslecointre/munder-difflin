@@ -57,7 +57,7 @@ The full design is in the repository: [HIVE.md](https://github.com/HarnessMD/mun
 
 ## Engines it runs
 
-Twelve engines work side by side in one office, plus any command of your own. Each agent picks its
+Thirteen engines work side by side in one office, plus any command of your own. Each agent picks its
 own engine, so one office can mix them.
 
 - Claude Code
@@ -72,6 +72,7 @@ own engine, so one office can mix them.
 - Pi
 - GitHub Copilot
 - Cursor
+- IBM Bob
 - Any custom command
 
 Your agents run on the plans you already pay for, such as Claude, ChatGPT or Gemini, through each

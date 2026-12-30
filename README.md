@@ -39,7 +39,7 @@ the app yourself (it takes a few minutes, see [Build from source](#build-from-so
 
 ## Engines
 
-Twelve engines work side by side in one office, plus any command of your own. Each agent picks its
+Thirteen engines work side by side in one office, plus any command of your own. Each agent picks its
 own, so one office can mix them.
 
 <p>
@@ -55,12 +55,13 @@ own, so one office can mix them.
   <a href="https://pi.dev/docs/latest"><kbd>Pi</kbd></a>
   <a href="https://docs.github.com/copilot/concepts/agents/about-copilot-cli"><kbd>GitHub Copilot</kbd></a>
   <a href="https://cursor.com/docs/cli/install"><kbd>Cursor</kbd></a>
+  <a href="https://bob.ibm.com/docs/shell"><kbd>IBM Bob</kbd></a>
   <kbd>+ any custom command</kbd>
 </p>
 
 API keys and local models (Ollama, LM Studio, vLLM) go in **Settings → Agents & Models**. A missing CLI
 shows as a card in the agent's terminal: **Install** runs the installer, you sign in inside the app,
-and the agent starts.
+and the agent starts. IBM Bob has [a few limits](./docs/ibm-bob.md), such as no spending cap.
 
 ## How the office works
 

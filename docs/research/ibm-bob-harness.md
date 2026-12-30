@@ -3,6 +3,17 @@
 Date: 2026-12-28. Checked against Bob Shell 2.2.0 (`@ibm/bob`, commit `ec137e856`) on macOS, and this repo at
 `2aaf5783a`.
 
+## Status
+
+**Shipped:** phases 1 to 5: the engine, the plugin with its hooks and hive tools, the screens, usage in Bobcoins,
+Michael on Bob, and the docs. The guide for users is [`docs/ibm-bob.md`](../ibm-bob.md), which also says what was tested on
+each system.
+
+**Not shipped:** Bob under the spend breaker or a token cap, `--max-cost` as a cap per agent, Bob's usage in
+`fleet.json`, a choice of model, and a field for `BOB_API_KEY`.
+
+The rest of this document is the assessment and plan as they were followed.
+
 ## Verdict
 
 **Feasible. Go.** A live spike ran the full loop unattended: launch with a brief, hook events, injected context, tool
@@ -102,7 +113,18 @@ Michael's.
 | Cards the app gave keys to in between | Pass. His later edits kept the keys and times |
 | A new folder under `projects/` | Pass, with Bob's own shell and no prompt (sandbox off) |
 
-**Not tested:** the licence screen, Windows and Linux.
+### Seventh run: Windows and Linux, signed out
+
+Bob 2.2.0 on clean Windows Server 2022, Ubuntu and Debian machines, in folders with spaces. No Bobcoins.
+
+| Test | Result |
+|---|---|
+| Hire from **Add agent** (Windows, Ubuntu) | Pass. Bob starts, asks to sign in, and has the plugin and the trusted folder |
+| Bob loads the plugin and starts the hive server | Pass. It asks the server for its tools before sign-in |
+| Sign-in with no browser to open (Debian) | Pass. Bob prints the link, and the app reads it whole |
+| Disconnect | Pass. The plugin is gone from Bob's list |
+
+**Not tested:** the licence screen, and anything after sign-in on Windows and Linux.
 
 Beyond the spike, this assessment read `--help`, IBM's docs, and the installed `dist/bob.js`. Bob's internals can change
 between releases.
@@ -207,7 +229,7 @@ for a failed tool call.
 - A running Bob watches `~/.bob/plugins/` and reloads its hooks and servers when a plugin folder appears or goes (going
   was run live, appearing only read in the 2.2.0 code). So removing our plugin reaches running agents at once: the app
   then types their mail and shows their usage as not available.
-- Bob opens the browser itself to sign in, and prints the link only when that fails (read in the 2.2.0 code).
+- Bob opens the browser itself to sign in, and prints the link only when that fails.
 - Sessions started by the app appear in the user's Bob history.
 - A computer can have two Bobs, for example from Homebrew and from npm. The app starts the first one on the login shell's
   `PATH`, which can be the older one, so show the version it found.
@@ -329,9 +351,9 @@ Later: Bob's `--max-cost` as a per-agent cap.
 - An automatic message can never answer a Bob permission prompt.
 - Bob sessions outside the app behave as before, and our entries can be removed from Settings.
 
-## Decisions needed
+## Decisions
 
-1. Is it acceptable to ship before Bob's cost is covered by the spend breaker?
+1. Bob ships before the spend breaker covers its cost, and the docs say so.
 
 ## Sources
 

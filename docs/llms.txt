@@ -13,8 +13,8 @@
 
 Checked on 21 December 2026 against the README, the pricing page and the home page.
 
-Engines it runs: twelve, side by side in one office. Claude Code, Codex, Gemini CLI, Antigravity,
-Grok, Kimi Code, Qwen, OpenCode, Crush, Pi, GitHub Copilot and Cursor, plus any custom command.
+Engines it runs: thirteen, side by side in one office. Claude Code, Codex, Gemini CLI, Antigravity,
+Grok, Kimi Code, Qwen, OpenCode, Crush, Pi, GitHub Copilot, Cursor and IBM Bob, plus any custom command.
 API keys and local models (Ollama, LM Studio, vLLM) work too. Munder Difflin does not sell model
 access: agents run on the plans you already pay for.
 
