@@ -258,6 +258,8 @@ test('Settings: connect, disconnect while an agent runs, and a start that keeps 
   hive.recordSession('jim', '0123456789abcdef0123456789abcdef');
   assert.deepEqual([hive.agentsWithoutHooks(), hive.canUseHiveFiles('jim')], [[], true]);
   assert.deepEqual(hive.bobAgentsCutOff(['jim']), []);
+  fs.rmSync(path.join(plugin, 'mcp.json'));
+  assert.deepEqual([bobPluginState(), hive.bobAgentsCutOff(['jim'])], ['missing', []], 'the hooks still report');
   assert.equal(disconnectBob(() => true), null);
   assert.deepEqual(hive.bobAgentsCutOff(['jim']), ['jim'], 'also when another office did it');
   hive.bobDisconnected(['jim'], true);

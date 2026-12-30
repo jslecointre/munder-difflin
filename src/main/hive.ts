@@ -22,7 +22,7 @@ import { officePaths } from '../core/paths';
 import { agentIdentity, HIVE_IDENTITY_FILE, writeCursorIdentity } from '../core/agentIdentity';
 import { hookSockTooLong, shortHookSockPath } from '../core/hookSockPlace';
 import { PendingNotices, type DegradedNotice } from './degradedPending';
-import { bobGlobalHooksOff, bobHiveToolsOff, bobHookCommand, bobPluginState, bobTrustsFolder, installBobPlugin, writeIfChanged } from './bobPlugin';
+import { bobGlobalHooksOff, bobHiveToolsOff, bobHookCommand, bobHooksGone, bobPluginState, bobTrustsFolder, installBobPlugin, writeIfChanged } from './bobPlugin';
 import { HiveGrants } from './hiveGrants';
 import {
   existsSync, mkdirSync, readFileSync, writeFileSync, renameSync,
@@ -4269,7 +4269,7 @@ export class HiveManager {
   /** Of these running agents, the ones that still count on a plugin that is gone. */
   bobAgentsCutOff(agentIds: readonly string[]): string[] {
     const counting = agentIds.filter((id) => !this.hooksOff.has(id));
-    return counting.length && bobPluginState() === 'missing' ? counting : [];
+    return counting.length && bobHooksGone() ? counting : [];
   }
 
   /** The plugin was removed while these agents run. Bob watches its plugin folder and
