@@ -257,11 +257,20 @@ test('Settings: connect, disconnect while an agent runs, and a start that keeps 
   await spawnBob();
   hive.recordSession('jim', '0123456789abcdef0123456789abcdef');
   assert.deepEqual([hive.agentsWithoutHooks(), hive.canUseHiveFiles('jim')], [[], true]);
+  assert.deepEqual(hive.bobAgentsCutOff(['jim']), []);
+  fs.rmSync(path.join(plugin, 'mcp.json'));
+  assert.deepEqual([bobPluginState(), hive.bobAgentsCutOff(['jim'])], ['missing', []], 'the hooks still report');
   assert.equal(disconnectBob(() => true), null);
-  hive.bobDisconnected(['jim']);
+  assert.deepEqual(hive.bobAgentsCutOff(['jim']), ['jim'], 'also when another office did it');
+  hive.bobDisconnected(['jim'], true);
+  assert.deepEqual(hive.bobAgentsCutOff(['jim']), [], 'told once');
   assert.deepEqual([bobPluginState(), hive.agentsWithoutHooks(), hive.canUseHiveFiles('jim')], ['missing', ['jim'], false]);
   const [notice] = hive.takeDegraded();
   assert.deepEqual([notice.agentId, notice.reason], ['jim', 'bob-hooks']);
+  assert.match(notice.message, /disconnected in Settings/);
+  hive.recordSession('jim', '0123456789abcdef0123456789abcdef');
+  hive.bobDisconnected(hive.bobAgentsCutOff(['jim']), false);
+  assert.match(hive.takeDegraded()[0].message, /by another office or by hand/);
 
   const start = await hive.ensureAgent({ id: 'jim', name: 'Jim', provider: 'bob', cwd }, { launchArgs: ['--trust'], bobDisconnected: true });
   assert.match(start.degraded, /disconnected in Settings/);
@@ -284,6 +293,9 @@ test('Settings: a disconnect that could not be done, or not be kept, says so and
   for (const dir of locked) fs.chmodSync(dir, 0o500);
   try { assert.match(disconnectBob((off) => { saved.push(off); return true; }), /EACCES|EPERM/); } finally { for (const dir of locked) fs.chmodSync(dir, 0o700); }
   assert.deepEqual([bobPluginState(), saved], ['connected', [true, false]]);
+  fs.rmSync(path.join(plugin, 'mcp.json'));
+  for (const dir of locked) fs.chmodSync(dir, 0o500);
+  try { assert.match(disconnectBob(() => true), /EACCES|EPERM/, 'its hooks still report'); } finally { for (const dir of locked) fs.chmodSync(dir, 0o700); }
 });
 
 test('Settings: what the person switched off in Bob is named', (t) => {

@@ -97,11 +97,15 @@ export function bobGlobalHooksOff(): boolean {
   return settings()?.disableGlobalHooks === true;
 }
 
+/** Nothing of ours runs in Bob any more. Not when only the hive server is gone: the hooks still report then. */
+export function bobHooksGone(): boolean {
+  return !readJson(join(pluginDir(), 'plugin.json')) || !existsSync(join(pluginDir(), 'hooks', 'hooks.json'));
+}
+
 /** Is the plugin in place, and does Bob let it work? */
 export function bobPluginState(): BobPluginState {
-  const manifest = readJson(join(pluginDir(), 'plugin.json'));
-  if (!manifest || !hiveServer() || !existsSync(join(pluginDir(), 'hooks', 'hooks.json'))) return 'missing';
-  if (manifest.disabled === true) return 'plugin-off';
+  if (bobHooksGone() || !hiveServer()) return 'missing';
+  if (readJson(join(pluginDir(), 'plugin.json'))?.disabled === true) return 'plugin-off';
   if (bobGlobalHooksOff()) return 'hooks-off';
   return bobHiveToolsOff() ? 'tools-off' : 'connected';
 }
@@ -113,8 +117,8 @@ export function disconnectBob(save: (disconnected: boolean) => boolean): string 
     if (!save(true)) return 'the settings could not be saved';
     removeBobPlugin();
   } catch (e) {
-    // Gone in part is gone for Bob, and has to be treated so.
-    if (bobPluginState() === 'missing') return null;
+    // Without its hooks it is gone for Bob, and has to be treated so.
+    if (bobHooksGone()) return null;
     try { save(false); } catch { /* the plugin in place counts, not the saved choice */ }
     return (e as Error).message;
   }

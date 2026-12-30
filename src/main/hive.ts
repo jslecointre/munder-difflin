@@ -22,7 +22,7 @@ import { officePaths } from '../core/paths';
 import { agentIdentity, HIVE_IDENTITY_FILE, writeCursorIdentity } from '../core/agentIdentity';
 import { hookSockTooLong, shortHookSockPath } from '../core/hookSockPlace';
 import { PendingNotices, type DegradedNotice } from './degradedPending';
-import { bobGlobalHooksOff, bobHiveToolsOff, bobHookCommand, bobPluginState, bobTrustsFolder, installBobPlugin, writeIfChanged } from './bobPlugin';
+import { bobGlobalHooksOff, bobHiveToolsOff, bobHookCommand, bobHooksGone, bobPluginState, bobTrustsFolder, installBobPlugin, writeIfChanged } from './bobPlugin';
 import { HiveGrants } from './hiveGrants';
 import {
   existsSync, mkdirSync, readFileSync, writeFileSync, renameSync,
@@ -4266,14 +4266,23 @@ export class HiveManager {
     return installBobPlugin(bobHookCommand(launcher, shim), { command: launcher, args: [server, this.hiveGrants().dir] });
   }
 
+  /** Of these running agents, the ones that still count on a plugin that is gone. */
+  bobAgentsCutOff(agentIds: readonly string[]): string[] {
+    const counting = agentIds.filter((id) => !this.hooksOff.has(id));
+    return counting.length && bobHooksGone() ? counting : [];
+  }
+
   /** The plugin was removed while these agents run. Bob watches its plugin folder and
    *  drops our hooks and tools at once, so from here they get their mail typed. */
-  bobDisconnected(agentIds: readonly string[]): void {
+  bobDisconnected(agentIds: readonly string[], inSettings: boolean): void {
+    const why = inSettings
+      ? 'Bob was disconnected in Settings.'
+      : 'the plugin was removed from Bob, by another office or by hand. Restart the agent to put it back.';
     for (const agentId of agentIds) {
       const name = this.registry().agents[agentId]?.name ?? agentId;
       this.hooksOff.add(agentId);
       this.appendLog({ kind: 'bob-hooks-off', agentId, name });
-      this.degraded({ agentId, name, reason: 'bob-hooks', message: `${name} has no live status, steering, pause or hive tools: Bob was disconnected in Settings.` });
+      this.degraded({ agentId, name, reason: 'bob-hooks', message: `${name} has no live status, steering, pause or hive tools: ${why}` });
     }
   }
 

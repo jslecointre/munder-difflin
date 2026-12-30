@@ -4976,6 +4976,17 @@ const runningBobs = (): string[] => {
 };
 /** A hook that started before the plugin was removed still reports, and would say the hooks work. */
 const BOB_HOOKS_SETTLE_MS = 1500;
+/** The plugin serves every office, so another one, or the person in Bob, can remove it too: the health beat asks. */
+async function noteBobCutOff(): Promise<void> {
+  if (!hive.enabled() || !hive.bobAgentsCutOff(runningBobs()).length) return;
+  await new Promise((done) => setTimeout(done, BOB_HOOKS_SETTLE_MS));
+  const cutOff = hive.bobAgentsCutOff(runningBobs());
+  hive.bobDisconnected(cutOff, readConfig().bobDisconnected === true);
+  for (const id of cutOff) {
+    workerWake.forgetMenu(id);
+    bobUsage.forget(id); // read on its hooks: with none, the last figure would stand for good
+  }
+}
 ipcMain.handle('bob:status', async (): Promise<BobStatus> => {
   const path = (await resolveCliCommands(['bob'])).get('bob') ?? null;
   return {
@@ -4994,21 +5005,13 @@ ipcMain.handle('bob:connect', (): { ok: boolean; error?: string } => {
   } catch (e) { return { ok: false, error: (e as Error).message }; }
 });
 ipcMain.handle('bob:disconnect', async (): Promise<{ ok: boolean; error?: string }> => {
-  const running = runningBobs();
   // A damaged config.json is not written, and says nothing: read the choice back.
   const error = disconnectBob((off) => {
     writeConfig({ bobDisconnected: off });
     return (readConfig().bobDisconnected === true) === off;
   });
   if (error) return { ok: false, error };
-  if (running.length) {
-    await new Promise((done) => setTimeout(done, BOB_HOOKS_SETTLE_MS));
-    hive.bobDisconnected(running);
-    for (const id of running) {
-      workerWake.forgetMenu(id);
-      bobUsage.forget(id); // read on its hooks: with none, the last figure would stand for good
-    }
-  }
+  await noteBobCutOff();
   return { ok: true };
 });
 /** Batch 4: "Set up manually", from the failed install card or the sign in
@@ -8343,7 +8346,10 @@ function armAlwaysOnBeats(): void {
   // yet". Verify it (bound, and the path still ours) and re-bind when it is
   // not. Socket only: the http hook listener is never touched by this.
   if (hookHealthTimer) clearInterval(hookHealthTimer);
-  hookHealthTimer = setInterval(() => { hookServer.ensureListening().catch((e) => console.error('[hooks beat]', e)); }, HOOK_HEALTH_MS);
+  hookHealthTimer = setInterval(() => {
+    hookServer.ensureListening().catch((e) => console.error('[hooks beat]', e));
+    noteBobCutOff().catch((e) => console.error('[bob beat]', e));
+  }, HOOK_HEALTH_MS);
   // A Codex conversation file too large (0.5.6): stat only, a minute per agent at most.
   if (codexSizeTimer) clearInterval(codexSizeTimer);
   codexSizeTimer = setInterval(() => { try { runCodexSizeBeat(); } catch (e) { console.error('[codex-size beat]', e); } try { runClearRequests(); } catch (e) { console.error('[clear-requests beat]', e); } try { runCompactRequests(); } catch (e) { console.error('[compact-requests beat]', e); } try { runArchiveRequests(); } catch (e) { console.error('[archive-requests beat]', e); } }, CODEX_SIZE_BEAT_MS);
