@@ -19,6 +19,8 @@ steering, pause and hive mail, and does nothing in Bob sessions you start outsid
   them to no total, and neither the spend breaker nor a token cap stops a Bob agent. The breaker still stops loops.
 - **Michael doesn't see that cost.** The floor summary he reads shows 0 tokens and $0 for a Bob agent.
 - **Bob chooses the model.** Its command line has no option for it.
+- **A note waits for the next message.** One sent while Bob works (**steer**) reaches it with the next message, not in
+  the middle of its turn.
 - **Some commands always ask,** even in auto mode: `git push`, `rm -rf`, `git reset --hard` and others on Bob's own
   list. The agent then shows that it needs your approval, and waits for you.
 - **Auto mode trusts the folder for good.** Hiring Bob in a folder marks it as trusted in Bob, even if you refused it

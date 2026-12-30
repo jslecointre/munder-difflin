@@ -20,7 +20,8 @@ const { ControlRegistry } = loadTs('src/main/control.ts');
 const { bobHookCommand, bobPluginState, bobTrustsFolder, bobVersion, disconnectBob, removeBobPlugin } = loadTs('src/main/bobPlugin.ts');
 
 const EVENTS = require('./fixtures/bob-hooks/events.json');
-const event = (name, tool) => EVENTS.find((e) => e.hook_event_name === name && (!tool || e.tool_name === tool));
+const event = (name, tool, source) => EVENTS.find((e) => e.hook_event_name === name && (!tool || e.tool_name === tool)
+  && (!source || e.source === source));
 const POSIX = process.platform !== 'win32';
 
 /** A hive and a home folder of its own, both with a space in the path. */
@@ -63,7 +64,7 @@ async function office(t, { goal } = {}) {
   const control = new ControlRegistry();
   const seen = [];
   const sessions = [];
-  const hive = { appendLog() {}, recordSession: (id, s) => sessions.push([id, s]), isGod: () => false };
+  const hive = { appendLog() {}, recordSession: (id, s) => sessions.push([id, s]), isGod: () => false, registry: () => ({ agents: { jim: { provider: 'bob' } } }) };
   const server = new HookServer(hive, () => null, () => ({ notifications: false }), control, undefined, () => goal ?? null,
     (id, name, _message, tool, source, _type, toolUseId) => seen.push({ id, event: name, tool, source, toolUseId }));
   const sock = POSIX ? path.join(os.tmpdir(), `md-bob-${process.pid}-${Date.now()}.sock`) : `\\\\.\\pipe\\md-bob-${process.pid}-${Date.now()}`;
@@ -105,7 +106,21 @@ test('goal, style and a steer come back as context; a pause and a halt refuse th
   assert.equal(start.hookSpecificOutput.hookEventName, 'SessionStart');
   assert.match(start.hookSpecificOutput.additionalContext, /<response_style>[\s\S]*Sell paper/);
   control.steer('jim', 'Use the blue paper');
-  assert.match((await run(event('PostToolUse', 'read_file'))).hookSpecificOutput.additionalContext, /Use the blue paper/);
+  assert.equal(await run(event('PostToolUse', 'read_file')), null, "Bob ignores what comes inside a tool's result");
+  const note = async (e) => (await run(e)).hookSpecificOutput.additionalContext;
+  assert.match(await note(event('UserPromptSubmit')), /Use the blue paper$/);
+  control.steer('jim', 'No, the red');
+  control.steer('jim', 'And count it');
+  const task = 'Count the paper';
+  const subagent = { ...event('UserPromptSubmit'), prompt: task };
+  await run({ ...event('PreToolUse', 'read_file'), tool_name: 'spawn_subagent', tool_input: { description: task } });
+  await run(event('SessionStart', undefined, 'compact'));
+  assert.doesNotMatch(await note(subagent), /red/, "a sub agent's prompt");
+  assert.match(await note(event('UserPromptSubmit')), /No, the red\n\nAnd count it$/, 'every note, in order, also when the person interrupted: no Stop came');
+  control.steer('jim', 'Stop counting');
+  await run(event('Stop'));
+  assert.match(await note(subagent), /Stop counting$/, 'a person may use the same words later');
+  assert.equal(control.snapshot('jim').pendingSteers, 0);
   assert.equal(await run(event('Stop')), null, 'nothing to say');
 
   control.pause('jim', true);
