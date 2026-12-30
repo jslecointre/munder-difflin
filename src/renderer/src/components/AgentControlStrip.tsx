@@ -42,8 +42,11 @@ export function AgentControlStrip({ agentId }: { agentId: string }) {
 
   useEffect(() => {
     let alive = true;
-    window.cth.controlSnapshot(agentId).then((s) => { if (alive && s) setSnap(s); }).catch(() => { /* none */ });
-    return () => { alive = false; };
+    const read = () => { window.cth.controlSnapshot(agentId).then((s) => { if (alive && s) setSnap(s); }).catch(() => { /* none */ }); };
+    read();
+    // The voice assistant, a restart and the agent's own hooks change these too.
+    const iv = setInterval(read, 2000);
+    return () => { alive = false; clearInterval(iv); };
   }, [agentId]);
 
   const flash = (m: string) => {
