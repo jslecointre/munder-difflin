@@ -990,9 +990,9 @@
       "desc": "Il tuo clone coordina una squadra di agenti IA per il codice: persistenti, osservabili, tutti in locale. Ecco cosa trovi:",
       "features": {
         "engines": {
-          "label": "UNDICI MOTORI, UN SOLO UFFICIO",
-          "desc": "Claude Code, Codex, Grok, Kimi, Antigravity, Qwen, OpenCode, Crush, pi, Copilot e Cursor: agenti attivi su un unico piano.",
-          "descPlain": "Undici assistenti IA (Claude, Codex, Cursor, Gemini, Grok e altri) che lavorano fianco a fianco in un unico ufficio condiviso."
+          "label": "TREDICI MOTORI, UN SOLO UFFICIO",
+          "desc": "Claude Code, Codex, Gemini CLI, Grok, Kimi, Antigravity, Qwen, OpenCode, Crush, pi, Copilot, Cursor e IBM Bob: agenti attivi su un unico piano.",
+          "descPlain": "Tredici assistenti IA (Claude, Codex, Cursor, Gemini, Grok e altri) che lavorano fianco a fianco in un unico ufficio condiviso."
         },
         "clone": {
           "label": "{{godName}} È IL TUO CLONE",

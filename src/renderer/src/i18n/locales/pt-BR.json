@@ -990,9 +990,9 @@
       "desc": "Seu clone coordena uma colmeia de agentes de programação com IA: persistentes, observáveis e todos locais. Veja o que tem dentro:",
       "features": {
         "engines": {
-          "label": "ONZE MOTORES, UM ESCRITÓRIO",
-          "desc": "Claude Code, Codex, Grok, Kimi, Antigravity, Qwen, OpenCode, Crush, pi, Copilot e Cursor: agentes ao vivo em um só andar.",
-          "descPlain": "Onze assistentes de IA (Claude, Codex, Cursor, Gemini, Grok e outros) trabalhando lado a lado em um escritório compartilhado."
+          "label": "TREZE MOTORES, UM ESCRITÓRIO",
+          "desc": "Claude Code, Codex, Gemini CLI, Grok, Kimi, Antigravity, Qwen, OpenCode, Crush, pi, Copilot, Cursor e IBM Bob: agentes ao vivo em um só andar.",
+          "descPlain": "Treze assistentes de IA (Claude, Codex, Cursor, Gemini, Grok e outros) trabalhando lado a lado em um escritório compartilhado."
         },
         "clone": {
           "label": "{{godName}} É SEU CLONE",

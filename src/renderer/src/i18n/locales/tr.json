@@ -990,9 +990,9 @@
       "desc": "Klonunuz bir AI kodlama ajanları kovanını yönetir: kalıcı, izlenebilir, tamamen yerel. İçinde neler var:",
       "features": {
         "engines": {
-          "label": "ON BİR MOTOR, TEK OFİS",
-          "desc": "Claude Code, Codex, Grok, Kimi, Antigravity, Qwen, OpenCode, Crush, pi, Copilot ve Cursor: tek bir katta canlı ajanlar.",
-          "descPlain": "Claude, Codex, Cursor, Gemini, Grok ve daha fazlası: on bir AI asistanı ortak bir ofiste yan yana çalışır."
+          "label": "ON ÜÇ MOTOR, TEK OFİS",
+          "desc": "Claude Code, Codex, Gemini CLI, Grok, Kimi, Antigravity, Qwen, OpenCode, Crush, pi, Copilot, Cursor ve IBM Bob: tek bir katta canlı ajanlar.",
+          "descPlain": "Claude, Codex, Cursor, Gemini, Grok ve daha fazlası: on üç AI asistanı ortak bir ofiste yan yana çalışır."
         },
         "clone": {
           "label": "{{godName}} SİZİN KLONUNUZ",

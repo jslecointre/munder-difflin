@@ -990,9 +990,9 @@
       "desc": "クローンが AI コーディングエージェントの集団を取りまとめます。常駐し、様子を見られ、すべてローカルで動きます。中身はこちら：",
       "features": {
         "engines": {
-          "label": "11のエンジン、1つのオフィス",
-          "desc": "Claude Code、Codex、Grok、Kimi、Antigravity、Qwen、OpenCode、Crush、pi、Copilot、Cursor：稼働中のエージェントが1つのフロアに。",
-          "descPlain": "Claude、Codex、Cursor、Gemini、Grok など11の AI アシスタントが、1つのオフィスで肩を並べて働きます。"
+          "label": "13のエンジン、1つのオフィス",
+          "desc": "Claude Code、Codex、Gemini CLI、Grok、Kimi、Antigravity、Qwen、OpenCode、Crush、pi、Copilot、Cursor、IBM Bob：稼働中のエージェントが1つのフロアに。",
+          "descPlain": "Claude、Codex、Cursor、Gemini、Grok など13の AI アシスタントが、1つのオフィスで肩を並べて働きます。"
         },
         "clone": {
           "label": "{{godName}} はあなたのクローン",
