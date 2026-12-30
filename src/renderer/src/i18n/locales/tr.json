@@ -2433,7 +2433,16 @@
       "holdMissing": "Önce CLI aracını yükleyin",
       "holdInstalling": "Yükleme bitene kadar bekler",
       "holdSignin": "Siz ajanı başlatana kadar bekler",
-      "manual": "Elle kur"
+      "manual": "Elle kur",
+      "start": "Kurulum tamam, ajanı başlat",
+      "startAnyway": "Yine de başlat",
+      "signIn": "Giriş yap",
+      "firstRunWhat": "{{label}} kuruldu. Ajanı başlatın: giriş gerekiyorsa bu terminalde sorar.",
+      "signedInWhat": "{{label}} girişiniz yapıldı. Ajan başlayabilir.",
+      "runningWhat": "Yukarıda {{label}} girişi yapın, sonra ajanı buradan başlatın.",
+      "failedWhat": "{{label}} girişi tamamlanmadı.",
+      "signedOutWhat": "{{label}} durdu ve oturum kapalı görünüyor. Giriş yapın, sonra ajanı başlatın.",
+      "manualWhat": "{{label}} kurulumunu yukarıdaki terminalde yapın. Orada çalışınca ajanı başlatın."
     }
   },
   "projectIde": {

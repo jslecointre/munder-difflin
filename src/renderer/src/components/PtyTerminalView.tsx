@@ -3,9 +3,10 @@ import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import '@xterm/xterm/css/xterm.css';
 import { Icon } from './Icon';
-import { acquireTerminal, attachTerminal, detachTerminal, reflowTerminal, useCliLogin, useCliMissing, type TerminalEntry } from './terminalPool';
+import { acquireTerminal, attachTerminal, detachTerminal, reflowTerminal, useCliLogin, useCliMissing, useCliSetup, type TerminalEntry } from './terminalPool';
 import { createPtyResizeCoalescer, type PtyResizeCoalescer } from './ptyResizeCoalescer';
 import { CliMissingCard } from './CliMissingCard';
+import { CliSetupPanel } from './CliSetupPanel';
 import { CodexFolderCard, useCodexCard } from './CodexFolderCard';
 import { CliLoginModal } from './CliLoginModal';
 import { SleepOverlay } from './SleepOverlay';
@@ -118,6 +119,7 @@ export function PtyTerminalView({ ptyId, onStreamData, onUserPrompt, onToggleFul
   // I2: the engine CLI is not installed; the card sits over the grid until the
   // person presses its button and the installer (or the CLI) paints below.
   const cliMissing = useCliMissing(ptyId);
+  const cliSetup = useCliSetup(ptyId);
   // R3 (P8): a hive Codex start held until the person allows the folder's own Codex settings.
   const codexCard = useCodexCard(ptyId);
   const heldAgentName = useStore((s) => s.agents.find((a) => a.ptyId === ptyId)?.name ?? '');
@@ -486,7 +488,7 @@ export function PtyTerminalView({ ptyId, onStreamData, onUserPrompt, onToggleFul
           flex: 1, minHeight: 0,
           padding: embedded ? '0 8px 8px' : 0
         }} />
-        {starting && heldAgentName && !cliMissing && !login && (
+        {starting && heldAgentName && !cliMissing && !cliSetup && !login && (
           <div data-terminal-starting style={{
             position: 'absolute', top: embedded ? 6 : 2, insetInlineStart: embedded ? 12 : 4, pointerEvents: 'none',
             fontFamily: 'var(--cth-font-mono)', fontSize: 12.5, lineHeight: '18px', color: 'var(--cth-ink-500)'
@@ -497,6 +499,8 @@ export function PtyTerminalView({ ptyId, onStreamData, onUserPrompt, onToggleFul
         {!cliMissing && login && <CliLoginModal ptyId={ptyId} prompt={login} />}
         {!cliMissing && !login && <SleepOverlay ptyId={ptyId} />}
       </div>
+      {/* Outside the grid's box: the sign in modal covers that one, and names this button. */}
+      {!cliMissing && cliSetup && <CliSetupPanel ptyId={ptyId} state={cliSetup} />}
     </div>
   );
 }

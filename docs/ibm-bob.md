@@ -37,5 +37,5 @@ With Bob 2.2.0:
 | Bob starts the hive tools; disconnecting removes the plugin | Pass | Pass | Pass |
 | Sign in, mail both ways, steer, pause, approval prompt, compact, restart, Michael on Bob | Pass | **Not tested** | **Not tested** |
 
-Also not tested: the licence screen, installing Bob from the card with a real download, and Michael on Bob with Bob's
-own sandbox switched on.
+Installing Bob from the card, with a real download, passes on macOS. Also not tested: the licence screen, and Michael
+on Bob with Bob's own sandbox switched on.

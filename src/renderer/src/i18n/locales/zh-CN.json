@@ -2433,7 +2433,16 @@
       "holdMissing": "请先安装 CLI",
       "holdInstalling": "等待安装完成",
       "holdSignin": "等待你启动代理",
-      "manual": "手动设置"
+      "manual": "手动设置",
+      "start": "设置完成，启动代理",
+      "startAnyway": "仍然启动",
+      "signIn": "登录",
+      "firstRunWhat": "{{label}} 已安装。请启动代理：如需登录，它会在此终端中提示。",
+      "signedInWhat": "你已登录 {{label}}。代理可以启动了。",
+      "runningWhat": "请在上方登录 {{label}}，然后在这里启动代理。",
+      "failedWhat": "{{label}} 的登录未完成。",
+      "signedOutWhat": "{{label}} 已停止，看起来未登录。请先登录，再启动代理。",
+      "manualWhat": "请在上方终端中设置 {{label}}。在那里能正常运行后，再启动代理。"
     }
   },
   "projectIde": {

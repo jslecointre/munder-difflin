@@ -2433,7 +2433,16 @@
       "holdMissing": "Install the CLI first",
       "holdInstalling": "Waits until the install ends",
       "holdSignin": "Waits until you start the agent",
-      "manual": "Set up manually"
+      "manual": "Set up manually",
+      "start": "Setup complete, start agent",
+      "startAnyway": "Start anyway",
+      "signIn": "Sign in",
+      "firstRunWhat": "{{label}} is installed. Start the agent: if it needs a sign-in, it asks for it in this terminal.",
+      "signedInWhat": "You are signed in to {{label}}. The agent can start.",
+      "runningWhat": "Sign in to {{label}} above. Then start the agent here.",
+      "failedWhat": "The sign-in to {{label}} did not finish.",
+      "signedOutWhat": "{{label}} stopped, and it looks signed out. Sign in, then start the agent.",
+      "manualWhat": "Set up {{label}} in the terminal above. Start the agent once it works there."
     }
   },
   "projectIde": {
