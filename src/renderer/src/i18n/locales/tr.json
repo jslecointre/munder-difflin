@@ -78,6 +78,10 @@
     "stopAfterStep": "bu adımdan sonra durdur",
     "stopAfterStepTip": "Üzerinde çalıştığı adımı bitirir, sonra durur. Süreç ve oturumu korunur; Yeniden başlat ve Devam et ile kaldığı yerden sürdürülebilir. Süreci hemen sonlandırmak için X'i kullanın.",
     "stopAfterStepAria": "Bu ajanı geçerli adımdan sonra durdur",
+    "letContinue": "devam etsin",
+    "letContinueTip": "Durdurmayı geri alır. Ajan oturumunu korur ve kuyruğunda bekleyenler gönderilir.",
+    "letContinueAria": "Bu ajanın devam etmesine izin ver",
+    "flashContinue": "devam edebilir",
     "steerTip": "Ajana bir sonraki tur sınırında bir not iletir. Şu anki işini kesmez ve terminaline hiçbir şey yazılmaz.",
     "steerAria": "Bu ajana not gönder"
   },
@@ -1840,6 +1844,7 @@
     "heldDraft": "bekletiliyor: {{name}} ajanının terminalinde gönderilmemiş metin var",
     "heldPicker": "bekletiliyor: {{name}} ajanının terminalinde eğik çizgi komutu seçici açık",
     "heldExited": "bekletiliyor: {{name}} ajanının terminali kapandı",
+    "heldStopped": "bekletiliyor: {{name}} durduruldu. Yukarıdaki “devam etsin” düğmesine basın",
     "heldPrompt": "bekletiliyor: {{name}} terminalinde bir izin ya da yanıt istiyor. Orada yanıtlayın; içine hiçbir şey yazılmaz",
     "wakeUnconfirmed": "onaylanmadı: {{name}} adlı ajana posta yazıldı ama alındığına dair bir işaret yok. Kendiliğinden yeniden yazılmaz",
     "wakeUnconfirmedTitle": "Bu postayı {{name}} adlı ajana bir kez daha yaz. Önce terminalini kontrol edin: zaten girmiş olabilir.",

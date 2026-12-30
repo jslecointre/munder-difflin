@@ -78,6 +78,10 @@
     "stopAfterStep": "detener tras este paso",
     "stopAfterStepTip": "Deja que termine el paso en curso y luego se detenga. El proceso y su sesión siguen activos, así que Reiniciar y Continuar pueden retomarlo. Para terminar el proceso de inmediato, usa la X.",
     "stopAfterStepAria": "Detener este agente tras el paso actual",
+    "letContinue": "dejar que continúe",
+    "letContinueTip": "Retira la parada. El agente conserva su sesión y sale lo que esperaba en su cola.",
+    "letContinueAria": "Dejar que este agente continúe",
+    "flashContinue": "puede continuar",
     "steerTip": "Le entrega al agente una nota en su próximo cambio de turno. No interrumpe lo que está haciendo y no se escribe nada en su terminal.",
     "steerAria": "Enviar una nota a este agente"
   },
@@ -1840,6 +1844,7 @@
     "heldDraft": "en espera: la terminal de {{name}} tiene texto sin enviar en el prompt",
     "heldPicker": "en espera: hay un selector de comandos de barra abierto en la terminal de {{name}}",
     "heldExited": "en espera: la terminal de {{name}} se cerró",
+    "heldStopped": "en espera: {{name}} está detenido. Pulsa «dejar que continúe» arriba",
     "heldPrompt": "en espera: {{name}} pide un permiso o una respuesta en su terminal. Respóndelo allí; no se escribe nada en él",
     "wakeUnconfirmed": "sin confirmar: se escribió correo a {{name}} sin señal de que lo tomara. No se vuelve a escribir solo",
     "wakeUnconfirmedTitle": "Escribir ese correo a {{name}} una vez más. Revisa antes su terminal: puede que ya haya entrado.",

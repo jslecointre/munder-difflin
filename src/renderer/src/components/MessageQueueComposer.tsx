@@ -18,6 +18,7 @@ export function requestComposerFocus(id: string): void {
 import { isComposingKey } from '@shared/imeGuard';
 import { useRtl } from '@/i18n/useDirection';
 import { attachWants, type AttachWant } from '@shared/attachDialog';
+import { heldByControl } from '@/hooks/queueDelivery';
 import { SeasonCorner } from './season/SeasonCorner';
 import { Ignite } from './season/Kit';
 import { notePersonSent } from './season/seasonEvents';
@@ -170,7 +171,8 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
   // Floor-wide auto-delivery pause (Command Center switch) also holds the queue.
   // Without saying so — and without the per-row "send now" override — messages
   // look permanently stuck with no explanation and no escape hatch.
-  const deliveryPaused = useDeliveryPaused(agent.id, queue.length > 0);
+  // So does "stop after this step", until the person lets the agent continue.
+  const held = useHeldByControl(agent.id, queue.length > 0);
 
   const statusHint = queue.length === 0
     ? null
@@ -182,9 +184,11 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
     ? t('queueComposer.heldExited', { name: agent.name })
     : asking
     ? t('queueComposer.heldPrompt', { name: agent.name })
+    : held === 'stopped'
+    ? t('queueComposer.heldStopped', { name: agent.name })
     : !idle
     ? t('queueComposer.busyQueued', { name: agent.name, count: queue.length })
-    : deliveryPaused && !queue[0]?.manual
+    : held === 'paused' && !queue[0]?.manual
     ? t('queueComposer.heldFloor')
     : t('queueComposer.sendingOneByOne', { name: agent.name });
 
@@ -250,7 +254,7 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
         )}
         {statusHint && (
           <span
-            title={deliveryPaused && !queue[0]?.manual
+            title={held === 'paused' && !queue[0]?.manual
               ? t('queueComposer.pausedTitle')
               : statusHint}
             style={{
@@ -311,7 +315,7 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
               agentId={agent.id}
               agentName={agent.name}
               message={m}
-              paused={deliveryPaused}
+              paused={held === 'paused'}
               onSendNow={() => releaseQueuedMessage(agent.id, m.id)}
               onRemove={() => withdrawQueuedMessage(agent.id, m.id)}
             />
@@ -462,24 +466,24 @@ function useTerminalAsking(ptyId: string | undefined, active: boolean): boolean 
   return asking;
 }
 
-/** Poll the floor-wide auto-delivery pause (main-process control state) while
- * this agent has messages waiting. 2s is plenty — the pause flips on human
+/** Poll what the person's controls hold (main-process control state) while
+ * this agent has messages waiting. 2s is plenty — they flip on human
  * timescales, and the drain re-reads the live snapshot before every send. */
-function useDeliveryPaused(agentId: string, active: boolean): boolean {
-  const [paused, setPaused] = useState(false);
+function useHeldByControl(agentId: string, active: boolean): ReturnType<typeof heldByControl> {
+  const [held, setHeld] = useState<ReturnType<typeof heldByControl>>(null);
   useEffect(() => {
-    if (!active) { setPaused(false); return; }
+    if (!active) { setHeld(null); return; }
     let alive = true;
     const read = () => {
       window.cth.controlSnapshot(agentId)
-        .then((s) => { if (alive) setPaused(!!s?.autoDeliveryPaused); })
-        .catch(() => { /* main not ready — assume not paused */ });
+        .then((s) => { if (alive) setHeld(heldByControl(s)); })
+        .catch(() => { /* main not ready — assume not held */ });
     };
     read();
     const iv = setInterval(read, 2000);
     return () => { alive = false; clearInterval(iv); };
   }, [agentId, active]);
-  return paused;
+  return held;
 }
 
 /**

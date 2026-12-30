@@ -57,10 +57,10 @@ export function AgentControlStrip({ agentId }: { agentId: string }) {
     if (s) setSnap(s);
     flash(snap?.paused ? t('agentControl.flashResumed') : t('agentControl.flashPaused'));
   };
-  const halt = async () => {
-    const s = await window.cth.controlHalt(agentId);
+  const toggleHalt = async () => {
+    const s = snap?.halted ? await window.cth.controlUnhalt(agentId) : await window.cth.controlHalt(agentId);
     if (s) setSnap(s);
-    flash(t('agentControl.flashHalt'));
+    flash(snap?.halted ? t('agentControl.flashContinue') : t('agentControl.flashHalt'));
   };
   const sendSteer = async () => {
     const t_ = steer.trim();
@@ -92,13 +92,13 @@ export function AgentControlStrip({ agentId }: { agentId: string }) {
             {snap?.paused ? t('agentControl.allowTools') : t('agentControl.blockTools')}
           </span>
         </PixelButton>
-        <PixelButton variant="destructive" size="sm" onClick={halt}>
+        <PixelButton variant={snap?.halted ? 'primary' : 'destructive'} size="sm" onClick={toggleHalt}>
           <span
             className="cth-tip cth-tip-left cth-tip-wrap"
-            data-tip={t('agentControl.stopAfterStepTip')}
-            aria-label={t('agentControl.stopAfterStepAria')}
+            data-tip={snap?.halted ? t('agentControl.letContinueTip') : t('agentControl.stopAfterStepTip')}
+            aria-label={snap?.halted ? t('agentControl.letContinueAria') : t('agentControl.stopAfterStepAria')}
           >
-            {t('agentControl.stopAfterStep')}
+            {snap?.halted ? t('agentControl.letContinue') : t('agentControl.stopAfterStep')}
           </span>
         </PixelButton>
         {/* Sits with them at the founder's call. It is a different KIND of

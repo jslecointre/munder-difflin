@@ -78,6 +78,10 @@
     "stopAfterStep": "ferma dopo questo passaggio",
     "stopAfterStepTip": "Lascia che finisca il passaggio in corso, poi si ferma. Il processo e la sua sessione restano, quindi \"riavvia e continua\" può riprenderlo. Per terminare subito il processo, usa la X.",
     "stopAfterStepAria": "Ferma questo agente dopo il passaggio corrente",
+    "letContinue": "lascia continuare",
+    "letContinueTip": "Annulla lo stop. L'agente mantiene la sessione e parte ciò che attendeva nella sua coda.",
+    "letContinueAria": "Lascia continuare questo agente",
+    "flashContinue": "può continuare",
     "steerTip": "Passa una nota all'agente alla fine del suo turno. Non interrompe ciò che sta facendo e nel suo terminale non viene digitato nulla.",
     "steerAria": "Invia una nota a questo agente"
   },
@@ -1840,6 +1844,7 @@
     "heldDraft": "trattenuto: il terminale di {{name}} ha testo non inviato nel prompt",
     "heldPicker": "trattenuto: nel terminale di {{name}} è aperto un selettore di comandi slash",
     "heldExited": "trattenuto: il terminale di {{name}} è terminato",
+    "heldStopped": "trattenuto: {{name}} è fermo. Premi «lascia continuare» qui sopra",
     "heldPrompt": "trattenuto: {{name}} chiede un permesso o una risposta nel suo terminale. Rispondi lì; non viene digitato nulla",
     "wakeUnconfirmed": "non confermato: della posta è stata digitata per {{name}} senza segno che l'abbia presa. Non viene digitata di nuovo da sola",
     "wakeUnconfirmedTitle": "Digita quella posta per {{name}} ancora una volta. Controlla prima il suo terminale: potrebbe essere già entrata.",

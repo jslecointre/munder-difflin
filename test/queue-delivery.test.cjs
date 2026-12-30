@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const loadTs = require('./load-ts.cjs');
 
-const { deliverWithAcknowledgement, canDeliverToAgent, checkPrecondition } =
+const { deliverWithAcknowledgement, canDeliverToAgent, checkPrecondition, heldByControl } =
   loadTs('src/renderer/src/hooks/queueDelivery.ts');
 
 const QUIESCE_MS = 12_000; // mirrors QUIESCE_IDLE_MS in useHive
@@ -67,6 +67,14 @@ test('a mid-turn agent still holds the prompt', () => {
   assert.equal(canDeliverToAgent('working', QUIESCE_MS * 100, QUIESCE_MS), false,
     'the quiescence fallback flips a finished turn to idle — the drain does not second-guess it');
   assert.equal(canDeliverToAgent('thinking', QUIESCE_MS * 100, QUIESCE_MS), false);
+});
+
+test('a stopped agent holds every message, a paused floor all but the released ones', () => {
+  const control = (over) => ({ halted: false, autoDeliveryPaused: false, ...over });
+  assert.equal(heldByControl(null), null);
+  assert.equal(heldByControl(control()), null);
+  assert.deepEqual([heldByControl(control({ autoDeliveryPaused: true })), heldByControl(control({ autoDeliveryPaused: true }), true)], ['paused', null]);
+  assert.deepEqual([heldByControl(control({ halted: true })), heldByControl(control({ halted: true }), true)], ['stopped', 'stopped']);
 });
 
 // --- delivery-time preconditions -------------------------------------------

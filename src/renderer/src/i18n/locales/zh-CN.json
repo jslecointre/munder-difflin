@@ -78,6 +78,10 @@
     "stopAfterStep": "在本步骤后停止",
     "stopAfterStepTip": "让它完成当前步骤后再停止。进程与会话都会保留，因此“重启”和“继续”可以恢复它。若要直接结束进程，请使用 ✕。",
     "stopAfterStepAria": "在当前步骤后停止该智能体",
+    "letContinue": "让它继续",
+    "letContinueTip": "撤销停止。代理保留其会话，队列中等待的内容会发出。",
+    "letContinueAria": "让此代理继续",
+    "flashContinue": "可以继续了",
     "steerTip": "在该智能体的下一轮边界交给它一条笔记。不会打断它当前正在做的事，也不会输入到它的终端。",
     "steerAria": "给该智能体发送一条笔记"
   },
@@ -1840,6 +1844,7 @@
     "heldDraft": "暂挂——{{name}} 的终端提示行有未发送文本",
     "heldPicker": "暂挂——{{name}} 的终端里有一个斜杠命令选择器开着",
     "heldExited": "暂挂——{{name}} 的终端已退出",
+    "heldStopped": "暂挂——{{name}} 已停止。请按上方的“让它继续”",
     "heldPrompt": "暂挂：{{name}} 正在终端里请求权限或回答。请在那里回答，在此之前不会输入任何内容",
     "wakeUnconfirmed": "未确认：已向 {{name}} 输入邮件，但没有迹象表明它已接收。不会自动重新输入",
     "wakeUnconfirmedTitle": "再向 {{name}} 输入一次这些邮件。请先查看它的终端：可能已经送达。",
