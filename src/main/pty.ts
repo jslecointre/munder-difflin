@@ -1,7 +1,7 @@
 import * as pty from 'node-pty';
 import type { PtyOwner } from '../core/host';
 export type { PtyOwner };
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
 import { delimiter, join, win32 } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ensureKilled, hardKillTree } from './procKill';
@@ -105,6 +105,16 @@ interface PtySession {
   env: Record<string, string>;
 }
 
+/** Does this file start with `#!/usr/bin/env node`, or another line that names node? */
+function isNodeScript(path: string): boolean {
+  let fd: number | undefined;
+  try {
+    fd = openSync(path, 'r');
+    const head = Buffer.alloc(128);
+    return /^#!.*\bnode\b/.test(head.toString('utf8', 0, readSync(fd, head)));
+  } catch { return false; } finally { if (fd !== undefined) closeSync(fd); }
+}
+
 export interface SpawnOptions {
   id: string;
   cwd: string;
@@ -121,6 +131,8 @@ export interface SpawnOptions {
    *  MUST contain no embedded double-quotes (it is wrapped verbatim on Windows).
    *  `command` is still recorded for display but is not executed. */
   shellScript?: string;
+  /** The Node to run `command` with, when it is a Node script and the PATH's own is too old for it. */
+  node?: string;
 }
 
 /**
@@ -857,12 +869,15 @@ export class PtyManager {
         // instead of cmd.exe's 8191. Routing the same prompt through cmd.exe
         // truncated it at the first newline, which is why Windows agents never
         // learned they had an inbox/outbox and could not message each other.
-        file = shimSpawn.file;
+        file = shimSpawn.script !== null && opts.node ? opts.node : shimSpawn.file;
         // `script` is null for a direct-executable shim — there is nothing to
         // prepend, the args go straight to the binary.
         spawnArgs = shimSpawn.script === null
           ? [...(opts.args ?? [])]
           : [shimSpawn.script, ...(opts.args ?? [])];
+      } else if (opts.node && !isWin && isNodeScript(resolved)) {
+        file = opts.node;
+        spawnArgs = [resolved, ...(opts.args ?? [])];
       } else {
         file = needsCmd ? (process.env.ComSpec || 'cmd.exe') : resolved;
         // #55: when routing through cmd.exe we must NOT pass `resolved` as a bare,
