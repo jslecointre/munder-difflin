@@ -11,7 +11,8 @@ IBM Bob can be any agent on the floor, Michael included. It runs on your own IBM
 
 The first Bob agent also adds a small plugin to Bob, in `~/.bob/plugins/munder-difflin/`. It carries live status,
 steering, pause and hive mail, and does nothing in Bob sessions you start outside the app. **Settings → Agents & Models
-→ IBM Bob** shows its state and can disconnect it, which removes the folder.
+→ IBM Bob** shows its state and can disconnect it, which removes the folder. Every office you have open shares this
+plugin: disconnecting it in one also cuts off the Bob agents of the others, which then say so.
 
 ## Known limits
 

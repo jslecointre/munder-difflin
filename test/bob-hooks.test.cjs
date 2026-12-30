@@ -257,11 +257,18 @@ test('Settings: connect, disconnect while an agent runs, and a start that keeps 
   await spawnBob();
   hive.recordSession('jim', '0123456789abcdef0123456789abcdef');
   assert.deepEqual([hive.agentsWithoutHooks(), hive.canUseHiveFiles('jim')], [[], true]);
+  assert.deepEqual(hive.bobAgentsCutOff(['jim']), []);
   assert.equal(disconnectBob(() => true), null);
-  hive.bobDisconnected(['jim']);
+  assert.deepEqual(hive.bobAgentsCutOff(['jim']), ['jim'], 'also when another office did it');
+  hive.bobDisconnected(['jim'], true);
+  assert.deepEqual(hive.bobAgentsCutOff(['jim']), [], 'told once');
   assert.deepEqual([bobPluginState(), hive.agentsWithoutHooks(), hive.canUseHiveFiles('jim')], ['missing', ['jim'], false]);
   const [notice] = hive.takeDegraded();
   assert.deepEqual([notice.agentId, notice.reason], ['jim', 'bob-hooks']);
+  assert.match(notice.message, /disconnected in Settings/);
+  hive.recordSession('jim', '0123456789abcdef0123456789abcdef');
+  hive.bobDisconnected(hive.bobAgentsCutOff(['jim']), false);
+  assert.match(hive.takeDegraded()[0].message, /by another office or by hand/);
 
   const start = await hive.ensureAgent({ id: 'jim', name: 'Jim', provider: 'bob', cwd }, { launchArgs: ['--trust'], bobDisconnected: true });
   assert.match(start.degraded, /disconnected in Settings/);
