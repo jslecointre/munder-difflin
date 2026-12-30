@@ -42,17 +42,22 @@ async function bobCalls(plugin, env, name, args, socket = 'nobody listens') {
   const hook = JSON.parse(fs.readFileSync(path.join(plugin, 'hooks', 'hooks.json'), 'utf8')).hooks.PreToolUse[0].hooks[0].command;
   const reply = await new Promise((resolve) => {
     const child = exec(hook, { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', ...env, HIVE_SOCK: socket }, maxBuffer: 1e8 }, (_e, stdout) => resolve(stdout ? JSON.parse(stdout) : null));
+    child.stdin.on('error', () => {}); // outside the app the hook ends without reading
     child.stdin.end(JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: `mcp__uQ8_hive__${name}`, tool_input: args, session_id: 's' }));
   });
   const input = reply?.hookSpecificOutput?.updatedInput ?? args;
   const { command, args: serverArgs } = JSON.parse(fs.readFileSync(path.join(plugin, 'mcp.json'), 'utf8')).mcpServers.hive;
-  const server = spawn(command, serverArgs, { env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, ELECTRON_RUN_AS_NODE: '1' }, stdio: ['pipe', 'pipe', 'inherit'], shell: process.platform === 'win32' });
+  const options = { env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, ELECTRON_RUN_AS_NODE: '1' }, stdio: ['pipe', 'pipe', 'inherit'] };
+  // A .cmd starts only through a shell, which needs the quotes: these paths have spaces.
+  const server = process.platform === 'win32'
+    ? spawn([command, ...serverArgs].map((a) => `"${a}"`).join(' '), { ...options, shell: true })
+    : spawn(command, serverArgs, options);
   const line = await new Promise((resolve) => {
     let out = '';
     server.stdout.on('data', (d) => { out += d; if (out.endsWith('\n')) resolve(out); });
     server.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: input } })}\n`);
   });
-  server.kill();
+  await new Promise((resolve) => { server.on('exit', resolve); server.stdin.end(); });
   const { result } = JSON.parse(line);
   return { ok: !result.isError, text: result.content[0].text };
 }
