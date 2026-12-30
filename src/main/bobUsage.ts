@@ -43,9 +43,11 @@ const READ_DELAY_MS = 500;
 const READ_ON: ReadonlySet<string> = new Set(['SessionStart', 'PostToolUse', 'PostCompact', 'Stop']);
 /** Only a compact's new context size is saved after its hooks: look again until it is there. */
 const COMPACT_LOOKS = 8;
-const COMPACT_LOOK_MS = 1000;
+/** And a read that found the database held is made again: after the last hook of a turn, nothing else asks. */
+const HELD_LOOKS = 8;
+const LOOK_AGAIN_MS = 1000;
 
-interface Look { sessionId: string; compactLooks: number; timer: ReturnType<typeof setTimeout> }
+interface Look { sessionId: string; compactLooks: number; heldLooks: number; timer: ReturnType<typeof setTimeout> }
 
 export class BobUsageWatcher {
   private readonly usage = new Map<string, BobUsage | null>();
@@ -63,16 +65,17 @@ export class BobUsageWatcher {
     const waiting = this.looks.get(agentId);
     if (waiting) {
       waiting.sessionId = sessionId;
+      waiting.heldLooks = HELD_LOOKS;
       if (event === 'PostCompact') waiting.compactLooks = COMPACT_LOOKS;
       return;
     }
-    this.lookIn(READ_DELAY_MS, agentId, sessionId, event === 'PostCompact' ? COMPACT_LOOKS : 0);
+    this.lookIn(READ_DELAY_MS, agentId, sessionId, event === 'PostCompact' ? COMPACT_LOOKS : 0, HELD_LOOKS);
   }
 
-  private lookIn(ms: number, agentId: string, sessionId: string, compactLooks: number): void {
+  private lookIn(ms: number, agentId: string, sessionId: string, compactLooks: number, heldLooks: number): void {
     const timer = setTimeout(() => this.look(agentId), ms);
     timer.unref?.();
-    this.looks.set(agentId, { sessionId, compactLooks, timer });
+    this.looks.set(agentId, { sessionId, compactLooks, heldLooks, timer });
   }
 
   private look(agentId: string): void {
@@ -83,10 +86,14 @@ export class BobUsageWatcher {
     const before = this.usage.get(agentId);
     // Still the size before the compact: told now, it would ask for a second one.
     if (now.compactLooks > 0 && before && usage !== null && (usage?.contextTokens ?? Infinity) >= before.contextTokens) {
-      this.lookIn(COMPACT_LOOK_MS, agentId, now.sessionId, now.compactLooks - 1);
+      this.lookIn(LOOK_AGAIN_MS, agentId, now.sessionId, now.compactLooks - 1, now.heldLooks);
       return;
     }
-    if (usage === undefined || JSON.stringify(usage) === JSON.stringify(before)) return;
+    if (usage === undefined) {
+      if (now.heldLooks > 0) this.lookIn(LOOK_AGAIN_MS, agentId, now.sessionId, now.compactLooks, now.heldLooks - 1);
+      return;
+    }
+    if (JSON.stringify(usage) === JSON.stringify(before)) return;
     this.usage.set(agentId, usage);
     this.deps.changed(agentId, usage);
   }
