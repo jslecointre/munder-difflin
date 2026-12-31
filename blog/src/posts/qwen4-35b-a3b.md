@@ -67,7 +67,7 @@ Three routes list it today: Ollama, llama.cpp, and the serving engines the card 
 ollama run qwen4
 ```
 
-The same page gives `ollama launch claude --model qwen4` to use it from Claude Code; our [guide to Ollama and Claude Code](/blog/how-to-connect-ollama-to-claude-code/) explains that command.
+The same page gives `ollama launch claude --model qwen4` to use it from Claude Code; our [guide to Ollama and Claude Code](/blog/how-to-connect-ollama-to-claude-code/) explains that command. Ollama also has an [experimental agent of its own](/blog/ollama-agent/), with three approval modes.
 
 **llama.cpp.** [Release b12969](https://github.com/ggml-org/llama.cpp/releases/tag/b12969), published on 3 Dec 2026, lists the change "model: qwen4 (#33626)". The ggml-org repository gives:
 
@@ -75,7 +75,7 @@ The same page gives `ollama launch claude --model qwen4` to use it from Claude C
 llama serve -hf ggml-org/Qwen4-35B-A3B-GGUF
 ```
 
-Adding `--spec-type draft-mtp --spec-draft-n-max 3` turns on the optional MTP speculative decoding head. For the 1.0 release itself, see [llama.cpp 1.0](/blog/llama-cpp-1-0/).
+Adding `--spec-type draft-mtp --spec-draft-n-max 3` turns on the optional MTP speculative decoding head. For the 1.0 release itself, see [llama.cpp 1.0](/blog/llama-cpp-1-0/). If the model is bigger than your graphics card, see [what Strata does](/blog/what-is-strata/).
 
 **vLLM, SGLang or Transformers.** The card says the weights work with "Hugging Face Transformers, vLLM, SGLang, TokenSpeed, etc." and links a recipe for each serving engine rather than a command. Its client example then points the OpenAI library at your server:
 

@@ -4,9 +4,377 @@
   <subtitle>Guides, comparisons and pricing for AI agents and coding tools such as Claude Code, Codex and Cursor, each checked and dated. From the makers of Munder Difflin.</subtitle>
   <link href="https://munderdiffl.in/blog/feed.xml" rel="self" />
   <link href="https://munderdiffl.in/blog/" />
-  <updated>2026-12-29T00:00:00.000Z</updated>
+  <updated>2026-12-31T00:00:00.000Z</updated>
   <id>https://munderdiffl.in/blog/</id>
   <author><name>Chaitanya Giri</name><uri>https://munderdiffl.in</uri></author>
+  <entry>
+    <title>ChatGPT for Teachers: The Free Plan, Who Gets It and Safe First Uses</title>
+    <link href="https://munderdiffl.in/blog/chatgpt-for-teachers/" />
+    <id>https://munderdiffl.in/blog/chatgpt-for-teachers/</id>
+    <published>2026-12-31T00:00:00.000Z</published>
+    <updated>2026-12-31T00:00:00.000Z</updated><category term="Guides" />
+    <summary>ChatGPT for Teachers is free through June 2028 for verified US K-12 educators. Who qualifies, how to sign up, what stays out, four first jobs and a prompt.</summary>
+  </entry>
+  <entry>
+    <title>Claude Usage Limits: Which One You Hit, When It Resets, and What to Do</title>
+    <link href="https://munderdiffl.in/blog/claude-usage-limits/" />
+    <id>https://munderdiffl.in/blog/claude-usage-limits/</id>
+    <published>2026-12-31T00:00:00.000Z</published>
+    <updated>2026-12-31T00:00:00.000Z</updated><category term="Guides" />
+    <summary>Claude usage limits in plain words: what each limit message means, when the five hour and weekly limits reset, and what to do now, with or without paying.</summary>
+  </entry>
+  <entry>
+    <title>Cline Is Joining Replit: What to Do Before 15 January</title>
+    <link href="https://munderdiffl.in/blog/cline-replit/" />
+    <id>https://munderdiffl.in/blog/cline-replit/</id>
+    <published>2026-12-31T00:00:00.000Z</published>
+    <updated>2026-12-31T00:00:00.000Z</updated><category term="Guides" />
+    <summary>Cline credits and ClinePass end on 15 January 2027. The open source agent stays, in maintenance mode. What stops, what keeps working, and a list to copy.</summary>
+  </entry>
+  <entry>
+    <title>Forward Deployed Engineer: What It Is, and How to Do the Job Yourself</title>
+    <link href="https://munderdiffl.in/blog/forward-deployed-engineer/" />
+    <id>https://munderdiffl.in/blog/forward-deployed-engineer/</id>
+    <published>2026-12-31T00:00:00.000Z</published>
+    <updated>2026-12-31T00:00:00.000Z</updated><category term="Guides" />
+    <summary>What a forward deployed engineer does, and a two week plan to do the same for one process in your own company, with an interview sheet to copy.</summary>
+  </entry>
+  <entry>
+    <title>How to Change ChatGPT Voice and Check for Old Read Aloud Voices</title>
+    <link href="https://munderdiffl.in/blog/how-to-change-chatgpt-voice/" />
+    <id>https://munderdiffl.in/blog/how-to-change-chatgpt-voice/</id>
+    <published>2026-12-31T00:00:00.000Z</published>
+    <updated>2026-12-31T00:00:00.000Z</updated><category term="Guides" />
+    <summary>Pick a voice for ChatGPT chats. If you see Model under Read Aloud on the web, you can use the old Read Aloud voices until 5 January 2027.</summary>
+  </entry>
+  <entry>
+    <title>Karpathy LLM Wiki: How to Set It Up, With the Prompt</title>
+    <link href="https://munderdiffl.in/blog/karpathy-llm-wiki/" />
+    <id>https://munderdiffl.in/blog/karpathy-llm-wiki/</id>
+    <published>2026-12-31T00:00:00.000Z</published>
+    <updated>2026-12-31T00:00:00.000Z</updated><category term="Guides" />
+    <summary>The Karpathy LLM wiki is a folder of linked notes an AI agent keeps for you. A setup prompt to copy, which tools can run it, and a check.</summary>
+  </entry>
+  <entry>
+    <title>Ollama Agent: Ask, Auto or Full, and What Each Mode Runs Without You</title>
+    <link href="https://munderdiffl.in/blog/ollama-agent/" />
+    <id>https://munderdiffl.in/blog/ollama-agent/</id>
+    <published>2026-12-31T00:00:00.000Z</published>
+    <updated>2026-12-31T00:00:00.000Z</updated><category term="Guides" />
+    <summary>The Ollama agent behind ollama run -x is experimental and starts in Auto mode. What Ask, Auto and Full run without you, and what goes to the cloud.</summary>
+  </entry>
+  <entry>
+    <title>What Is AI Distillation? The Claude and Grok Report, Explained</title>
+    <link href="https://munderdiffl.in/blog/what-is-ai-distillation/" />
+    <id>https://munderdiffl.in/blog/what-is-ai-distillation/</id>
+    <published>2026-12-31T00:00:00.000Z</published>
+    <updated>2026-12-31T00:00:00.000Z</updated><category term="Concepts" />
+    <summary>AI distillation trains one model on another&#39;s answers. How it works, what was reported about Grok and Claude, and whose answers your company may train on.</summary>
+  </entry>
+  <entry>
+    <title>What Is an Agentic OS? Five Questions Before You Pay for One</title>
+    <link href="https://munderdiffl.in/blog/what-is-an-agentic-os/" />
+    <id>https://munderdiffl.in/blog/what-is-an-agentic-os/</id>
+    <published>2026-12-31T00:00:00.000Z</published>
+    <updated>2026-12-31T00:00:00.000Z</updated><category term="Concepts" />
+    <summary>An agentic OS is a layer that runs several AI agents, not a new Windows. Five questions to test one, real examples, and how to build a small one yourself.</summary>
+  </entry>
+  <entry>
+    <title>What Is Hindsight? AI Memory for Agents, Privacy, and Hindsight vs Mem0</title>
+    <link href="https://munderdiffl.in/blog/what-is-hindsight/" />
+    <id>https://munderdiffl.in/blog/what-is-hindsight/</id>
+    <published>2026-12-31T00:00:00.000Z</published>
+    <updated>2026-12-31T00:00:00.000Z</updated><category term="Concepts" />
+    <summary>Hindsight gives Claude Code and Codex a memory between sessions. What it saves, where the text goes, what it costs, vs Mem0, and when a file is enough.</summary>
+  </entry>
+  <entry>
+    <title>AI Agents for Founders: 7 Articles on Running a Company</title>
+    <link href="https://munderdiffl.in/blog/ai-agent-articles-for-founders/" />
+    <id>https://munderdiffl.in/blog/ai-agent-articles-for-founders/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>Seven free articles on AI agents for founders: who wrote each one, what most authors sell, reading time, where they disagree, and a prompt to hand over a job.</summary>
+  </entry>
+  <entry>
+    <title>How Do You Design an AI Agent Team for Your Department?</title>
+    <link href="https://munderdiffl.in/blog/ai-agent-team-for-your-department/" />
+    <id>https://munderdiffl.in/blog/ai-agent-team-for-your-department/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>Design an AI agent team for your department: an orchestrator, specialists and a checker, three role cards to copy, one worked example, and how to start.</summary>
+  </entry>
+  <entry>
+    <title>AI Agents for Solopreneurs: Can Your First Five Hires Be Agents?</title>
+    <link href="https://munderdiffl.in/blog/ai-agents-for-solopreneurs/" />
+    <id>https://munderdiffl.in/blog/ai-agents-for-solopreneurs/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>Five AI agent roles for a one person business: first job, what each needs to read, what done looks like and who says yes. With a role card to copy.</summary>
+  </entry>
+  <entry>
+    <title>10 AI Articles to Read for 2027, With Reading Times</title>
+    <link href="https://munderdiffl.in/blog/ai-articles-to-read/" />
+    <id>https://munderdiffl.in/blog/ai-articles-to-read/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>Ten free AI articles to read for 2027: who wrote each one, how many minutes it takes, where they disagree, and a prompt to test them.</summary>
+  </entry>
+  <entry>
+    <title>AI Automation Ideas: What Can You Automate This Week Without Code?</title>
+    <link href="https://munderdiffl.in/blog/ai-automation-ideas/" />
+    <id>https://munderdiffl.in/blog/ai-automation-ideas/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Use Cases" />
+    <summary>Five AI automation ideas without code: digest, inbox, meeting notes, customer research and posts. Each with an order to copy and a two minute check.</summary>
+  </entry>
+  <entry>
+    <title>Is the AI Singularity Already Here? The Evidence, Chart by Chart</title>
+    <link href="https://munderdiffl.in/blog/ai-singularity/" />
+    <id>https://munderdiffl.in/blog/ai-singularity/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Concepts" />
+    <summary>What the AI singularity means, how AI helps build AI, and what the numbers on proteins, math, software holes and prices prove. Charts you can play with.</summary>
+  </entry>
+  <entry>
+    <title>Are AI Teammates Better Than Tools? What the P&amp;G Study Found</title>
+    <link href="https://munderdiffl.in/blog/ai-teammates/" />
+    <id>https://munderdiffl.in/blog/ai-teammates/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Concepts" />
+    <summary>AI teammates in plain numbers: what the Procter &amp; Gamble field experiment found, what it doesn&#39;t show, and a two week trial sheet for your own team.</summary>
+  </entry>
+  <entry>
+    <title>How to Cancel a Claude Subscription, and Who Gets a Refund</title>
+    <link href="https://munderdiffl.in/blog/cancel-claude-subscription/" />
+    <id>https://munderdiffl.in/blog/cancel-claude-subscription/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Concepts" />
+    <summary>Cancel Claude Pro, Max or Ultra on the web, iPhone or Android. Who can get a refund, what happens to your chats and credits, and what to save first.</summary>
+  </entry>
+  <entry>
+    <title>ChatGPT Mobile and MCP: Can the Phone App Use Your Own Server?</title>
+    <link href="https://munderdiffl.in/blog/chatgpt-mobile-mcp/" />
+    <id>https://munderdiffl.in/blog/chatgpt-mobile-mcp/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>ChatGPT mobile and MCP: OpenAI lets you connect a custom server on the web only. Which plans can, what the phone app does instead, and other ways in.</summary>
+  </entry>
+  <entry>
+    <title>Claude Cyber Verification Program: Who Can Apply and Which Level You Need</title>
+    <link href="https://munderdiffl.in/blog/claude-cyber-verification-program/" />
+    <id>https://munderdiffl.in/blog/claude-cyber-verification-program/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>Claude&#39;s Cyber Verification Program: which level fits your security work, who can apply, what you give up and what stays blocked. Checked 27 Dec 2026.</summary>
+  </entry>
+  <entry>
+    <title>Claude Mobile Connectors: How Do You Reach Your Office From Your Phone?</title>
+    <link href="https://munderdiffl.in/blog/claude-mobile-connectors/" />
+    <id>https://munderdiffl.in/blog/claude-mobile-connectors/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>Use Claude mobile connectors with your own office of agents: add Munder Difflin once in the browser, switch it on in the phone app, and ask or hand off work.</summary>
+  </entry>
+  <entry>
+    <title>How Do You Use Codex and Claude Code Together Without Losing Control?</title>
+    <link href="https://munderdiffl.in/blog/codex-and-claude-code-together/" />
+    <id>https://munderdiffl.in/blog/codex-and-claude-code-together/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>Codex and Claude Code together: one builds, the other reviews. Three ways that work today, one shared rules file, and a hand off note you can copy.</summary>
+  </entry>
+  <entry>
+    <title>How Do You Connect Munder Difflin to Grok Bot?</title>
+    <link href="https://munderdiffl.in/blog/connect-munder-difflin-to-grok-bot/" />
+    <id>https://munderdiffl.in/blog/connect-munder-difflin-to-grok-bot/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>Connect Munder Difflin to Grok Bot: add one address in the desktop app or ask a Bot to do it, then run your first search and your first hand off.</summary>
+  </entry>
+  <entry>
+    <title>Gemini Custom Apps on Your Phone: How Do You Reach Your Office?</title>
+    <link href="https://munderdiffl.in/blog/gemini-custom-apps-on-your-phone/" />
+    <id>https://munderdiffl.in/blog/gemini-custom-apps-on-your-phone/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>Gemini custom apps are connected on the web, then work in the phone app. Google&#39;s conditions, the steps for your own office of agents, and what fails.</summary>
+  </entry>
+  <entry>
+    <title>How Much Do Startups Spend on AI? Four Sources and a Budget Sheet</title>
+    <link href="https://munderdiffl.in/blog/how-much-do-startups-spend-on-ai/" />
+    <id>https://munderdiffl.in/blog/how-much-do-startups-spend-on-ai/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Concepts" />
+    <summary>How much do startups spend on AI? Stripe, Ramp, Mercury and Kruze give very different answers. What each one counts, plus a budget sheet to copy.</summary>
+  </entry>
+  <entry>
+    <title>How to Use Grok Bot: Five Jobs, a Prompt for Each, and Where It Must Stop</title>
+    <link href="https://munderdiffl.in/blog/how-to-use-grok-bot/" />
+    <id>https://munderdiffl.in/blog/how-to-use-grok-bot/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>How to use Grok Bot for real jobs: one job per Bot, five prompts to copy, what needs your yes by default, and what your Bots share. Checked 27 Dec 2026.</summary>
+  </entry>
+  <entry>
+    <title>Humanizer Skill for Claude: What It Changes, and How to Keep Your Facts</title>
+    <link href="https://munderdiffl.in/blog/humanizer-skill/" />
+    <id>https://munderdiffl.in/blog/humanizer-skill/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>How to use the humanizer skill in Claude or ChatGPT without a terminal, what it changes in your draft, and a request that asks it to keep your facts.</summary>
+  </entry>
+  <entry>
+    <title>Munder Difflin MCP Server: How Do You Use It in Claude Code, Codex or VS Code?</title>
+    <link href="https://munderdiffl.in/blog/munder-difflin-mcp-server/" />
+    <id>https://munderdiffl.in/blog/munder-difflin-mcp-server/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>Add the Munder Difflin MCP server to Claude Code, Codex, VS Code or Grok Build, from our app or by hand, then search your office and hand it work.</summary>
+  </entry>
+  <entry>
+    <title>Munder Difflin Themes: How Do You Change the Look of Your Office?</title>
+    <link href="https://munderdiffl.in/blog/munder-difflin-themes/" />
+    <id>https://munderdiffl.in/blog/munder-difflin-themes/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>Change your Munder Difflin theme in Settings, give each project its own floor, have an agent build a new look, and share or import a theme safely.</summary>
+  </entry>
+  <entry>
+    <title>No Code AI Agents: Which Five Skills Matter If You Don&#39;t Code?</title>
+    <link href="https://munderdiffl.in/blog/no-code-ai-agents/" />
+    <id>https://munderdiffl.in/blog/no-code-ai-agents/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>No code AI agents take orders in plain words. Learn five skills, each with a ten minute exercise, plus a score sheet and a plan for your first week.</summary>
+  </entry>
+  <entry>
+    <title>One Person Company Stack in 2027: What Do Solo Founders Run?</title>
+    <link href="https://munderdiffl.in/blog/one-person-company/" />
+    <id>https://munderdiffl.in/blog/one-person-company/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>What a one person company needs to build, run, get paid and talk to customers, with prices, two solo founders&#39; own lists and a stack sheet to copy.</summary>
+  </entry>
+  <entry>
+    <title>OpenAI EIM1: What Happened, What Is Unclear, and a Permissions Checklist</title>
+    <link href="https://munderdiffl.in/blog/openai-eim1/" />
+    <id>https://munderdiffl.in/blog/openai-eim1/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>OpenAI EIM1 for teams that give AI agents real access: what happened, what OpenAI is still unsure of, and an AI agent permissions checklist to copy.</summary>
+  </entry>
+  <entry>
+    <title>Parallel Coding Agents: Worktrees, Subagents or Cloud Agents?</title>
+    <link href="https://munderdiffl.in/blog/parallel-coding-agents/" />
+    <id>https://munderdiffl.in/blog/parallel-coding-agents/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>Parallel coding agents compared: what subagents, worktrees and cloud agents keep apart, the start command in four tools, the cost, and a safe first try.</summary>
+  </entry>
+  <entry>
+    <title>Is T3 Code Good? Why You Should Use It, and Why You Shouldn&#39;t</title>
+    <link href="https://munderdiffl.in/blog/should-you-use-t3-code/" />
+    <id>https://munderdiffl.in/blog/should-you-use-t3-code/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Comparisons" />
+    <summary>Is T3 Code good for you? Six reasons to use it, six reasons not to, and a one afternoon trial that settles it. From its docs and open issues.</summary>
+  </entry>
+  <entry>
+    <title>Startup Hiring in 2027: Which Roles Go to Agents, Which to People First?</title>
+    <link href="https://munderdiffl.in/blog/startup-hiring/" />
+    <id>https://munderdiffl.in/blog/startup-hiring/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>Startup hiring in 2027: twelve early jobs split between AI agents and people, a one page test before you open a role, and what research says about juniors.</summary>
+  </entry>
+  <entry>
+    <title>T3 Code Alternative for Knowledge Work: One Agentic Workspace</title>
+    <link href="https://munderdiffl.in/blog/t3-code-alternative-for-knowledge-work/" />
+    <id>https://munderdiffl.in/blog/t3-code-alternative-for-knowledge-work/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Use Cases" />
+    <summary>A T3 Code alternative for people who don&#39;t live in code: what an agentic workspace is, and a first job for ten kinds of knowledge work.</summary>
+  </entry>
+  <entry>
+    <title>T3 Code Alternatives for Founders: 5 Picks for More Than Code</title>
+    <link href="https://munderdiffl.in/blog/t3-code-alternatives-for-founders/" />
+    <id>https://munderdiffl.in/blog/t3-code-alternatives-for-founders/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Comparisons" />
+    <summary>T3 Code alternatives for founders who also do sales, research and support: five apps compared by the job, the price and who has to say yes.</summary>
+  </entry>
+  <entry>
+    <title>T3 Code, but 10x More Fun: Pixel Agents and Other Tiny Offices</title>
+    <link href="https://munderdiffl.in/blog/t3-code-but-fun/" />
+    <id>https://munderdiffl.in/blog/t3-code-but-fun/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Comparisons" />
+    <summary>Want T3 Code with more fun? Pixel Agents, Munder Difflin, pixtuoid and Claude Office show your AI agents as small characters at work.</summary>
+  </entry>
+  <entry>
+    <title>Was Gemini Hacked? What Google Says Was Copied, and What to Do</title>
+    <link href="https://munderdiffl.in/blog/was-gemini-hacked/" />
+    <id>https://munderdiffl.in/blog/was-gemini-hacked/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Concepts" />
+    <summary>Google says an attacker copied code from two Gemini models in December 2026. What it says about your data, what it hasn&#39;t said, and a note for your team.</summary>
+  </entry>
+  <entry>
+    <title>What Is Agent Reach? What It Reads, What Needs Your Login, and Safe Setup</title>
+    <link href="https://munderdiffl.in/blog/what-is-agent-reach/" />
+    <id>https://munderdiffl.in/blog/what-is-agent-reach/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Concepts" />
+    <summary>Agent Reach lets Claude Code or Codex read videos, forums and social sites. What works without an account, what your login risks, cost and safe setup.</summary>
+  </entry>
+  <entry>
+    <title>What Is CodeGraph? Install, Safety, and CodeGraph vs Graphify</title>
+    <link href="https://munderdiffl.in/blog/what-is-codegraph/" />
+    <id>https://munderdiffl.in/blog/what-is-codegraph/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Concepts" />
+    <summary>CodeGraph gives Claude Code, Codex or Cursor a local map of your code. How to install it, what it sends out, when it saves little, and how Graphify differs.</summary>
+  </entry>
+  <entry>
+    <title>What Is Codex Cloud? Plans, Setup and iPhone App Previews</title>
+    <link href="https://munderdiffl.in/blog/what-is-codex-cloud/" />
+    <id>https://munderdiffl.in/blog/what-is-codex-cloud/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Concepts" />
+    <summary>Codex Cloud runs coding tasks on OpenAI&#39;s computers while yours sleeps. Which ChatGPT plans have it, how to start and what the new iPhone app preview can do.</summary>
+  </entry>
+  <entry>
+    <title>What Is MotionSites? What Is Free, the Claude Skill and Client Work</title>
+    <link href="https://munderdiffl.in/blog/what-is-motionsites/" />
+    <id>https://munderdiffl.in/blog/what-is-motionsites/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Guides" />
+    <summary>MotionSites sells website designs with their AI prompts and gives away a Claude skill. What is free, how to add it, a prompt to copy and what clients may get.</summary>
+  </entry>
+  <entry>
+    <title>What Is Strata LLM? What Fits Your Graphics Card, and Strata vs Ollama</title>
+    <link href="https://munderdiffl.in/blog/what-is-strata/" />
+    <id>https://munderdiffl.in/blog/what-is-strata/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Concepts" />
+    <summary>Strata runs AI models bigger than your graphics card by sharing them with RAM and disk. What fits 8 to 32 GB, what you give up, and when Ollama is simpler.</summary>
+  </entry>
+  <entry>
+    <title>What Is T3 Code? What It Does, What It Costs and Who It&#39;s For</title>
+    <link href="https://munderdiffl.in/blog/what-is-t3-code/" />
+    <id>https://munderdiffl.in/blog/what-is-t3-code/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Concepts" />
+    <summary>What is T3 Code? A free app that controls coding agents you already have, such as Claude Code and Codex. What you still pay, and how to try it safely.</summary>
+  </entry>
+  <entry>
+    <title>Why T3 Code Sucks to Use in 2027: 8 Open Bugs, With Links</title>
+    <link href="https://munderdiffl.in/blog/why-t3-code-sucks/" />
+    <id>https://munderdiffl.in/blog/why-t3-code-sucks/</id>
+    <published>2026-12-30T00:00:00.000Z</published>
+    <updated>2026-12-30T00:00:00.000Z</updated><category term="Comparisons" />
+    <summary>Why T3 Code sucks for some heavy users. Eight open reports on crashes, disk writes and stuck agents, plus who might want to stay.</summary>
+  </entry>
   <entry>
     <title>AI Engineer Interview Questions: 7 to Ask, and 5 Practical Tests</title>
     <link href="https://munderdiffl.in/blog/agentic-ai-interview-questions/" />
@@ -84,8 +452,8 @@
     <link href="https://munderdiffl.in/blog/what-is-umber-finch/" />
     <id>https://munderdiffl.in/blog/what-is-umber-finch/</id>
     <published>2026-12-29T00:00:00.000Z</published>
-    <updated>2026-12-29T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Umber Finch was a hidden fraud check in Claude Desktop, tested December 15 to 27, 2026. What it collected, what the file means and how to remove it.</summary>
+    <updated>2026-12-31T00:00:00.000Z</updated><category term="Guides" />
+    <summary>Umber Finch was a hidden fraud check in Claude Desktop, tested December 15 to 27, 2026. What it collected, how to remove it, and which check stays in the app.</summary>
   </entry>
   <entry>
     <title>WhatsApp AI Agent Rules: What Your Business May Run Now</title>
@@ -118,373 +486,5 @@
     <published>2026-12-28T00:00:00.000Z</published>
     <updated>2026-12-28T00:00:00.000Z</updated><category term="Guides" />
     <summary>Muse Glimmer 1.5 on your own computer: the memory it needs, which build to pick, Meta&#39;s install steps, the licence, and which jobs to give it.</summary>
-  </entry>
-  <entry>
-    <title>Muse Network: Your AI Agent Can Now Talk to Your Friends&#39; AI Agents</title>
-    <link href="https://munderdiffl.in/blog/muse-network/" />
-    <id>https://munderdiffl.in/blog/muse-network/</id>
-    <published>2026-12-28T00:00:00.000Z</published>
-    <updated>2026-12-28T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Muse Network lets your Meta Muse work with a friend&#39;s Muse. How to connect step by step, what it may share, what it asks first, rules to paste and the risks.</summary>
-  </entry>
-  <entry>
-    <title>Muse vs ChatGPT vs Claude vs Grok Bot: Which AI Agent Should a Founder Actually Use?</title>
-    <link href="https://munderdiffl.in/blog/muse-vs-chatgpt-vs-claude/" />
-    <id>https://munderdiffl.in/blog/muse-vs-chatgpt-vs-claude/</id>
-    <published>2026-12-28T00:00:00.000Z</published>
-    <updated>2026-12-28T00:00:00.000Z</updated><category term="Comparisons" />
-    <summary>Muse vs ChatGPT dots, Claude Duet and Grok Bot, compared by job: what each maker says, prices in dollars, country limits and one test to run this week.</summary>
-  </entry>
-  <entry>
-    <title>What Is AI Slop? How to Spot It in Your Own Draft</title>
-    <link href="https://munderdiffl.in/blog/what-is-ai-slop/" />
-    <id>https://munderdiffl.in/blog/what-is-ai-slop/</id>
-    <published>2026-12-28T00:00:00.000Z</published>
-    <updated>2026-12-28T00:00:00.000Z</updated><category term="Guides" />
-    <summary>What is AI slop? The meaning, how to spot it in your own reports, emails and slides, and two prompts that keep your facts and cut the filler.</summary>
-  </entry>
-  <entry>
-    <title>What Is Jev? TypeSafe AI&#39;s Model That Picks and Scores Instead of Writing</title>
-    <link href="https://munderdiffl.in/blog/what-is-jev/" />
-    <id>https://munderdiffl.in/blog/what-is-jev/</id>
-    <published>2026-12-28T00:00:00.000Z</published>
-    <updated>2026-12-28T00:00:00.000Z</updated><category term="Concepts" />
-    <summary>What is Jev? TypeSafe AI&#39;s model returns a choice, a score or a probability, not text. The API call, the price before and after 31 Dec 2026, and the limits.</summary>
-  </entry>
-  <entry>
-    <title>What Is TinyASR? Telegram&#39;s Speech to Text Model That Runs on Your Device</title>
-    <link href="https://munderdiffl.in/blog/what-is-tinyasr/" />
-    <id>https://munderdiffl.in/blog/what-is-tinyasr/</id>
-    <published>2026-12-28T00:00:00.000Z</published>
-    <updated>2026-12-28T00:00:00.000Z</updated><category term="Concepts" />
-    <summary>TinyASR is Telegram&#39;s free speech to text model: packs of about 34 MB, 75 languages, on your own device. How to try it, where it wins and where it loses.</summary>
-  </entry>
-  <entry>
-    <title>What Is WebMCP, and Should Your Shop Add It Now?</title>
-    <link href="https://munderdiffl.in/blog/what-is-webmcp/" />
-    <id>https://munderdiffl.in/blog/what-is-webmcp/</id>
-    <published>2026-12-28T00:00:00.000Z</published>
-    <updated>2026-12-28T00:00:00.000Z</updated><category term="Concepts" />
-    <summary>What is WebMCP? A proposed way for a website to give AI agents named tools. Its status in Chrome, what it means for a shop, and 3 questions for your developer.</summary>
-  </entry>
-  <entry>
-    <title>AI Sycophancy: Why AI Agrees With You, and What to Ask Instead</title>
-    <link href="https://munderdiffl.in/blog/why-ai-agrees-with-you/" />
-    <id>https://munderdiffl.in/blog/why-ai-agrees-with-you/</id>
-    <published>2026-12-28T00:00:00.000Z</published>
-    <updated>2026-12-28T00:00:00.000Z</updated><category term="Guides" />
-    <summary>AI sycophancy is when a chatbot says what you want to hear. Why it gives in when you push back, and three prompts to copy for a straighter answer.</summary>
-  </entry>
-  <entry>
-    <title>How to Automate Your Content With Muse + an Office of Agents</title>
-    <link href="https://munderdiffl.in/blog/automate-content-with-meta-muse/" />
-    <id>https://munderdiffl.in/blog/automate-content-with-meta-muse/</id>
-    <published>2026-12-27T00:00:00.000Z</published>
-    <updated>2026-12-27T00:00:00.000Z</updated><category term="Guides" />
-    <summary>How to automate your content each week: a seven step loop, what to give an agent and what to keep, prompts to paste into Meta Muse and a checklist.</summary>
-  </entry>
-  <entry>
-    <title>ChatGPT Voice Mode: How to Use It With Your Camera and Screen</title>
-    <link href="https://munderdiffl.in/blog/chatgpt-voice-mode-camera/" />
-    <id>https://munderdiffl.in/blog/chatgpt-voice-mode-camera/</id>
-    <published>2026-12-27T00:00:00.000Z</published>
-    <updated>2026-12-27T00:00:00.000Z</updated><category term="Guides" />
-    <summary>ChatGPT voice mode can see through your phone&#39;s camera or read its screen. How to start it, which plans have it, the limits, and five things to say at work.</summary>
-  </entry>
-  <entry>
-    <title>Claude Code Advisor Turns Off on 5 January: How to Keep a Second Opinion</title>
-    <link href="https://munderdiffl.in/blog/claude-code-advisor/" />
-    <id>https://munderdiffl.in/blog/claude-code-advisor/</id>
-    <published>2026-12-27T00:00:00.000Z</published>
-    <updated>2026-12-27T00:00:00.000Z</updated><category term="Guides" />
-    <summary>The Claude Code advisor turns off from 5 January 2027. The date for your account, how to keep it a little longer, and a reviewer subagent file to copy.</summary>
-  </entry>
-  <entry>
-    <title>Claude for Excel, Word and PowerPoint: Add In or Microsoft Copilot?</title>
-    <link href="https://munderdiffl.in/blog/claude-for-excel/" />
-    <id>https://munderdiffl.in/blog/claude-for-excel/</id>
-    <published>2026-12-27T00:00:00.000Z</published>
-    <updated>2026-12-27T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Claude for Excel, Word and PowerPoint: what the add in changes, what it costs, what data is kept, and when Microsoft Copilot is the better route.</summary>
-  </entry>
-  <entry>
-    <title>Codex Reset: When Your Limits Reset and How to Check</title>
-    <link href="https://munderdiffl.in/blog/codex-reset/" />
-    <id>https://munderdiffl.in/blog/codex-reset/</id>
-    <published>2026-12-27T00:00:00.000Z</published>
-    <updated>2026-12-29T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Codex reset rules, checked 27 Dec 2026: which limit comes back when on Go, Plus, Pro and Business, where to see the time, and when to spend a banked reset.</summary>
-  </entry>
-  <entry>
-    <title>How to Connect Meta Muse to Your Munder Difflin Office Over MCP</title>
-    <link href="https://munderdiffl.in/blog/connect-munder-difflin-to-meta-muse/" />
-    <id>https://munderdiffl.in/blog/connect-munder-difflin-to-meta-muse/</id>
-    <published>2026-12-27T00:00:00.000Z</published>
-    <updated>2026-12-27T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Connect Munder Difflin to Meta Muse with a private custom connector: the address, what you need first, the steps, the 20 tools and how approvals work.</summary>
-  </entry>
-  <entry>
-    <title>Does Claude Train on Your Data? What Each Plan Does and Where the Switch Is</title>
-    <link href="https://munderdiffl.in/blog/does-claude-train-on-your-data/" />
-    <id>https://munderdiffl.in/blog/does-claude-train-on-your-data/</id>
-    <published>2026-12-27T00:00:00.000Z</published>
-    <updated>2026-12-27T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Does Claude train on your data? What Free, Pro, Max, Ultra, Team, Enterprise and the API do, where the switch is, and four checks before you paste.</summary>
-  </entry>
-  <entry>
-    <title>Does Claude Watermark Text? What It Marks and Who Can Check</title>
-    <link href="https://munderdiffl.in/blog/does-claude-watermark-text/" />
-    <id>https://munderdiffl.in/blog/does-claude-watermark-text/</id>
-    <published>2026-12-27T00:00:00.000Z</published>
-    <updated>2026-12-27T00:00:00.000Z</updated><category term="Concepts" />
-    <summary>Does Claude watermark text? Yes, in the word choice, with no name attached. Which models, who can use the detector, and one line to tell a client.</summary>
-  </entry>
-  <entry>
-    <title>Meta&#39;s Real AI Strategy: Personal Superintelligence, Not Another Chatbot</title>
-    <link href="https://munderdiffl.in/blog/meta-ai-strategy/" />
-    <id>https://munderdiffl.in/blog/meta-ai-strategy/</id>
-    <published>2026-12-27T00:00:00.000Z</published>
-    <updated>2026-12-27T00:00:00.000Z</updated><category term="Concepts" />
-    <summary>Meta&#39;s AI strategy in its own words, a dated list of what it shipped or only announced in 2026, and what to do if you have to choose AI tools this week.</summary>
-  </entry>
-  <entry>
-    <title>What Happened to Gemini Gems? Where Yours Went and What to Do Now</title>
-    <link href="https://munderdiffl.in/blog/what-happened-to-gemini-gems/" />
-    <id>https://munderdiffl.in/blog/what-happened-to-gemini-gems/</id>
-    <published>2026-12-27T00:00:00.000Z</published>
-    <updated>2026-12-27T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Gemini Gems are turning into skills. Where to find yours, what the move left out, a check to paste in today, and the dates for work and school accounts.</summary>
-  </entry>
-  <entry>
-    <title>What Is Copilot Cowork? How It Differs From Claude Cowork</title>
-    <link href="https://munderdiffl.in/blog/what-is-copilot-cowork/" />
-    <id>https://munderdiffl.in/blog/what-is-copilot-cowork/</id>
-    <published>2026-12-27T00:00:00.000Z</published>
-    <updated>2026-12-27T00:00:00.000Z</updated><category term="Concepts" />
-    <summary>Copilot Cowork does whole tasks in Microsoft 365. What it can touch, how it is billed, how an admin switches it on, and how it differs from Claude Cowork.</summary>
-  </entry>
-  <entry>
-    <title>What Is Meta Muse? An AI Agent With Its Own Computer</title>
-    <link href="https://munderdiffl.in/blog/what-is-meta-muse/" />
-    <id>https://munderdiffl.in/blog/what-is-meta-muse/</id>
-    <published>2026-12-27T00:00:00.000Z</published>
-    <updated>2026-12-27T00:00:00.000Z</updated><category term="Concepts" />
-    <summary>What is Meta Muse? Meta&#39;s AI agent with its own cloud computer: how it differs from a chatbot, its price, where it works and three first tasks to type.</summary>
-  </entry>
-  <entry>
-    <title>Can Claude Edit Videos? What It Does Alone, What Needs a Connector, and What It Costs</title>
-    <link href="https://munderdiffl.in/blog/can-claude-edit-videos/" />
-    <id>https://munderdiffl.in/blog/can-claude-edit-videos/</id>
-    <published>2026-12-26T00:00:00.000Z</published>
-    <updated>2026-12-26T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Can Claude edit videos for marketing? Which plan Claude Motion, Descript and OpusClip need, what each uses up, and a prompt to paste. Checked 25 Dec 2026.</summary>
-  </entry>
-  <entry>
-    <title>Claude 3D Builds: which plans, what it exports, and what it can&#39;t do</title>
-    <link href="https://munderdiffl.in/blog/claude-3d-builds/" />
-    <id>https://munderdiffl.in/blog/claude-3d-builds/</id>
-    <published>2026-12-26T00:00:00.000Z</published>
-    <updated>2026-12-26T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Claude 3D Builds designs parts you can print. Which plans have it, STL, 3MF and STEP exports, a prompt to copy, and what to check before you sell one.</summary>
-  </entry>
-  <entry>
-    <title>Claude Artifacts as Desktop Apps: Do They Stay in Sync, and What Can They Touch?</title>
-    <link href="https://munderdiffl.in/blog/claude-artifacts-desktop-app/" />
-    <id>https://munderdiffl.in/blog/claude-artifacts-desktop-app/</id>
-    <published>2026-12-26T00:00:00.000Z</published>
-    <updated>2026-12-26T00:00:00.000Z</updated><category term="Guides" />
-    <summary>What an installed Claude artifacts app can do: how it stays in sync, what counts toward your limits, and which permission to allow. Checked 25 Dec 2026.</summary>
-  </entry>
-  <entry>
-    <title>How to Catch Claude Changing Your Data or Your Decisions</title>
-    <link href="https://munderdiffl.in/blog/claude-changing-your-data/" />
-    <id>https://munderdiffl.in/blog/claude-changing-your-data/</id>
-    <published>2026-12-26T00:00:00.000Z</published>
-    <updated>2026-12-26T00:00:00.000Z</updated><category term="Use Cases" />
-    <summary>Claude can change more than you asked. A prompt to copy, five ways to compare the edited file with your original, and a two agent check. Checked 26 Dec 2026.</summary>
-  </entry>
-  <entry>
-    <title>Gemini Helium: price, what it is for, and when to use it as a subagent</title>
-    <link href="https://munderdiffl.in/blog/gemini-helium/" />
-    <id>https://munderdiffl.in/blog/gemini-helium/</id>
-    <published>2026-12-26T00:00:00.000Z</published>
-    <updated>2026-12-26T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Gemini Helium costs $1.50 in and $7.50 out per 1M tokens. A routing table for agents: which jobs go to Helium, and which need a bigger model.</summary>
-  </entry>
-  <entry>
-    <title>Google Jules Shuts Down 31 Dec: Export Your Data and Where to Move</title>
-    <link href="https://munderdiffl.in/blog/google-jules-shutdown/" />
-    <id>https://munderdiffl.in/blog/google-jules-shutdown/</id>
-    <published>2026-12-26T00:00:00.000Z</published>
-    <updated>2026-12-26T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Google Jules shuts down on 31 Dec 2026. What stays in GitHub, how to export your Jules data in six steps, what to delete after, and five places to move.</summary>
-  </entry>
-  <entry>
-    <title>Grok 4.8: Release Date, What Musk Has Said, and What Is Still Unknown</title>
-    <link href="https://munderdiffl.in/blog/grok-4-8/" />
-    <id>https://munderdiffl.in/blog/grok-4-8/</id>
-    <published>2026-12-26T00:00:00.000Z</published>
-    <updated>2026-12-29T00:00:00.000Z</updated><category term="Concepts" />
-    <summary>Grok 4.8 release date: Musk says at least a beta comes shortly after Christmas. What is known, what is not, and what founders should do now. Read 28 Dec 2026.</summary>
-  </entry>
-  <entry>
-    <title>Is Claude&#39;s Dangerously Skip Permissions Flag Safe? What It Turns Off and What Stays On</title>
-    <link href="https://munderdiffl.in/blog/is-claude-dangerously-skip-permissions-safe/" />
-    <id>https://munderdiffl.in/blog/is-claude-dangerously-skip-permissions-safe/</id>
-    <published>2026-12-26T00:00:00.000Z</published>
-    <updated>2026-12-26T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Claude dangerously skip permissions, for engineers: which checks go off, which still hold, what a new system prompt changes, and what to use instead.</summary>
-  </entry>
-  <entry>
-    <title>Kimi K3.2 Flash: price, what it costs a month, and how to get it</title>
-    <link href="https://munderdiffl.in/blog/kimi-k3-2-flash/" />
-    <id>https://munderdiffl.in/blog/kimi-k3-2-flash/</id>
-    <published>2026-12-25T00:00:00.000Z</published>
-    <updated>2026-12-29T00:00:00.000Z</updated><category term="Concepts" />
-    <summary>Kimi K3.2 Flash costs $0.30 in and $1.20 out per 1M tokens. Kimi&#39;s own API is open now, and OpenRouter lists it too. A sample month beside its rivals.</summary>
-  </entry>
-  <entry>
-    <title>Real Estate Agent Business Plan for 2027: Template and AI Prompt</title>
-    <link href="https://munderdiffl.in/blog/real-estate-agent-business-plan/" />
-    <id>https://munderdiffl.in/blog/real-estate-agent-business-plan/</id>
-    <published>2026-12-25T00:00:00.000Z</published>
-    <updated>2026-12-25T00:00:00.000Z</updated><category term="Use Cases" />
-    <summary>A one page real estate agent business plan for 2027 to copy, an AI prompt that fills it with your numbers, and the sum from income to weekly conversations.</summary>
-  </entry>
-  <entry>
-    <title>What Is DSH Go? What Runs on Your Phone, and Is It Safe</title>
-    <link href="https://munderdiffl.in/blog/what-is-dsh-go/" />
-    <id>https://munderdiffl.in/blog/what-is-dsh-go/</id>
-    <published>2026-12-25T00:00:00.000Z</published>
-    <updated>2026-12-25T00:00:00.000Z</updated><category term="Concepts" />
-    <summary>DSH Go puts DeepSeek Harness, Claude Code and Codex in one phone and desktop app. What runs where, how to install it, what it sends, and what to switch off.</summary>
-  </entry>
-  <entry>
-    <title>What Is Graphify? What It Does, Is It Safe, and When It Is Worth It</title>
-    <link href="https://munderdiffl.in/blog/what-is-graphify/" />
-    <id>https://munderdiffl.in/blog/what-is-graphify/</id>
-    <published>2026-12-25T00:00:00.000Z</published>
-    <updated>2026-12-25T00:00:00.000Z</updated><category term="Concepts" />
-    <summary>Graphify maps a codebase into a graph your coding agent can query. How to install it, what goes to a model, what it writes, and when to skip it.</summary>
-  </entry>
-  <entry>
-    <title>Agency Agents: what it is and which 6 roles to pick when you work alone</title>
-    <link href="https://munderdiffl.in/blog/agency-agents/" />
-    <id>https://munderdiffl.in/blog/agency-agents/</id>
-    <published>2026-12-24T00:00:00.000Z</published>
-    <updated>2026-12-24T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Agency Agents is a free GitHub repo of 284 AI role files. The six a one person business should pick, and how to check each file before you use it.</summary>
-  </entry>
-  <entry>
-    <title>ChatGPT sound generation: what your business can make and use</title>
-    <link href="https://munderdiffl.in/blog/chatgpt-sound-generation/" />
-    <id>https://munderdiffl.in/blog/chatgpt-sound-generation/</id>
-    <published>2026-12-24T00:00:00.000Z</published>
-    <updated>2026-12-29T00:00:00.000Z</updated><category term="Guides" />
-    <summary>ChatGPT sound generation makes effects, ambience, instrumental music and speech. Which plans have it, what it can&#39;t do, and whether a business may use it.</summary>
-  </entry>
-  <entry>
-    <title>Claude certification: who can take it, what it costs, what your team should do</title>
-    <link href="https://munderdiffl.in/blog/claude-certification/" />
-    <id>https://munderdiffl.in/blog/claude-certification/</id>
-    <published>2026-12-24T00:00:00.000Z</published>
-    <updated>2026-12-24T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Claude certification for teams: five exams from $99 to $175, open only to Claude Partner Network firms, plus the free study path. Checked 24 Dec 2026.</summary>
-  </entry>
-  <entry>
-    <title>Claude for Teachers: who gets it free, until when, and how to start</title>
-    <link href="https://munderdiffl.in/blog/claude-for-teachers/" />
-    <id>https://munderdiffl.in/blog/claude-for-teachers/</id>
-    <published>2026-12-24T00:00:00.000Z</published>
-    <updated>2026-12-24T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Claude for Teachers is free for verified US K-12 educators through 30 July 2028. Who qualifies, how to sign up, and three classroom prompts to copy.</summary>
-  </entry>
-  <entry>
-    <title>Why Claude Opus 5.6 stops or switches model, and what to do</title>
-    <link href="https://munderdiffl.in/blog/claude-opus-5-6-keeps-stopping/" />
-    <id>https://munderdiffl.in/blog/claude-opus-5-6-keeps-stopping/</id>
-    <published>2026-12-24T00:00:00.000Z</published>
-    <updated>2026-12-24T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Claude Opus 5.6 stops for five common reasons: a safety check, a usage limit, a long chat, a permission request or a cut off reply. How to tell, and the fix.</summary>
-  </entry>
-  <entry>
-    <title>Claude structured outputs on 5.6: JSON can miss your schema, and what to change</title>
-    <link href="https://munderdiffl.in/blog/claude-structured-outputs-5-6/" />
-    <id>https://munderdiffl.in/blog/claude-structured-outputs-5-6/</id>
-    <published>2026-12-24T00:00:00.000Z</published>
-    <updated>2026-12-24T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Claude structured outputs on Opus 5.6 and Sonnet 5.6 can miss your JSON schema and still return HTTP 200. How to detect it, and the Python handling to add.</summary>
-  </entry>
-  <entry>
-    <title>Gemini API pricing in 2027: what doubles, and when</title>
-    <link href="https://munderdiffl.in/blog/gemini-api-pricing-2027/" />
-    <id>https://munderdiffl.in/blog/gemini-api-pricing-2027/</id>
-    <published>2026-12-24T00:00:00.000Z</published>
-    <updated>2026-12-24T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Gemini API pricing changes on 1 and 12 January 2027. What doubles, what your bill does, and what a founder should change first. Checked 24 Dec 2026.</summary>
-  </entry>
-  <entry>
-    <title>Claude SEO: how to run an SEO audit with Claude, step by step</title>
-    <link href="https://munderdiffl.in/blog/seo-audit-with-claude/" />
-    <id>https://munderdiffl.in/blog/seo-audit-with-claude/</id>
-    <published>2026-12-24T00:00:00.000Z</published>
-    <updated>2026-12-24T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Claude SEO for marketers: one prompt to copy for an SEO audit, the steps to run it, and which findings to check by hand in Google&#39;s own tools.</summary>
-  </entry>
-  <entry>
-    <title>How to prompt Claude Opus 5.6: Anthropic&#39;s fixes, in plain words</title>
-    <link href="https://munderdiffl.in/blog/prompting-claude-opus-5-6/" />
-    <id>https://munderdiffl.in/blog/prompting-claude-opus-5-6/</id>
-    <published>2026-12-23T00:00:00.000Z</published>
-    <updated>2026-12-23T00:00:00.000Z</updated><category term="Guides" />
-    <summary>Prompting Claude Opus 5.6: which symptom each of Anthropic&#39;s prompt fixes solves, what each costs, and the settings to change first. Checked 23 Dec 2026.</summary>
-  </entry>
-  <entry>
-    <title>AI Agent Swarms for Work Without Tests: Who Checks the Result?</title>
-    <link href="https://munderdiffl.in/blog/ai-agent-swarms-without-tests/" />
-    <id>https://munderdiffl.in/blog/ai-agent-swarms-without-tests/</id>
-    <published>2026-12-22T00:00:00.000Z</published>
-    <updated>2026-12-22T00:00:00.000Z</updated><category term="Concepts" />
-    <summary>How do you test AI agent swarms on writing and research? See how a reviewer caught two errors on our blog and what a person still had to decide.</summary>
-  </entry>
-  <entry>
-    <title>Best Claude model for agents: Opus 5.6, Sonnet 5.6, Fable 5.2 or Haiku 5.5</title>
-    <link href="https://munderdiffl.in/blog/best-claude-model-for-agents/" />
-    <id>https://munderdiffl.in/blog/best-claude-model-for-agents/</id>
-    <published>2026-12-22T00:00:00.000Z</published>
-    <updated>2026-12-22T00:00:00.000Z</updated><category term="Concepts" />
-    <summary>The best Claude model for agents, by job: Opus 5.6, Sonnet 5.6, Fable 5.2 and Haiku 5.5 compared on Anthropic&#39;s advice, speed and price. Checked 22 Dec 2026.</summary>
-  </entry>
-  <entry>
-    <title>Claude Opus 5.6 effort levels: low to max, and when to change them</title>
-    <link href="https://munderdiffl.in/blog/claude-opus-5-6-effort-levels/" />
-    <id>https://munderdiffl.in/blog/claude-opus-5-6-effort-levels/</id>
-    <published>2026-12-22T00:00:00.000Z</published>
-    <updated>2026-12-22T00:00:00.000Z</updated><category term="Concepts" />
-    <summary>Claude Opus 5.6 has five effort levels and defaults to medium. What each changes, Anthropic&#39;s medium effort results and example settings. Checked 22 Dec 2026.</summary>
-  </entry>
-  <entry>
-    <title>Claude Opus 5.6 for coding: long running agents, computer use and security</title>
-    <link href="https://munderdiffl.in/blog/claude-opus-5-6-for-coding/" />
-    <id>https://munderdiffl.in/blog/claude-opus-5-6-for-coding/</id>
-    <published>2026-12-22T00:00:00.000Z</published>
-    <updated>2026-12-22T00:00:00.000Z</updated><category term="Concepts" />
-    <summary>Claude Opus 5.6 coding results from Anthropic and its customers: long running agents, computer use, front end and security review. Checked 22 Dec 2026.</summary>
-  </entry>
-  <entry>
-    <title>Claude Opus 5.6 for knowledge work: what it does well and how to use it</title>
-    <link href="https://munderdiffl.in/blog/claude-opus-5-6-for-knowledge-work/" />
-    <id>https://munderdiffl.in/blog/claude-opus-5-6-for-knowledge-work/</id>
-    <published>2026-12-22T00:00:00.000Z</published>
-    <updated>2026-12-22T00:00:00.000Z</updated><category term="Concepts" />
-    <summary>Claude Opus 5.6 for knowledge work: what Anthropic and its customers report on documents, legal, finance and reports, plus three tasks with example prompts.</summary>
-  </entry>
-  <entry>
-    <title>How to use Claude Opus 5.6 and Sonnet 5.6 in Munder Difflin</title>
-    <link href="https://munderdiffl.in/blog/claude-opus-5-6-in-munder-difflin/" />
-    <id>https://munderdiffl.in/blog/claude-opus-5-6-in-munder-difflin/</id>
-    <published>2026-12-22T00:00:00.000Z</published>
-    <updated>2026-12-22T00:00:00.000Z</updated><category term="Concepts" />
-    <summary>Opus 5.6 and Sonnet 5.6 are in Munder Difflin&#39;s model pickers with no app update. Where to pick them, per agent or as the default. Checked 22 Dec 2026.</summary>
   </entry>
 </feed>

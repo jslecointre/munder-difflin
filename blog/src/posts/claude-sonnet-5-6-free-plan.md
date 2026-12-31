@@ -58,13 +58,13 @@ Chat, web search, files, code, memory, app connections and Artifacts, per claude
 
 The comparison table on the same page lists Sonnet and Haiku as included on Free, and Opus as not included. It also allows up to 5 Projects on Free.
 
-The usage limit is not a fixed number of messages. The page's footnote says: "How fast you reach a limit depends on the model you use, how long your chats are, and how large your files are." So short chats and small files make a free allowance go further.
+The usage limit is not a fixed number of messages. The page's footnote says: "How fast you reach a limit depends on the model you use, how long your chats are, and how large your files are." So short chats and small files make a free allowance go further. What each limit message means, and when it resets, is on our [Claude usage limits](/blog/claude-usage-limits/) page.
 
 <figure class="mg" data-scene="shelves"><img src="/blog/assets/media/claude-sonnet-5-6-free-plan/shelves.png" width="1600" height="1200" loading="lazy" decoding="async" alt="Animation. A two tier shelf stands on a white page. The lower shelf, labelled Free plan, fills with green boxes that read Sonnet 5.6, Haiku, Search the web, Memory, Create Artifacts and Up to 5 Projects. The upper shelf, labelled Paid plans, fills with blue boxes that read Opus 5.6, Claude Code and Claude Duet, and a grey padlock closes on its front. Clicking restarts it."><figcaption>The Free card and comparison table on claude.com/pricing, read 22 Dec 2026.</figcaption></figure>
 
 ## What needs a paid plan?
 
-Opus 5.6, Claude Code and computer use all need a paid plan. The launch post says "both models are available on all paid plans and surfaces", and the pricing page lists Opus as not included on Free. For guest passes, other free programs and prices, see [is Claude Opus 5.6 free?](/blog/is-claude-opus-5-6-free/).
+Opus 5.6, Claude Code and computer use all need a paid plan. The launch post says "both models are available on all paid plans and surfaces", and the pricing page lists Opus as not included on Free. For guest passes, other free programs and prices, see [is Claude Opus 5.6 free?](/blog/is-claude-opus-5-6-free/). Leaving a paid plan? Here is [how to cancel a Claude subscription](/blog/cancel-claude-subscription/).
 
 The Pro card starts "Everything in Free, plus:" and lists more usage than Free, Fable paid with usage credits, Claude Code, Claude Duet, Claude Science, Projects and Claude in Chrome, among others. The comparison table on the same page also marks Research and Claude 3D Builds (beta) as Pro features, not Free ones. Pro costs $20 billed monthly, or $17 a month with annual billing ($200 up front), on 22 Dec 2026.
 

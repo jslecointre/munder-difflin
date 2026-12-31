@@ -11,11 +11,11 @@
     }
   },
   "agent-tools-today": {
-    "title": "Agent Tools Today: Check Your Claude Files, 29 Dec 2026",
+    "title": "Agent Tools Today: A Free Design Tool, 31 Dec 2026",
     "category": "news",
     "hero": {
       "file": "assets/media/agent-tools-today/today.png",
-      "alt": "Agent Tools Today, 29 Dec 2026. A white card lists FastAPI with MCP, Tinydroid and SomebodyGPT beside yellow, blue and lilac squares.",
+      "alt": "Agent Tools Today, 31 Dec 2026. A white card lists Bleed, Hardwire and Flywheel beside yellow, blue and lilac squares.",
       "prompt": "Title card from the hero scene in motion.js",
       "status": "ready"
     },
@@ -1161,29 +1161,15 @@
     "youtube": []
   },
   "give-claude-code-long-term-memory": {
-    "title": "How to Give Claude Code Long-Term Memory",
+    "title": "Claude Code Memory: What It Remembers by Itself, and How to Correct It",
     "category": "memory",
     "hero": {
       "file": "assets/media/give-claude-code-long-term-memory/hero.png",
-      "alt": "Illustration: How to Give Claude Code Long-Term Memory",
-      "prompt": "Hero image for a blog post titled \"How to Give Claude Code Long-Term Memory\". The post is about: Claude Code forgets between sessions. Here's how a markdown-first memory layer with semantic recall lets your agents remember across runs.",
+      "alt": "Pixel art. A small agent scratches its head over an empty page at a tiny desk. Behind it a huge, friendly light blue elephant fills the room and holds out a small yellow sticky note with its trunk. Title: Claude Code memory.",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
       "status": "ready"
     },
-    "inline": {
-      "note-1": {
-        "file": "assets/media/give-claude-code-long-term-memory/note-1.png",
-        "alt": "Hand-drawn sketch from “How to Give Claude Code Long-Term Memory”",
-        "prompt": "",
-        "status": "ready"
-      },
-      "note-2": {
-        "file": "assets/media/give-claude-code-long-term-memory/note-2.png",
-        "alt": "Hand-drawn sketch from “How to Give Claude Code Long-Term Memory”",
-        "prompt": "",
-        "status": "ready"
-      }
-    },
-    "youtube": []
+    "inline": {}
   },
   "grok-bot-alternatives": {
     "title": "Grok Bot Alternatives: Six Picks, Grouped by What You Want",
@@ -1729,7 +1715,7 @@
     "category": "guides",
     "hero": {
       "file": "assets/media/how-to-use-claude-code-plan-mode/hero.png",
-      "alt": "Illustration: How to Use Claude Code Plan Mode",
+      "alt": "Pixel art. On a sunny lawn a person in a deckchair studies a big treasure map with a magnifying glass. Beside the chair a small agent waits with a spade twice its size, and with one hand it covers a small molehill with a daisy on top. Title: Claude Code plan mode",
       "prompt": "Hero image for a blog post titled \"How to Use Claude Code Plan Mode\". The post is about: How Claude Code's plan mode works: turning it on, what it blocks, real headless --permission-mode plan output, and how to leave it.",
       "status": "ready"
     },
@@ -1800,29 +1786,15 @@
     "youtube": []
   },
   "human-in-the-loop-approving-ai-agents": {
-    "title": "Approving AI Agents: Human-in-the-Loop Without a Queue",
+    "title": "AI Agent Approval: How Do You Make Agents Ask Before They Act?",
     "category": "guides",
     "hero": {
       "file": "assets/media/human-in-the-loop-approving-ai-agents/hero.png",
-      "alt": "Illustration: Approving AI Agents: Human-in-the-Loop Without a Queue",
-      "prompt": "Hero image for a blog post titled \"Approving AI Agents: Human-in-the-Loop Without a Queue\". The post is about: How to approve what AI agents do without a parallel approval queue: native permission prompts, routing 'to: human' to the orchestrator, remote approval.",
+      "alt": "Pixel art of a sunny concert hall in an office. Twenty small agents stand in a half circle with instruments far too large for them, every bow up in the air, and one agent on a ladder holds two huge cymbals wide apart. One person stands in front with a very small baton held low and still drinks tea. Title: Ask before you act",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
       "status": "ready"
     },
-    "inline": {
-      "note-1": {
-        "file": "assets/media/human-in-the-loop-approving-ai-agents/note-1.png",
-        "alt": "Hand-drawn sketch from “Approving AI Agents: Human-in-the-Loop Without a Queue”",
-        "prompt": "",
-        "status": "ready"
-      },
-      "note-2": {
-        "file": "assets/media/human-in-the-loop-approving-ai-agents/note-2.png",
-        "alt": "Hand-drawn sketch from “Approving AI Agents: Human-in-the-Loop Without a Queue”",
-        "prompt": "",
-        "status": "ready"
-      }
-    },
-    "youtube": []
+    "inline": {}
   },
   "is-claude-code-max-worth-it": {
     "title": "Is the Claude Max Plan Worth It? Max vs Pro and Ultra",
@@ -2742,29 +2714,15 @@
     "youtube": []
   },
   "run-a-mixed-engine-office": {
-    "title": "Run a Mixed-Engine Office: the Right CLI for Every Desk",
+    "title": "How Do You Run Several AI Engines in One Office?",
     "category": "guides",
     "hero": {
       "file": "assets/media/run-a-mixed-engine-office/hero.png",
-      "alt": "Illustration: Run a Mixed-Engine Office: the Right CLI for Every Desk",
-      "prompt": "Hero image for a blog post titled \"Run a Mixed-Engine Office: the Right CLI for Every Desk\". The post is about: A practical guide to mixing agent engines on one Munder Difflin floor: Claude Code as orchestrator, Codex for coding bursts, Copilot for dispatched tasks, and OpenCode/Crush/pi.dev for BYOK keys and local models.",
+      "alt": "Pixel art of a sunny street. Five animals side by side pull a white office desk on wooden runners by soft ribbons: a goose, a goat, a big dog, a small elephant and a tortoise on roller skates, each with its own small lunch bag round the neck. A person at the desk holds a paper map and points the way. Title: Several AI engines, one office",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
       "status": "ready"
     },
-    "inline": {
-      "note-1": {
-        "file": "assets/media/run-a-mixed-engine-office/note-1.png",
-        "alt": "Hand-drawn sketch from “Run a Mixed-Engine Office: the Right CLI for Every Desk”",
-        "prompt": "",
-        "status": "ready"
-      },
-      "note-2": {
-        "file": "assets/media/run-a-mixed-engine-office/note-2.png",
-        "alt": "Hand-drawn sketch from “Run a Mixed-Engine Office: the Right CLI for Every Desk”",
-        "prompt": "",
-        "status": "ready"
-      }
-    },
-    "youtube": []
+    "inline": {}
   },
   "run-a-release-train-with-agents": {
     "title": "Run a Release Train with Agents",
@@ -3315,12 +3273,12 @@
     "youtube": []
   },
   "t3-code-alternatives": {
-    "title": "T3 Code Alternatives: 6 Picks by Why You Are Leaving (Nov 2026)",
+    "title": "T3 Code Alternatives: 6 Picks by Why You Are Leaving",
     "category": "comparisons",
     "hero": {
       "file": "assets/media/t3-code-alternatives/hero.png",
-      "alt": "Title card on white. A pill reading Alternatives, the title T3 Code alternatives, the line 6 picks by why you are leaving and a Checked 3 Nov 2026 line. Six small tiles named Claude Code desktop, Munder Difflin, Codex app, Orca, Conductor and OpenCode desktop slide in under a grey tile labelled T3 Code.",
-      "prompt": "Title card: the hero scene in assets/media/t3-code-alternatives/motion.js, shot at 1600 by 900.",
+      "alt": "In a bright shop a cheerful snail without a shell, a striped towel round its middle, stands on a low stool. A small agent kneels beside it and measures it with a yellow tape. On the shelf above stand six new homes: a teapot with a cat in it, a tiny castle, a flowerpot, a straw hat, a mint camper and a croissant. The old lilac shell waits on a chair. Title: T3 Code Alternatives",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
       "status": "ready"
     },
     "inline": {}
@@ -5054,7 +5012,7 @@
     "category": "comparisons",
     "hero": {
       "file": "assets/media/hermes-agent-vs-openclaw/hero.png",
-      "alt": "Title card on white. Hermes Agent vs OpenClaw, checked 7 Oct 2026, above two tin cans joined by a string",
+      "alt": "Title card on white. Hermes Agent vs OpenClaw, checked 27 Dec 2026, above two tin cans joined by a string",
       "prompt": "Still of the hero scene in assets/media/hermes-agent-vs-openclaw/motion.js.",
       "status": "ready"
     },
@@ -9559,6 +9517,512 @@
     "hero": {
       "file": "assets/media/what-is-umber-finch/hero.png",
       "alt": "Pixel art. A small brown finch sits on top of a computer screen in a sunny office. A person kneels behind a chair and looks at it through binoculars that are far too big, and a small agent holds an open bird book as tall as itself. Title: What is Umber Finch?",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "what-is-codegraph": {
+    "title": "What Is CodeGraph? Install, Safety, and CodeGraph vs Graphify",
+    "category": "concepts",
+    "hero": {
+      "file": "assets/media/what-is-codegraph/hero.png",
+      "alt": "Pixel art. A small agent in a huge sunny library pulls one mint thread that runs from the ceiling to three glowing files far apart on the shelves, while an engineer with a coffee looks up, mouth open. Title: What is CodeGraph?",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "what-is-motionsites": {
+    "title": "What Is MotionSites? What Is Free, the Claude Skill and Client Work",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/what-is-motionsites/hero.png",
+      "alt": "Pixel art. A web page rolls out of a laptop as big as a cinema screen, as a mint carpet. A founder, seen from behind with a yellow teapot under one arm, walks up it, while a small agent holds the browser window open like a door. Title: What is MotionSites?",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "openai-eim1": {
+    "title": "OpenAI EIM1: What Happened, What Is Unclear, and a Permissions Checklist",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/openai-eim1/hero.png",
+      "alt": "Pixel art. Small office agents hold a cheerful wedding under a paper arch between two desks. In front, one thick yellow network cable runs from a socket across the floor and out through an open window into the blue sky. A person in the doorway holds a loop of it in both hands. Title: What happened with EIM1?",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "how-to-use-grok-bot": {
+    "title": "How to Use Grok Bot: Five Jobs, a Prompt for Each, and Where It Must Stop",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/how-to-use-grok-bot/hero.png",
+      "alt": "Pixel art. A very small Bot on a desk carries a leaning tower of ten hats that reaches the ceiling. The founder stands on a ladder and lifts the top one, a chef's hat, off with two fingers, while four Bots with bare heads wait in a line and look up. Title: How to use Grok Bot.",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "what-is-agent-reach": {
+    "title": "What Is Agent Reach? What It Reads, What Needs Your Login, and Safe Setup",
+    "category": "concepts",
+    "hero": {
+      "file": "assets/media/what-is-agent-reach/hero.png",
+      "alt": "Pixel art. A small agent at an office desk holds a very long wooden grabber that goes out of the open window and over the café tables of a bright street. A newspaper page, a strip of film and a speech bubble hang at its end, while a person with a coffee ducks under it and a pigeon looks on. Title: What is Agent Reach?",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "what-is-strata": {
+    "title": "What Is Strata LLM? What Fits Your Graphics Card, and Strata vs Ollama",
+    "category": "concepts",
+    "hero": {
+      "file": "assets/media/what-is-strata/hero.png",
+      "alt": "Pixel art. A very tall robot is folded into an open computer case on a desk, head between the fans, knees up and both legs sticking out, one shoe off. A person with a screwdriver stands beside it, mouth open. Title: What is Strata?",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "claude-cyber-verification-program": {
+    "title": "Claude Cyber Verification Program: Who Can Apply and Which Level You Need",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/claude-cyber-verification-program/hero.png",
+      "alt": "Pixel art. An agent leans over a reception desk and holds a photo card beside the face of a knight in full armour with a blue feather, visor up. Behind the knight a second person in half a suit of armour waits with a coffee, helmet under one arm. Title: Claude's Cyber Verification Program.",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "humanizer-skill": {
+    "title": "Humanizer Skill for Claude: What It Changes, and How to Keep Your Facts",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/humanizer-skill/hero.png",
+      "alt": "Pixel art. A page as tall as a person stands on a tailor's podium in a ball gown of paper frills, with a wide ruff, three feathers and a long train. A small agent on a stool cuts the ruff with big scissors, and a plain white page shows where the gown is gone. A writer holds one mint tag on the page. Title: Humanizer skill: cut the frills, keep the facts.",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "what-is-codex-cloud": {
+    "title": "What Is Codex Cloud? Plans, Setup and iPhone App Previews",
+    "category": "concepts",
+    "hero": {
+      "file": "assets/media/what-is-codex-cloud/hero.png",
+      "alt": "Pixel art. A big white cloud floats above a sunny office roof, and three small agents saw, hammer and paint on it. A person on the roof holds up a paper plan with both arms, and an agent lying at the edge of the cloud reaches down for it. Title: What is Codex Cloud?",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "cancel-claude-subscription": {
+    "title": "How to Cancel a Claude Subscription, and Who Gets a Refund",
+    "category": "concepts",
+    "hero": {
+      "file": "assets/media/cancel-claude-subscription/hero.png",
+      "alt": "Pixel art. A small friendly machine on the wall of a sunny office has printed one endless paper receipt that hangs across the room like a ribbon. Two small agents hold it up on tiptoe. In the middle a person is about to cut it with big golden scissors, while colleagues and agents clap. Title: How to cancel Claude",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "ai-articles-to-read": {
+    "title": "10 AI Articles to Read for 2027, With Reading Times",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/ai-articles-to-read/hero.png",
+      "alt": "A bright bedroom at a year end party. On the bed lies a mountain of guests' coats in mint, blue, yellow and lilac. In the middle, dug in as in a nest, sits a person in a paper hat and reads a page. Next to them a small agent, also in a paper hat, reads its own page, and a third hand comes out from under the coats and turns it. The office cat sleeps in a fur hood. In the open door stands a guest with two full glasses. Title: 10 AI articles to read",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "ai-agent-articles-for-founders": {
+    "title": "AI Agents for Founders: 7 Articles on Running a Company",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/ai-agent-articles-for-founders/hero.png",
+      "alt": "On a sunny street a person walks past small shops with a parcel as big as they are under one arm, a watering can in the other hand, keys between their teeth and a price tag stuck to their forehead. In front of them wobbles a tower of seven small agents, one on the shoulders of the next. The top one holds a page right in front of the person's nose, and the second one already has the next page ready. Title: AI agents for founders: 7 articles",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "ai-singularity": {
+    "title": "Is the AI Singularity Already Here? The Evidence, Chart by Chart",
+    "category": "concepts",
+    "hero": {
+      "file": "assets/media/ai-singularity/hero.png",
+      "alt": "Pixel art. A black hole the size of a beach ball, with a thin yellow and lilac ring of light, floats in a sunny office. Paper, a pencil, a paper cup and one sock drift around it. A person in a cardigan holds a long yellow tape measure up to it, and a small agent holds the other end and takes notes. A second agent has tied itself to a desk leg with a scarf. At the next desk a colleague drinks tea, and the office cat watches. Title: Is the AI singularity already here?",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "was-gemini-hacked": {
+    "title": "Was Gemini Hacked? What Google Says Was Copied, and What to Do",
+    "category": "concepts",
+    "hero": {
+      "file": "assets/media/was-gemini-hacked/hero.png",
+      "alt": "Pixel art. In a bright test room a tall window stands open to a snowy morning. A trail of snowy footprints leads across the shiny blue floor to an open filing cabinet and back. A person in a lilac bathrobe and two small agents follow it, bent low, each with a huge magnifying glass. The office cat sleeps on top of the cabinet. Title: Was Gemini hacked?",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "one-person-company": {
+    "title": "One Person Company Stack in 2027: What Do Solo Founders Run?",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/one-person-company/hero.png",
+      "alt": "Pixel art of a company photo in a sunny courtyard. Three long wooden risers have room for sixty people, and one beaming person in a yellow shirt and a mint bow tie stands on the middle one. A small agent beside a huge old camera waves with both arms for everyone to move closer together. Title: One person company",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "how-much-do-startups-spend-on-ai": {
+    "title": "How Much Do Startups Spend on AI? Four Sources and a Budget Sheet",
+    "category": "concepts",
+    "hero": {
+      "file": "assets/media/how-much-do-startups-spend-on-ai/hero.png",
+      "alt": "Pixel art of payday in a sunny office. A founder leans out of a small wooden cash window with a plain yellow envelope and raises an eyebrow. In the queue, one person holds out an open hand, a small mint agent holds open a hiking backpack several times its own size, and another person waits with a small lunch bag. Title: How much do startups spend on AI?",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "no-code-ai-agents": {
+    "title": "No Code AI Agents: Which Five Skills Matter If You Don't Code?",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/no-code-ai-agents/hero.png",
+      "alt": "Pixel art of a sunny lawn in front of a white office, with a white keyboard as big as a picnic blanket. A person sits on the space bar with sandwiches and tea and points at an apple tree, where a small agent on a stepladder holds up two apples. A cat sleeps on the number keys. Title: No code AI agents",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "ai-teammates": {
+    "title": "Are AI Teammates Better Than Tools? What the P&G Study Found",
+    "category": "concepts",
+    "hero": {
+      "file": "assets/media/ai-teammates/hero.png",
+      "alt": "Pixel art of a three legged race on the sunny lawn of an office. A person and a small blue agent have one leg each tied together with a mint ribbon and hop along at full stretch, both beaming. Right beside them, exactly level, two people hop along tied together the same way. On a bench at the side sits a very large, polite hammer with a face and the number 7 on its bib, waiting to be picked up. Title: Are AI teammates better than tools?",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "codex-and-claude-code-together": {
+    "title": "How Do You Use Codex and Claude Code Together Without Losing Control?",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/codex-and-claude-code-together/hero.png",
+      "alt": "Pixel art of a sunny office. A tall pale blue camel and a short fluffy white sheep walk side by side in step, both very serious, and pull a small mint cart with a desk on it. A person sits on the cart, holds one pair of reins in one hand and a mug in the other. Two colleagues pull their chairs out of the way. Title: Codex and Claude Code together",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "ai-agent-team-for-your-department": {
+    "title": "How Do You Design an AI Agent Team for Your Department?",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/ai-agent-team-for-your-department/hero.png",
+      "alt": "Pixel art of a whole department in one desk drawer. In a sunny room, a person on a stool pulls open the long drawer of a wooden desk. Inside, as neat as cutlery, are four little rooms: in the first an agent sorts cards into a shelf, in the next two an agent works at a tiny desk each, and in the last one an agent holds a magnifying glass over a page. In the other hand the person holds a big mint stamp and waits for the page. Title: Design your AI agent team.",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "claude-mobile-connectors": {
+    "title": "Claude Mobile Connectors: How Do You Reach Your Office From Your Phone?",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/claude-mobile-connectors/hero.png",
+      "alt": "Pixel art. A person with long dark hair and a lavender shirt leans on the open window of a bright train in a sunny green valley, a phone in one hand and a cup in the other. Beside the window rolls a handcar with a whole office on it: a drawer with a plant, a desk and a lamp. A small yellow agent on the desk holds a sheet of paper up to the window, and two agents with puffed cheeks pump the lever. Title: Your office, on your phone",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "connect-munder-difflin-to-grok-bot": {
+    "title": "How Do You Connect Munder Difflin to Grok Bot?",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/connect-munder-difflin-to-grok-bot/hero.png",
+      "alt": "Pixel art of a blue sky over a small old town. On the right stands a sunny house on a cloud, with a laundry line and flower pots. A lilac Bot leans far over its balcony and holds a long rope with a wicker basket. On the left, two mint agents lean out of the open window of a bright office and lay papers and a loaf of bread into the basket, while a third holds on to their legs. A cat already sits in the basket. Title: Munder Difflin in Grok Bot",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "gemini-custom-apps-on-your-phone": {
+    "title": "Gemini Custom Apps on Your Phone: How Do You Reach Your Office?",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/gemini-custom-apps-on-your-phone/hero.png",
+      "alt": "Pixel art of a sunny street with a zebra crossing. A person holds a phone and lifts a big lilac hat, and on their head a tiny office is at work, with desks, a lamp and two agents typing. A third agent leans over the edge and shows the person a small sheet of paper. Title: Gemini custom apps on your phone",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "chatgpt-mobile-mcp": {
+    "title": "ChatGPT Mobile and MCP: Can the Phone App Use Your Own Server?",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/chatgpt-mobile-mcp/hero.png",
+      "alt": "Pixel art of a sunny square with a plain phone as tall as a house. A small agent in a courier's cap stands on a bucket with a parcel bigger than itself and feels along the edge of the phone for a slot. On a table nearby a cat holds open the letter slot of a laptop. Title: ChatGPT mobile and MCP",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "munder-difflin-mcp-server": {
+    "title": "Munder Difflin MCP Server: How Do You Use It in Claude Code, Codex or VS Code?",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/munder-difflin-mcp-server/hero.png",
+      "alt": "Pixel art in two parts. On a sunny balcony a person in a blue and white striped shirt sits at a laptop, a mug in one hand, the other arm deep inside the screen. Far away, in a bright office cut open like a doll's house, the same striped arm comes out of a desk drawer. A small blue agent lays a yellow folder in the open hand, and a small green agent shakes its little finger. Title: Your office, from your coding tool",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "munder-difflin-themes": {
+    "title": "Munder Difflin Themes: How Do You Change the Look of Your Office?",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/munder-difflin-themes/hero.png",
+      "alt": "Pixel art of a sunny office whose back wall is one long painted cloth between two tall wooden rollers. The left half shows a plain office with a clock and a filing cabinet, the right half a glass greenhouse with lemon trees. At the side a person turns a crank, tongue out. Four small agents type at their desks in front. One of them holds up a lemon it has picked from the painted tree, and it is real. Title: Change the look of your office",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "parallel-coding-agents": {
+    "title": "Parallel Coding Agents: Worktrees, Subagents or Cloud Agents?",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/parallel-coding-agents/hero.png",
+      "alt": "Pixel art of a sunny office with three chess tables in a row, an agent behind each one. A person with a mug has just moved a piece on the first board and already looks at the second. Two agents think with their chins on their hands, and the third has fallen asleep. Title: Parallel coding agents",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "ai-agents-for-solopreneurs": {
+    "title": "AI Agents for Solopreneurs: Can Your First Five Hires Be Agents?",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/ai-agents-for-solopreneurs/hero.png",
+      "alt": "Pixel art of a sunny street with a zebra crossing. A person in a lilac top walks in front with one hand raised to stop the traffic. Behind them five small agents walk in a row, each holding its own loop of one long yellow rope and each wearing a new backpack that is a little too big. The last one waves at a waiting mint green bus, and the bus driver waves back. Title: Your first five hires",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "startup-hiring": {
+    "title": "Startup Hiring in 2027: Which Roles Go to Agents, Which to People First?",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/startup-hiring/hero.png",
+      "alt": "Pixel art of a sunny garden with a startup office no larger than a garden shed. On the doormat stands a founder behind a bunch of flowers as big as a car, so only two shoes and two hands can be seen. A new colleague with a small bag arrives and laughs. Behind the window two small agents work through a tall stack of paper. Title: Startup hiring in 2027",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "ai-automation-ideas": {
+    "title": "AI Automation Ideas: What Can You Automate This Week Without Code?",
+    "category": "use-cases",
+    "hero": {
+      "file": "assets/media/ai-automation-ideas/hero.png",
+      "alt": "Pixel art of a huge, happy machine that runs through a whole sunny office: a ball over a gutter, a boot on a string, a desk fan, a toy crane, a seesaw with a potted plant and a wheel with three cups. At the far right end a teaspoon stirs one small cup of tea. Behind the cup sits a person, chin on their hands, completely delighted. Title: AI automation ideas",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "why-t3-code-sucks": {
+    "title": "Why T3 Code Sucks to Use in 2027: 8 Open Bugs, With Links",
+    "category": "comparisons",
+    "hero": {
+      "file": "assets/media/why-t3-code-sucks/hero.png",
+      "alt": "Pixel art. A person with hollow cheeks and wide eyes sucks on the long, thin straw of a huge glass of bubble tea, both feet against the table. One big pearl is stuck in the middle of the straw. Three small agents pull at the chair, a fourth pushes the pearl with a finger. The cat sits next to its own empty glass and smiles. Title: Why T3 Code Sucks to Use in 2027.",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "t3-code-alternatives-for-founders": {
+    "title": "T3 Code Alternatives for Founders: 5 Picks for More Than Code",
+    "category": "comparisons",
+    "hero": {
+      "file": "assets/media/t3-code-alternatives-for-founders/hero.png",
+      "alt": "Pixel art. A mint green food truck stands in the sun. The founder in its window has six arms and does everything at once: hands out a bowl, stirs a pot, paints the menu board, holds a phone, a pan and a long receipt. A line of customers waits, and the cat is first. Small agents in chef's hats climb in through the back door, and the first one already takes the pan. Title: T3 Code Alternatives for Founders.",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "t3-code-but-fun": {
+    "title": "T3 Code, but 10x More Fun: Pixel Agents and Other Tiny Offices",
+    "category": "comparisons",
+    "hero": {
+      "file": "assets/media/t3-code-but-fun/hero.png",
+      "alt": "Pixel art. The same office twice, split down the middle. On the left everything is pale gray, and three agents sit in a row with the same mugs. On the right, in full color, one agent rolls by on a chair with its arms up, one works in a bathtub full of paper, and one pours coffee into a smiling plant. The cat sits on the line, half gray and half yellow. Title: T3 Code, but 10x More Fun.",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "what-is-t3-code": {
+    "title": "What Is T3 Code? What It Does, What It Costs and Who It's For",
+    "category": "concepts",
+    "hero": {
+      "file": "assets/media/what-is-t3-code/hero.png",
+      "alt": "On a sunny road stands a big mint bus with its front lid wide open. Where the engine should be there is only a clean, empty space with a lilac cushion. A small yellow engine on two legs climbs in and waves, and three more engines in pink, lilac and blue wait in line with their lunch boxes. A person sits proudly at the wheel, and a gray cat looks down into the empty space from the lid. Title: What Is T3 Code?",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "should-you-use-t3-code": {
+    "title": "Is T3 Code Good? Why You Should Use It, and Why You Shouldn't",
+    "category": "comparisons",
+    "hero": {
+      "file": "assets/media/should-you-use-t3-code/hero.png",
+      "alt": "Pixel art. A person on a stool holds a yellow ruler next to their small foot in a sock, one eye closed. Beside them stands a huge shiny mint boot with ten laces. Ten small agents of ten shapes look out over the rim and wave. A gray cat sleeps under the arch of the sole. Title: Is T3 Code Good for You?",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "t3-code-alternative-for-knowledge-work": {
+    "title": "T3 Code Alternative for Knowledge Work: One Agentic Workspace",
+    "category": "use-cases",
+    "hero": {
+      "file": "assets/media/t3-code-alternative-for-knowledge-work/hero.png",
+      "alt": "Pixel art. A big doll's house stands with its front open. In six bright rooms one person and one small agent work side by side: at a blackboard, a microscope, a table full of receipts, a drawing table, a bookshelf and a map. Another agent carries a sheet of paper up the stairs. A gray cat fills the whole attic and sleeps. Title: One Workspace for Every Kind of Work.",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "what-is-hindsight": {
+    "title": "What Is Hindsight? AI Memory for Agents, Privacy, and Hindsight vs Mem0",
+    "category": "concepts",
+    "hero": {
+      "file": "assets/media/what-is-hindsight/hero.png",
+      "alt": "Pixel art. An agent rolls through the office on a desk chair, eyes ahead, scarf flying, with a huge car mirror fixed to its head. The mirror shows a person waving at a sunny desk with papers and a tall yellow flower, while the real desk behind the chair is empty. Title: What is Hindsight?",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "forward-deployed-engineer": {
+    "title": "Forward Deployed Engineer: What It Is, and How to Do the Job Yourself",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/forward-deployed-engineer/hero.png",
+      "alt": "Pixel art. In a sunny packing hall a small desk with a lamp, a plant and a laptop rides on a conveyor belt between parcels. The cheerful person at it holds a notebook, a packer beside the belt shows them a parcel, and a small agent sits on the next parcel. Title: Forward deployed engineer: do the job yourself.",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "what-is-an-agentic-os": {
+    "title": "What Is an Agentic OS? Five Questions Before You Pay for One",
+    "category": "concepts",
+    "hero": {
+      "file": "assets/media/what-is-an-agentic-os/hero.png",
+      "alt": "Pixel art. A founder on a ladder lifts the lid of a gift box as tall as the room, with an enormous yellow bow. The cut open side shows a huge empty space and, at the bottom, one tiny desk where a small agent looks up and waves. Title: What is an agentic OS?",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "claude-usage-limits": {
+    "title": "Claude Usage Limits: Which One You Hit, When It Resets, and What to Do",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/claude-usage-limits/hero.png",
+      "alt": "Pixel art. In a bright office a big, softly glowing robot sleeps in a hammock between two desks that lean in under its weight, a small round clock hanging from its toe. Two colleagues tiptoe past with a finger on their lips, and a person waits beside it with a half finished page and a pencil. Title: Claude usage limits: what to do now.",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "ollama-agent": {
+    "title": "Ollama Agent: Ask, Auto or Full, and What Each Mode Runs Without You",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/ollama-agent/hero.png",
+      "alt": "Pixel art. In a bright classroom corner a small agent leans over a test paper as big as a bed sheet and draws an enormous mint tick across it with a giant pencil, glancing sideways. A person stands in the doorway with folded arms and looks doubtful. Title: Ollama's agent: ask, auto or full?",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "cline-replit": {
+    "title": "Cline Is Joining Replit: What to Do Before 15 January",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/cline-replit/hero.png",
+      "alt": "Pixel art. A mint and vanilla ice cream cone as tall as the room stands in a big blue flowerpot in a sunny office, and the first drops run down its side. A developer with a very serious face stands on a ladder and holds up a tiny, clean spoon. A small agent pushes an empty bathtub on wheels towards the cone. A calendar page on the wall reads 15 January. Title: Cline joins Replit: your list before 15 January.",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "karpathy-llm-wiki": {
+    "title": "Karpathy LLM Wiki: How to Set It Up, With the Prompt",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/karpathy-llm-wiki/hero.png",
+      "alt": "Pixel art. A big mint green tree grows out of an open cardboard box full of papers. Its leaves are small white pages joined by twigs into one web. A small agent on a ladder clips on one more page with a clothes peg, and a person leaning on the box looks up, delighted, with the next paper in one hand. Title: Karpathy LLM wiki.",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "chatgpt-for-teachers": {
+    "title": "ChatGPT for Teachers: The Free Plan, Who Gets It and Safe First Uses",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/chatgpt-for-teachers/hero.png",
+      "alt": "Pixel art. In a sunny classroom a small agent stands on its chair in the front row, stretches one arm up as high as it goes and holds it up with the other hand. The teacher sits on the edge of the big desk with a mug and a piece of chalk behind the ear and looks at it. The other chairs are still up on the desks and the board is clean. Title: ChatGPT for teachers.",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "how-to-change-chatgpt-voice": {
+    "title": "How to Change ChatGPT Voice and Check for Old Read Aloud Voices",
+    "category": "guides",
+    "hero": {
+      "file": "assets/media/how-to-change-chatgpt-voice/hero.png",
+      "alt": "In a sunny pantry nine big jam jars with checked cloth lids stand on a long white shelf. In eight of them floats a speech bubble, each with its own shape and color. The ninth jar is open, and its bubble tickles the nose of a gray cat on the shelf. Below, a person with a slice of bread in one hand and a spoon in the other cannot decide. Title: Change ChatGPT's voice.",
+      "prompt": "Pixel art title picture by Kelly, Dec 2026.",
+      "status": "ready"
+    },
+    "inline": {}
+  },
+  "what-is-ai-distillation": {
+    "title": "What Is AI Distillation? The Claude and Grok Report, Explained",
+    "category": "concepts",
+    "hero": {
+      "file": "assets/media/what-is-ai-distillation/hero.png",
+      "alt": "Pixel art. A gray cat sits very upright on a stool and poses. A big blue agent paints it on a canvas almost as tall as the wall. Beside it a tiny green agent stands on three books, tongue out, looks at the big canvas and paints the same picture on a very small one. Title: What is AI distillation?",
       "prompt": "Pixel art title picture by Kelly, Dec 2026.",
       "status": "ready"
     },

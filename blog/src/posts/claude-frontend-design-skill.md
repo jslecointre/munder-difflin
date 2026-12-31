@@ -68,7 +68,7 @@ The file says each suits some briefs, and to follow yours exactly if it asks for
 
 ## How do you make it follow your brand?
 
-Write your rules down, because the skill says the brief's own words win. We wrote this block. Fill it in and put it in your project's `CLAUDE.md`, which Claude Code [reads at the start of every session](https://code.claude.com/docs/en/memory), or in `AGENTS.md` if there is no `CLAUDE.md` in the project or a folder above it (version 2.1.277 or later). If the site is only one part of the repository, use a path scoped rule instead. For an important page, paste it into your request too.
+Write your rules down, because the skill says the brief's own words win. We wrote this block. Fill it in and put it in your project's `CLAUDE.md`, which Claude Code [reads at the start of every session](https://code.claude.com/docs/en/memory), or in `AGENTS.md` if no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` is in your working folder or above it (version 2.1.277 or later, 2.1.281 for some sessions). Your personal `~/.claude/CLAUDE.md` does not count. If the site is only one part of the repository, use a path scoped rule instead. For an important page, paste it into your request too.
 
 ```text
 ## Design rules for this site
@@ -109,7 +109,7 @@ A fifth, UI UX Pro Max, works from searchable lists of styles and palettes: [our
 
 <figure class="mg" data-scene="house"><img src="/blog/assets/media/claude-frontend-design-skill/house.png" width="1600" height="1200" loading="lazy" decoding="async" alt="Animation in pixel art. A web page shaped like a small house stands on a lawn as a dotted outline. An architect unrolls a drawing, labelled plan: frontend design, and the house fills in. An inspector sticks small flags at a door handle and a window, labelled review: Vercel guidelines. A repair cart swaps only the porch, labelled refine: Impeccable. Tapping the scene plays it again."><figcaption>Plan: frontend design. Review: Vercel guidelines. Refine: Impeccable.</figcaption></figure>
 
-Impeccable and Taste Skill can also run programs on your computer. Before you install any community skill, [check it first](/blog/check-agent-skill-before-install/).
+Impeccable and Taste Skill can also run programs on your computer. Before you install any community skill, [check it first](/blog/check-agent-skill-before-install/). To start from a finished, film style design, see [what MotionSites offers](/blog/what-is-motionsites/).
 
 ## For work bigger than one page
 
